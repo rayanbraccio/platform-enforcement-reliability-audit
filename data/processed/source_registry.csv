@@ -1,0 +1,8 @@
+platform,reporting_period,source_file,source_type,official_url,usage_note
+TikTok,2025-07-01/2025-12-31,DSA_Transparency_Report_TikTok_July_December_2025.zip,Harmonised DSA transparency report,https://www.tiktok.com/transparency/en/dsa-transparency/,Primary structured source
+Instagram,2025-07-01/2025-12-31,[Instagram] DSA VLOP Transparency Report - 28 February 2026.zip,Harmonised DSA transparency report,https://transparency.meta.com/reports/regulatory-transparency-reports/,Primary structured source
+YouTube,2025-07-01/2025-12-31,YouTube - DSA Feb 2026_2025-7-1_2025-12-31.zip,Harmonised DSA transparency report,https://transparencyreport.google.com/,Primary structured source; advertising addenda excluded from core benchmark
+YouTube,2025-07-01/2025-12-31,YouTube_DSA_MAR_H2_2025.pdf,Monthly active recipient methodology,https://storage.googleapis.com/transparencyreport/report-downloads/pdf-report-24_2025-7-1_2025-12-31_en_v1.pdf,Uses 479.4M signed-in account count as a normalization proxy; signed-out sessions are not additive
+LinkedIn,2025-07-01/2025-12-31,LinkedIn-February-2026-Digital-Services-Act-Transparency-Report.zip,Harmonised DSA transparency report,https://www.linkedin.com/help/linkedin/answer/a1678508,Primary structured source
+Snapchat,2025-07-01/2025-12-31,Snap_DSA_TR_H2_2025_V2.xlsx,Harmonised DSA transparency report,https://values.snap.com/privacy/transparency/european-union-h2-2025,Corrected version 2.0
+European Commission,2025-07-01 onward,Harmonised transparency reporting templates,Regulatory template and instructions,https://digital-strategy.ec.europa.eu/en/library/implementing-regulation-laying-down-templates-concerning-transparency-reporting-obligations,Schema and metric definitions

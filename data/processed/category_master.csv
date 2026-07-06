@@ -1,0 +1,202 @@
+﻿platform,category_code,category_description,measures,automated_detected
+TikTok,STATEMENT_CATEGORY_ANIMAL_WELFARE,Animal welfare,414886.0,402014.0
+TikTok,KEYWORD_ANIMAL_HARM,Animal harm,414886.0,402014.0
+TikTok,STATEMENT_CATEGORY_CONSUMER_INFORMATION,Consumer information infringements,571.0,0
+TikTok,KEYWORD_OTHER,Not captured by any other sub-category,571.0,0
+TikTok,STATEMENT_CATEGORY_CYBER_VIOLENCE,Cyber violence,47734155.0,49229437.0
+TikTok,KEYWORD_CYBER_HARASSMENT,Cyber harassment,39248862.0,40395983.0
+TikTok,KEYWORD_NON_CONSENSUAL_IMAGE_SHARING,"Non-consensual (intimate) material sharing, including (image-based) sexual abuse (excluding content depicting minors)",8485293.0,8833454.0
+TikTok,STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS,Data protection and privacy violations,753346.0,769361.0
+TikTok,KEYWORD_OTHER,Not captured by any other sub-category,753346.0,769361.0
+TikTok,STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH,Illegal or harmful speech,16743696.0,16878020.0
+TikTok,KEYWORD_HATE_SPEECH,Illegal incitement to violence and hatred based on protected characteristics (hate speech),16743696.0,16878020.0
+TikTok,STATEMENT_CATEGORY_INTELLECTUAL_PROPERTY_INFRINGEMENTS,Intellectual property infringements,140158.0,78129.0
+TikTok,KEYWORD_OTHER,Not captured by any other sub-category,140158.0,78129.0
+TikTok,STATEMENT_CATEGORY_NEGATIVE_EFFECTS_ON_CIVIC_DISCOURSE_OR_ELECTIONS,Negative effects on civic discourse or elections,994834.0,755750.0
+TikTok,KEYWORD_MISINFORMATION_DISINFORMATION,"Misinformation, disinformation, foreign information manipulation and interference",631638.0,426732.0
+TikTok,KEYWORD_VIOLATION_EU_LAW,Violation of EU law relevant to civic discourse or elections,64076.0,59448.0
+TikTok,KEYWORD_OTHER,Not captured by any other sub-category,299120.0,269570.0
+TikTok,STATEMENT_CATEGORY_PROTECTION_OF_MINORS,Protection of minors,85825447.0,81708466.0
+TikTok,KEYWORD_AGE_SPECIFIC_RESTRICTIONS_MINORS,Age-specific restrictions concerning minors,66181622.0,63357873.0
+TikTok,KEYWORD_CHILD_SEXUAL_ABUSE_MATERIAL,Child sexual abuse material,2604655.0,2243661.0
+TikTok,KEYWORD_UNSAFE_CHALLENGES,Unsafe challenges,4782452.0,4731162.0
+TikTok,KEYWORD_OTHER,Not captured by any other sub-category,12256718.0,11375770.0
+TikTok,STATEMENT_CATEGORY_RISK_FOR_PUBLIC_SECURITY,Risk for public security,509151.0,419635.0
+TikTok,KEYWORD_ILLEGAL_ORGANIZATIONS,Illegal organizations,509151.0,419635.0
+TikTok,STATEMENT_CATEGORY_SCAMS_AND_FRAUD,Scams and/or fraud,9197353.0,8510342.0
+TikTok,KEYWORD_OTHER,Not captured by any other sub-category,9197353.0,8510342.0
+TikTok,STATEMENT_CATEGORY_SELF_HARM,Self-harm,476736.0,327830.0
+TikTok,KEYWORD_CONTENT_PROMOTING_EATING_DISORDERS,Content promoting eating disorders,110367.0,88726.0
+TikTok,KEYWORD_SELF_MUTILATION,Self-mutilation,366369.0,239104.0
+TikTok,STATEMENT_CATEGORY_VIOLENCE,Violence,6365168.0,6402511.0
+TikTok,KEYWORD_INCITEMENT_VIOLENCE_HATRED,General calls or incitement to violence and/or hatred,5099841.0,5292336.0
+TikTok,KEYWORD_HUMAN_TRAFFICKING,Human trafficking,45131.0,30535.0
+TikTok,KEYWORD_OTHER,Not captured by any other sub-category,1220196.0,1079640.0
+TikTok,STATEMENT_CATEGORY_OTHER_VIOLATION_TC,Other violation of provider’s terms and conditions,61418996.0,54616080.0
+TikTok,KEYWORD_ADULT_SEXUAL_MATERIAL,Adult sexual material,1712368.0,1283113.0
+TikTok,KEYWORD_NUDITY,Nudity,12014211.0,10761185.0
+TikTok,KEYWORD_OTHER,Not captured by any other sub-category,47692417.0,42571782.0
+Instagram,STATEMENT_CATEGORY_CONSUMER_INFORMATION,Consumer information infringements,492332.0,404515.0
+Instagram,KEYWORD_NONCOMPLIANCE_PRICING,Non-compliance with pricing regulations,77426.0,64574.0
+Instagram,KEYWORD_OTHER_DISCRIMINATORY_PRACTICES,Not captured by any other sub-category,325871.0,300241.0
+Instagram,KEYWORD_OTHER_LEAD_ADS,Not captured by any other sub-category,78942.0,39292.0
+Instagram,KEYWORD_OTHER_CRYPTOCURRENCY,Not captured by any other sub-category,10093.0,408.0
+Instagram,STATEMENT_CATEGORY_CYBER_VIOLENCE,Cyber violence,229313.0,144136.0
+Instagram,KEYWORD_CYBER_HARASSMENT,Cyber harassment,229313.0,144136.0
+Instagram,STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS,Data protection and privacy violations,1969121.0,65442.0
+Instagram,KEYWORD_OTHER_PRIVACY,Not captured by any other sub-category,12972.0,1920.0
+Instagram,KEYWORD_OTHER_DATA_PROTECTION,Not captured by any other sub-category,1956149.0,63522.0
+Instagram,STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH,Illegal or harmful speech,231946.0,212647.0
+Instagram,KEYWORD_HATE_SPEECH,Illegal incitement to violence and hatred based on protected characteristics (hate speech),231521.0,212370.0
+Instagram,KEYWORD_OTHER_PROFANITY,Not captured by any other sub-category,94.0,55.0
+Instagram,KEYWORD_OTHER_ILLEGALITY,Not captured by any other sub-category,331.0,222.0
+Instagram,STATEMENT_CATEGORY_INTELLECTUAL_PROPERTY_INFRINGEMENTS,Intellectual property infringements,613649.0,220870.0
+Instagram,KEYWORD_OTHER_INTELLECTUAL_PROPERTY_INFRINGEMENTS_THIRD_PARTY_VIOLATION_OR_DATA_VIOLATION,Not captured by any other sub-category,613649.0,220870.0
+Instagram,STATEMENT_CATEGORY_NEGATIVE_EFFECTS_ON_CIVIC_DISCOURSE_OR_ELECTIONS,Negative effects on civic discourse or elections,5961063.0,145786.0
+Instagram,KEYWORD_MISINFORMATION_DISINFORMATION,"Misinformation, disinformation, foreign information manipulation and interference",56533.0,54139.0
+Instagram,KEYWORD_OTHER_POLITICAL_ADVERTISING,Not captured by any other sub-category,5904530.0,91647.0
+Instagram,STATEMENT_CATEGORY_PROTECTION_OF_MINORS,Protection of minors,576939.0,456048.0
+Instagram,KEYWORD_CHILD_SEXUAL_ABUSE_MATERIAL,Child sexual abuse material,576939.0,456048.0
+Instagram,STATEMENT_CATEGORY_RISK_FOR_PUBLIC_SECURITY,Risk for public security,277151.0,239612.0
+Instagram,KEYWORD_RISK_PUBLIC_HEALTH,Risk for public health,1.0,0
+Instagram,KEYWORD_TERRORIST_CONTENT,Terrorist content,277150.0,239612.0
+Instagram,STATEMENT_CATEGORY_SCAMS_AND_FRAUD,Scams and/or fraud,9257089.0,8129257.0
+Instagram,KEYWORD_INAUTHENTIC_ACCOUNTS,Inauthentic accounts,1361394.0,1213928.0
+Instagram,KEYWORD_PHISHING,Phishing,66567.0,59000.0
+Instagram,KEYWORD_OTHER_FRAUD_AND_DECEPTION,Not captured by any other sub-category,1921399.0,1229812.0
+Instagram,KEYWORD_OTHER_SPAM,Not captured by any other sub-category,4990432.0,4899990.0
+Instagram,KEYWORD_OTHER_GAMBLING,Not captured by any other sub-category,917297.0,726527.0
+Instagram,STATEMENT_CATEGORY_SELF_HARM,Self-harm,110192.0,83619.0
+Instagram,KEYWORD_SUICIDE,Suicide,110192.0,83619.0
+Instagram,STATEMENT_CATEGORY_UNSAFE_AND_PROHIBITED_PRODUCTS,"Unsafe, non-compliant or prohibited products",2356172.0,2168766.0
+Instagram,KEYWORD_PROHIBITED_PRODUCTS,Prohibited or restricted products,1601731.0,1452398.0
+Instagram,KEYWORD_UNSAFE_PRODUCTS,Unsafe or non-compliant products,754286.0,716368.0
+Instagram,KEYWORD_OTHER_STOLEN_GOODS,Not captured by any other sub-category,49.0,0
+Instagram,KEYWORD_OTHER_VEHICLE_ACCESSORIES,Not captured by any other sub-category,106.0,0
+Instagram,STATEMENT_CATEGORY_VIOLENCE,Violence,1317009.0,1242174.0
+Instagram,KEYWORD_COORDINATED_HARM,Coordinated harm,7648.0,5806.0
+Instagram,KEYWORD_INCITEMENT_VIOLENCE_HATRED,General calls or incitement to violence and/or hatred,81865.0,73215.0
+Instagram,KEYWORD_HUMAN_EXPLOITATION,Human exploitation,102118.0,73361.0
+Instagram,KEYWORD_HUMAN_TRAFFICKING,Human trafficking,64407.0,36148.0
+Instagram,KEYWORD_OTHER_GRAPHIC_VIOLENCE,Not captured by any other sub-category,1060971.0,1053644.0
+Instagram,STATEMENT_CATEGORY_OTHER_VIOLATION_TC,Other violation of provider’s terms and conditions,32524480.0,31477501.0
+Instagram,KEYWORD_ADULT_SEXUAL_MATERIAL,Adult sexual material,1131397.0,709545.0
+Instagram,KEYWORD_AGE_SPECIFIC_RESTRICTIONS,Age-specific restrictions,1487.0,1270.0
+Instagram,KEYWORD_GEOGRAPHICAL_REQUIREMENTS,Geographical requirements,18426.0,17291.0
+Instagram,KEYWORD_GOODS_SERVICES_NOT_PERMITTED,Goods/services not permitted to be offered on the platform,3921546.0,3761651.0
+Instagram,KEYWORD_NUDITY,Nudity,4042654.0,3742145.0
+Instagram,KEYWORD_OTHER_HARMFUL_ACCOUNT,Not captured by any other sub-category,23335928.0,23173857.0
+Instagram,KEYWORD_OTHER_MEMORIALIZATION,Not captured by any other sub-category,8.0,0
+Instagram,KEYWORD_OTHER_REPEAT_VIOLATOR,Not captured by any other sub-category,44223.0,44223.0
+Instagram,KEYWORD_OTHER_UNKNOWN,Not captured by any other sub-category,28811.0,27519.0
+LinkedIn,STATEMENT_CATEGORY_ANIMAL_WELFARE,Animal welfare,16.0,2.0
+LinkedIn,KEYWORD_UNLAWFUL_SALE_ANIMALS,Unlawful sale of animals,16.0,2.0
+LinkedIn,STATEMENT_CATEGORY_CONSUMER_INFORMATION,Consumer information infringements,2.0,0
+LinkedIn,KEYWORD_MISLEADING_INFO_GOODS_SERVICES,Misleading information about the characteristics of the goods and services,2.0,0
+LinkedIn,STATEMENT_CATEGORY_CYBER_VIOLENCE,Cyber violence,23525.0,231.0
+LinkedIn,KEYWORD_CYBER_HARASSMENT,Cyber harassment,23022.0,229.0
+LinkedIn,KEYWORD_OTHER_SEXUAL_HARASSMENT,Sexual harassment,503.0,2.0
+LinkedIn,STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH,Illegal or harmful speech,52236.0,40261.0
+LinkedIn,KEYWORD_DEFAMATION,Defamation,180.0,17.0
+LinkedIn,KEYWORD_DISCRIMINATION,Discrimination,40111.0,40111.0
+LinkedIn,KEYWORD_HATE_SPEECH,Illegal incitement to violence and hatred based on protected characteristics (hate speech),11945.0,133.0
+LinkedIn,STATEMENT_CATEGORY_INTELLECTUAL_PROPERTY_INFRINGEMENTS,Intellectual property infringements,1279.0,24.0
+LinkedIn,KEYWORD_COPYRIGHT_INFRINGEMENT,Copyright infringements,1195.0,24.0
+LinkedIn,KEYWORD_TRADEMARK_INFRINGEMENT,Trademark infringements,84.0,0
+LinkedIn,STATEMENT_CATEGORY_NEGATIVE_EFFECTS_ON_CIVIC_DISCOURSE_OR_ELECTIONS,Negative effects on civic discourse or elections,5081.0,163.0
+LinkedIn,KEYWORD_MISINFORMATION_DISINFORMATION,"Misinformation, disinformation, foreign information manipulation and interference",5081.0,163.0
+LinkedIn,STATEMENT_CATEGORY_PROTECTION_OF_MINORS,Protection of minors,102.0,35.0
+LinkedIn,KEYWORD_CHILD_SEXUAL_ABUSE_MATERIAL,Child sexual abuse material,102.0,35.0
+LinkedIn,STATEMENT_CATEGORY_RISK_FOR_PUBLIC_SECURITY,Risk for public security,115.0,3.0
+LinkedIn,KEYWORD_TERRORIST_CONTENT,Terrorist content,115.0,3.0
+LinkedIn,STATEMENT_CATEGORY_SCAMS_AND_FRAUD,Scams and/or fraud,3692496.0,3299550.0
+LinkedIn,KEYWORD_IMPERSONATION_ACCOUNT_HIJACKING,Impersonation or account hijacking,151.0,0
+LinkedIn,KEYWORD_INAUTHENTIC_ACCOUNTS,Inauthentic accounts,3674608.0,3292340.0
+LinkedIn,KEYWORD_PHISHING,Phishing,5440.0,2915.0
+LinkedIn,KEYWORD_PYRAMID_SCHEMES,Pyramid schemes,263.0,263.0
+LinkedIn,KEYWORD_OTHER_FRAUD_OR_DECEPTION,Keyword Other Fraud Or Deception,12034.0,4032.0
+LinkedIn,STATEMENT_CATEGORY_SELF_HARM,Self-harm,47.0,3.0
+LinkedIn,KEYWORD_SELF_MUTILATION,Self-mutilation,47.0,3.0
+LinkedIn,STATEMENT_CATEGORY_UNSAFE_AND_PROHIBITED_PRODUCTS,"Unsafe, non-compliant or prohibited products",23724.0,13909.0
+LinkedIn,KEYWORD_PROHIBITED_PRODUCTS,Prohibited or restricted products,23313.0,13769.0
+LinkedIn,KEYWORD_UNSAFE_PRODUCTS,Unsafe or non-compliant products,411.0,140.0
+LinkedIn,STATEMENT_CATEGORY_VIOLENCE,Violence,2227.0,25.0
+LinkedIn,KEYWORD_INCITEMENT_VIOLENCE_HATRED,General calls or incitement to violence and/or hatred,2216.0,16.0
+LinkedIn,KEYWORD_HUMAN_EXPLOITATION,Human exploitation,8.0,8.0
+LinkedIn,KEYWORD_TRAFFICKING_WOMEN_GIRLS,Trafficking in women and girls,3.0,1.0
+LinkedIn,STATEMENT_CATEGORY_OTHER_VIOLATION_TC,Other violation of provider’s terms and conditions,206094.0,145281.0
+LinkedIn,KEYWORD_ADULT_SEXUAL_MATERIAL,Adult sexual material,7636.0,4306.0
+LinkedIn,KEYWORD_GEOGRAPHICAL_REQUIREMENTS,Geographical requirements,1.0,0
+LinkedIn,KEYWORD_GOODS_SERVICES_NOT_PERMITTED,Goods/services not permitted to be offered on the platform,1340.0,736.0
+LinkedIn,KEYWORD_LANGUAGE_REQUIREMENTS,Language requirements,23265.0,7233.0
+LinkedIn,KEYWORD_OTHER_AD_POLICY_SAFETY_AND_PRIVACY,Advertising Policy - Safety and Privacy,17188.0,1250.0
+LinkedIn,KEYWORD_OTHER_SPAM_AND_ARTIFICIAL_ENGAGEMENT,Spam and artificial engagement,125019.0,124107.0
+LinkedIn,KEYWORD_OTHER_GRAPHIC,Graphic content,25818.0,7445.0
+LinkedIn,KEYWORD_OTHER_AD_POLICY_EDITORIAL,Advertising Policy - Editorial,3115.0,204.0
+LinkedIn,KEYWORD_OTHER_PROFILE_POLICIES,Profile policies,2712.0,0
+Snapchat,STATEMENT_CATEGORY_CYBER_VIOLENCE,Cyber violence,618847.0,958.0
+Snapchat,KEYWORD_CYBER_HARASSMENT,Cyber harassment,119541.0,902.0
+Snapchat,KEYWORD_NON_CONSENSUAL_IMAGE_SHARING,"Non-consensual (intimate) material sharing, including (image-based) sexual abuse (excluding content depicting minors)",16936.0,21.0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,21222.0,3.0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,461148.0,32.0
+Snapchat,STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH,Illegal or harmful speech,70064.0,25.0
+Snapchat,KEYWORD_HATE_SPEECH,Illegal incitement to violence and hatred based on protected characteristics (hate speech),70064.0,25.0
+Snapchat,STATEMENT_CATEGORY_PROTECTION_OF_MINORS,Protection of minors,94414.0,13155.0
+Snapchat,KEYWORD_CHILD_SEXUAL_ABUSE_MATERIAL,Child sexual abuse material,75052.0,12963.0
+Snapchat,KEYWORD_GROOMING_SEXUAL_ENTICEMENT_MINORS,Grooming/sexual enticement of minors,18807.0,0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,555.0,192.0
+Snapchat,STATEMENT_CATEGORY_RISK_FOR_PUBLIC_SECURITY,Risk for public security,3036.0,69.0
+Snapchat,KEYWORD_TERRORIST_CONTENT,Terrorist content,1931.0,0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,688.0,53.0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,417.0,16.0
+Snapchat,STATEMENT_CATEGORY_SCAMS_AND_FRAUD,Scams and/or fraud,62011.0,757.0
+Snapchat,KEYWORD_IMPERSONATION_ACCOUNT_HIJACKING,Impersonation or account hijacking,473.0,0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,25273.0,618.0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,36265.0,139.0
+Snapchat,STATEMENT_CATEGORY_SELF_HARM,Self-harm,5935.0,1.0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,5935.0,1.0
+Snapchat,STATEMENT_CATEGORY_UNSAFE_AND_PROHIBITED_PRODUCTS,"Unsafe, non-compliant or prohibited products",441650.0,43437.0
+Snapchat,KEYWORD_PROHIBITED_PRODUCTS,Prohibited or restricted products,441650.0,43437.0
+Snapchat,STATEMENT_CATEGORY_VIOLENCE,Violence,35628.0,80.0
+Snapchat,KEYWORD_HUMAN_TRAFFICKING,Human trafficking,45.0,0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,35583.0,80.0
+Snapchat,STATEMENT_CATEGORY_OTHER_VIOLATION_TC,Other violation of provider’s terms and conditions,9947877.0,8763612.0
+Snapchat,KEYWORD_ADULT_SEXUAL_MATERIAL,Adult sexual material,533933.0,106991.0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,140881.0,561.0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,7050681.0,6570894.0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,160098.0,160098.0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,1300.0,4.0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,1770927.0,1683759.0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,21889.0,21889.0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,212491.0,212491.0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,6925.0,6925.0
+Snapchat,KEYWORD_OTHER,Not captured by any other sub-category,48752.0,0
+YouTube,STATEMENT_CATEGORY_CYBER_VIOLENCE,Cyber violence,7015306.0,6840854.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,7015306.0,6840854.0
+YouTube,STATEMENT_CATEGORY_DATA_PROTECTION_AND_PRIVACY_VIOLATIONS,Data protection and privacy violations,32781.0,0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,32781.0,0
+YouTube,STATEMENT_CATEGORY_ILLEGAL_OR_HARMFUL_SPEECH,Illegal or harmful speech,4460301.0,4419537.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,4460301.0,4419537.0
+YouTube,STATEMENT_CATEGORY_PROTECTION_OF_MINORS,Protection of minors,11164592.0,11129663.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,11143933.0,11111105.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,20659.0,18558.0
+YouTube,STATEMENT_CATEGORY_RISK_FOR_PUBLIC_SECURITY,Risk for public security,4967665.0,4955406.0
+YouTube,KEYWORD_TERRORIST_CONTENT,Terrorist content,4967665.0,4955406.0
+YouTube,STATEMENT_CATEGORY_SCAMS_AND_FRAUD,Scams and/or fraud,65700.0,53535.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,43476.0,31751.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,22224.0,21784.0
+YouTube,STATEMENT_CATEGORY_SELF_HARM,Self-harm,188744.0,181973.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,188744.0,181973.0
+YouTube,STATEMENT_CATEGORY_UNSAFE_AND_PROHIBITED_PRODUCTS,"Unsafe, non-compliant or prohibited products",253423.0,128722.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,253423.0,128722.0
+YouTube,STATEMENT_CATEGORY_VIOLENCE,Violence,73427.0,61706.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,73427.0,61706.0
+YouTube,STATEMENT_CATEGORY_OTHER_VIOLATION_TC,Other violation of provider’s terms and conditions,1729550.0,1566904.0
+YouTube,KEYWORD_ADULT_SEXUAL_MATERIAL,Adult sexual material,258437.0,201732.0
+YouTube,KEYWORD_AGE_SPECIFIC_RESTRICTIONS,Age-specific restrictions,592499.0,592499.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,210149.0,210149.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,367079.0,347736.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,34489.0,34489.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,2938.0,2185.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,33555.0,30972.0
+YouTube,KEYWORD_OTHER,Not captured by any other sub-category,230404.0,147142.0

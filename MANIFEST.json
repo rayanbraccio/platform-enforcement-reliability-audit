@@ -1,0 +1,46 @@
+{
+  "project": "Platform Enforcement Reliability Audit",
+  "case_study_number": 2,
+  "author": "Rayan Braccio",
+  "reporting_period": "2025-07-01/2025-12-31",
+  "platforms": [
+    "TikTok",
+    "Instagram",
+    "YouTube",
+    "Snapchat",
+    "LinkedIn"
+  ],
+  "headline_metrics": {
+    "reported_measures": 359845873,
+    "automation_exposure_pct": 85.24,
+    "internal_complaints": 24770949,
+    "reversed_decisions": 10799092,
+    "resolved_reversal_pct": 43.66
+  },
+  "files": [
+    "Case_Study_02_Platform_Enforcement_Reliability_Audit.pdf",
+    "README.md",
+    "dashboard/README.md",
+    "dashboard/dashboard_preview.png",
+    "data/processed/category_master.csv",
+    "data/processed/data_quality_checks.csv",
+    "data/processed/data_quality_log.csv",
+    "data/processed/decision_type_master.csv",
+    "data/processed/platform_summary.csv",
+    "data/processed/primary_source_verification.csv",
+    "data/processed/source_registry.csv",
+    "docs/DATA_SOURCES.md",
+    "docs/phase1_data_audit.md",
+    "docs/phase2_master_dataset.md",
+    "docs/phase3_analysis.md",
+    "docs/phase4_recommendations.md",
+    "scripts/build_master_dataset.py",
+    "scripts/create_charts.py",
+    "sql/01_platform_benchmark.sql",
+    "sql/02_category_concentration.sql",
+    "sql/03_appeal_reconciliation.sql",
+    "sql/04_automation_exposure.sql",
+    "sql/README.md",
+    "workbook/Platform_Enforcement_Audit_Data.xlsx"
+  ]
+}

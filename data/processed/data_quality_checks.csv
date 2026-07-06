@@ -1,0 +1,16 @@
+﻿platform,check,score,status
+TikTok,Core KPI availability,100.0,Pass
+TikTok,Action totals reconcile to reported measures,98.80685227867654,Pass
+TikTok,Category-level coverage,14.444444444444443,Partial
+Instagram,Core KPI availability,75.0,Partial
+Instagram,Action totals reconcile to reported measures,100,Pass
+Instagram,Category-level coverage,14.444444444444443,Partial
+LinkedIn,Core KPI availability,100.0,Pass
+LinkedIn,Action totals reconcile to reported measures,100,Pass
+LinkedIn,Category-level coverage,14.444444444444443,Partial
+Snapchat,Core KPI availability,100.0,Pass
+Snapchat,Action totals reconcile to reported measures,97.23969104200182,Caution
+Snapchat,Category-level coverage,10.0,Partial
+YouTube,Core KPI availability,100.0,Pass
+YouTube,Action totals reconcile to reported measures,100,Pass
+YouTube,Category-level coverage,11.11111111111111,Partial

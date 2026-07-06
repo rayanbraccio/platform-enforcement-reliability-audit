@@ -1,0 +1,71 @@
+﻿platform,decision_type,value
+TikTok,Visibility restriction Removal,112104964.0
+TikTok,Visibility restriction Disable,0
+TikTok,Visibility restriction Demoted,0
+TikTok,Visibility restriction Age restricted,28117025.0
+TikTok,Visibility restriction Interaction restricted,0
+TikTok,Visibility restriction Labelled,0
+TikTok,Visibility restriction Other,117175788.0
+TikTok,Monetary restriction Suspension,0
+TikTok,Monetary restriction Termination,0
+TikTok,Monetary restriction Other,0
+TikTok,Provision of the service Suspension,1293745.0
+TikTok,Provision of the service Termination,0
+TikTok,Account restriction Suspension,0
+TikTok,Account restriction Termination,3086572.0
+Instagram,Visibility restriction Removal,22945093.0
+Instagram,Visibility restriction Disable,0
+Instagram,Visibility restriction Demoted,3103201.0
+Instagram,Visibility restriction Age restricted,0
+Instagram,Visibility restriction Interaction restricted,0
+Instagram,Visibility restriction Labelled,0
+Instagram,Visibility restriction Other,1469.0
+Instagram,Monetary restriction Suspension,0
+Instagram,Monetary restriction Termination,44459.0
+Instagram,Monetary restriction Other,220.0
+Instagram,Provision of the service Suspension,0
+Instagram,Provision of the service Termination,2505237.0
+Instagram,Account restriction Suspension,0
+Instagram,Account restriction Termination,27316777.0
+LinkedIn,Visibility restriction Removal,293775.0
+LinkedIn,Visibility restriction Disable,0
+LinkedIn,Visibility restriction Demoted,978.0
+LinkedIn,Visibility restriction Age restricted,0
+LinkedIn,Visibility restriction Interaction restricted,0
+LinkedIn,Visibility restriction Labelled,0
+LinkedIn,Visibility restriction Other,24593.0
+LinkedIn,Monetary restriction Suspension,0
+LinkedIn,Monetary restriction Termination,0
+LinkedIn,Monetary restriction Other,0
+LinkedIn,Provision of the service Suspension,8567.0
+LinkedIn,Provision of the service Termination,81.0
+LinkedIn,Account restriction Suspension,0
+LinkedIn,Account restriction Termination,3678950.0
+Snapchat,Visibility restriction Removal,1346627.0
+Snapchat,Visibility restriction Disable,9024648.0
+Snapchat,Visibility restriction Demoted,0
+Snapchat,Visibility restriction Age restricted,184074.0
+Snapchat,Visibility restriction Interaction restricted,0
+Snapchat,Visibility restriction Labelled,0
+Snapchat,Visibility restriction Other,14285.0
+Snapchat,Monetary restriction Suspension,0
+Snapchat,Monetary restriction Termination,4.0
+Snapchat,Monetary restriction Other,0
+Snapchat,Provision of the service Suspension,0
+Snapchat,Provision of the service Termination,0
+Snapchat,Account restriction Suspension,0
+Snapchat,Account restriction Termination,398476.0
+YouTube,Visibility restriction Removal,26529381.0
+YouTube,Visibility restriction Disable,5247.0
+YouTube,Visibility restriction Demoted,0
+YouTube,Visibility restriction Age restricted,578348.0
+YouTube,Visibility restriction Interaction restricted,0
+YouTube,Visibility restriction Labelled,0
+YouTube,Visibility restriction Other,0
+YouTube,Monetary restriction Suspension,0
+YouTube,Monetary restriction Termination,216576.0
+YouTube,Monetary restriction Other,0
+YouTube,Provision of the service Suspension,90785.0
+YouTube,Provision of the service Termination,2151547.0
+YouTube,Account restriction Suspension,0
+YouTube,Account restriction Termination,379605.0

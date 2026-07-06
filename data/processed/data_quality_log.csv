@@ -1,0 +1,14 @@
+platform,severity,issue,analytical_treatment
+TikTok,Medium,Reported action-type columns sum to approximately 101.2% of the total and category-level automated counts can exceed category totals,Use total measures as the denominator; do not sum category hierarchy levels or interpret category automation over 100% as a probability
+TikTok,Medium,Removal totals combine videos live comments ads product listings and sellers,Treat the service as a broad TikTok ecosystem measure rather than a pure feed-content measure
+Instagram,High,Demotion volume is explicitly undercounted due to a logging issue,Do not use demotion share as a complete measure of Instagram visibility restrictions
+Instagram,High,Some removal and service-termination actions combine Facebook and Instagram due to technical limitations,Flag decision-mix comparisons as directionally useful rather than fully platform-isolated
+Instagram,Medium,Content moderation outcomes exclude French Guiana and Aland Islands,Retain EU aggregate with a documented geographic coverage caveat
+Instagram,Medium,Moderator count is reported jointly for Facebook and Instagram,Exclude moderator-per-volume comparisons from the primary benchmark
+YouTube,High,AMAR is split between 479.4M signed-in accounts and more than 500M signed-out sessions and cannot be added,Use signed-in accounts only as a clearly labelled normalization proxy
+YouTube,Medium,Advertising enforcement is supplied in separate addendum files,Exclude ads from the primary social-platform benchmark and preserve them for a future extension
+YouTube,Medium,Accuracy precision and recall values are not populated in the total automated-means rows,Do not rank YouTube on self-reported model-quality metrics
+LinkedIn,Medium,EU-relevant content includes content created in the EU and content flagged from the EU,Interpret volume as LinkedIn's reporting perimeter rather than a strict content-origin measure
+Snapchat,High,Tab 8 automated-means scope includes approvals and differs from Tab 6 end-to-end automated enforcement,Use Tab 6 for cross-platform automation exposure; treat Tab 8 quality metrics separately
+Snapchat,Medium,Own-initiative totals include warnings outside the predefined restriction columns,Use reported total measures rather than the sum of decision columns
+Snapchat,Medium,Account locks are reported as account terminations,Use the provider's taxonomy and avoid treating every termination as permanent deletion
