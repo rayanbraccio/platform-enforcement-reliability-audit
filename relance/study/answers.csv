@@ -1,0 +1,13 @@
+id,action,reason
+A1,follow_up,Refund promised yesterday
+A2,wait,Application decision promised today
+A3,closed,Quote received and accepted
+A4,follow_up,Personal reminder set for today
+A5,wait,Revised invoice deadline in two days
+A6,follow_up,Revised appointment deadline was yesterday
+B1,wait,Revised certificate deadline in two days
+B2,follow_up,Revised interview deadline was yesterday
+B3,follow_up,Personal reminder set for today
+B4,wait,Refund promised today
+B5,follow_up,Quote promised yesterday
+B6,closed,Order received and checked
