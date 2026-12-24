@@ -1,428 +1,80 @@
-# Platform Enforcement Reliability Audit
+# Platform enforcement reliability audit
 
-> End-to-End Risk Analytics & Operational Governance Case Study
+**Where should a review team spend its next hour?** I compared five platforms using their public EU Digital Services Act transparency reports for July–December 2025. TikTok ranked first with the original weights. Moving five percentage points from enforcement intensity to the severity of restrictions put LinkedIn first.
 
-A complete risk analytics project focused on enforcement scale, automation exposure, internal appeals and quality-governance design using harmonised transparency reports published under the European Union Digital Services Act.
+[Read the 18-page report](Case_Study_02_Platform_Enforcement_Reliability_Audit.pdf) · [Download the Excel workbook](workbook/Platform_Enforcement_Audit_Data.xlsx) · [Inspect the sensitivity test](sql/05_priority_sensitivity.sql)
 
-The project combines **Python, SQL, Excel and operational risk analysis** to transform five platform disclosures into a reproducible cross-platform benchmark, an executive case study and a practical human-review governance framework.
+## What the public figures show
 
-[View the full case study](./Case_Study_02_Platform_Enforcement_Reliability_Audit.pdf) · [Download the analytical workbook](./workbook/Platform_Enforcement_Audit_Data.xlsx)
-
----
-
-## Executive Summary
-
-Large digital platforms publish substantial volumes of enforcement and appeal data, but harmonised reporting does not automatically produce decision-ready insight.
-
-This case study audits the H2 2025 transparency reports of **TikTok, Instagram, YouTube, Snapchat and LinkedIn** across enforcement volume, automation, internal complaints, appeal outcomes, restriction severity and reporting quality.
-
-The analysis identifies where operational review should be prioritised when four signals converge:
-
-- high enforcement intensity;
-- high end-to-end automation;
-- elevated reversal outcomes;
-- high-impact account, service or monetary restrictions.
-
-Rather than treating reversals as proof of error, the project translates public disclosures into an **investigation and quality-assurance framework** with explicit methodological guardrails.
-
----
-
-## Business Objectives
-
-The project addresses five principal operational questions:
-
-- How concentrated is enforcement volume after normalisation by active-recipient metrics?
-- Where is end-to-end automated enforcement most exposed?
-- How do resolved complaint outcomes vary across platforms?
-- Which categories and restriction types create the highest potential review impact?
-- Where should quality assurance and human review be prioritised first?
-
----
-
-## Executive KPIs
-
-| KPI | Value |
-|---|---:|
-| Platforms Benchmarked | 5 |
-| Core Harmonised Tables Audited | 55 |
-| Reported Enforcement Measures | 359.85M |
-| Weighted Automation Exposure | 85.24% |
-| Internal Complaints | 24.77M |
-| Reversed Decisions | 10.80M |
-| Reversal Share Among Resolved Complaints | 43.66% |
-| Highest Category Automation | 99.69% |
-| Highest Review Priority Score | 65.1 |
-
-> A reversal is treated as an **investigation signal**, not proof that the original decision was erroneous.
-
----
-
-## Executive Audit Preview
-
-![Platform Enforcement Reliability Audit executive dashboard](./dashboard/dashboard_preview.png)
-
-The executive view consolidates the main scale, automation, appeal and control-priority metrics used throughout the case study.
-
-It includes:
-
-- reported enforcement measures;
-- weighted automation exposure;
-- internal complaints and reversed decisions;
-- resolved reversal share;
-- category-level automation signals;
-- a decision statement for risk-tiered human review.
-
----
-
-## Project Workflow
-
-```text
-Harmonised DSA Reports
-        ↓
-Source and Schema Audit
-        ↓
-Data Cleaning and Harmonisation
-        ↓
-Hierarchy and Reconciliation Controls
-        ↓
-Platform / Category / Decision Master Tables
-        ↓
-SQL and Python Validation
-        ↓
-Scale, Automation and Appeal Analysis
-        ↓
-Enforcement Review Priority Score
-        ↓
-Operational Recommendations
-        ↓
-Monitoring Framework and 90-Day Roadmap
-```
-
----
-
-## Tools and Methods
-
-### Tools
-
-- Python
-- SQL
-- Microsoft Excel
-- Git and GitHub
-- Matplotlib
-- Google Sheets
-- Google Docs
-
-### Analytical Methods
-
-- Data Cleaning
-- Schema Validation
-- Cross-Platform Harmonisation
-- Exploratory Data Analysis
-- KPI Design
-- Data Reconciliation
-- Category Hierarchy Control
-- Normalised Benchmarking
-- Appeal Outcome Analysis
-- Risk Scoring
-- Data Visualisation
-- Executive Reporting
-- Operational Recommendation Development
-
----
-
-## Key Insights
-
-### 1. Scale and Enforcement Intensity
-
-TikTok represents the largest concentration of reported own-initiative enforcement measures in the five-platform sample.
-
-- Reported measures: **258.69M**
-- Share of selected sample: **71.89%**
-- Measures per 1M active-recipient proxy: **1,450,878**
-
-The normalised metric measures enforcement intensity, not unique-user incidence. A single account, recipient or content item can generate multiple measures.
-
----
-
-### 2. Automation Exposure Is Highly Category-Dependent
-
-Aggregate automation is high across all five platforms, but category-level deployment varies materially.
-
-| Platform / Category | Measures | Automated Exposure |
-|---|---:|---:|
-| YouTube - Protection of minors | 11.16M | 99.69% |
-| Instagram - Civic discourse / elections | 5.96M | 2.45% |
-| Instagram - Privacy violations | 1.97M | 3.32% |
-| LinkedIn - Cyber violence | 23.5K | 0.98% |
-| Snapchat - Cyber violence | 618.8K | 0.15% |
-
-This range supports **category-specific review thresholds** rather than a single platform-wide automation policy.
-
----
-
-### 3. Appeal Outcomes Create a Material QA Workload
-
-The five platforms reported **24.77M internal complaints** and **10.80M reversed decisions**.
-
-| Platform | Complaints | Reversed | Reversal Share Among Resolved |
+| Measure | Numerator | Denominator | Result |
 |---|---:|---:|---:|
-| LinkedIn | 151,062 | 104,174 | 70.65% |
-| TikTok | 15,411,338 | 7,114,588 | 46.16% |
-| Instagram | 8,668,843 | 3,454,739 | 39.85% |
-| YouTube | 408,939 | 110,187 | 29.15% |
-| Snapchat | 130,767 | 15,404 | 11.78% |
+| Fully automated detection and action | 306,747,829 | 359,845,873 reported measures | **85.24%** |
+| Decisions reversed after a complaint | 10,799,092 | 24,736,361 resolved outcomes | **43.66%** |
 
-These rates are not platform-wide error estimates. Complaint populations are self-selected, may include timing effects and cannot be linked to individual enforcement actions in the public reports.
+The reports record 24,770,949 complaints received. Filings and resolutions can concern different periods, so the difference of 34,588 does not establish a backlog. Appeals are self-selected, and a reversal can follow new evidence. Estimating the error rate requires an independent sample that includes unappealed decisions.
 
----
+## Does the priority order hold?
 
-### 4. Decision Impact Differs Materially by Platform
+I used four signals to choose where to sample decisions. Enforcement intensity measures actions per million active recipients. Severity counts account, service and monetary restrictions per 100 measures. I scaled each of these two signals from 0 to 100 across the five platforms and kept automation and reversal rates as percentages.
 
-LinkedIn reports a particularly high account, service and monetary restriction mix, while TikTok's much larger volume is primarily visibility-related.
+| Platform | Baseline | More weight on severity | Equal weights | Excluding intensity |
+|---|---:|---:|---:|---:|
+| TikTok | **65.1** | 60.1 | 57.8 | 50.2 |
+| LinkedIn | 58.2 | **63.2** | **64.7** | **82.9** |
+| Instagram | 43.5 | 45.9 | 46.8 | 58.1 |
+| YouTube | 34.5 | 35.0 | 33.9 | 49.3 |
+| Snapchat | 24.6 | 24.5 | 24.0 | 33.4 |
 
-- LinkedIn severe-restriction mix: **92.03%**
-- Instagram severe-restriction mix: **53.41%**
-- YouTube severe-restriction mix: **9.48%**
-- Snapchat severe-restriction mix: **3.53%**
-- TikTok severe-restriction mix: **1.69%**
+The baseline weights are 30% intensity, 25% automation, 30% reversals and 15% severity. The next scenario lowers intensity to 25% and raises severity to 20%. The final scenario drops intensity because audience definitions differ, then rescales the remaining weights to sum to one. The scores guide sampling. They cannot establish platform quality or compliance.
 
-This distinction is central to human-review design: higher-impact decisions require stronger precision, escalation and audit controls.
+**My recommendation is to test two review queues.** On TikTok, sample high-volume categories to look for recurring issues. On LinkedIn, focus on account and service restrictions because of the consequences for users. Instagram moves into second place when intensity is removed. Its incomplete demotion figures and shared reporting fields deserve a closer look before staff are reassigned.
 
----
+## How I would validate the recommendation
 
-### 5. Review Priority Should Combine Scale, Automation, Appeals and Severity
-
-The project creates an **Enforcement Review Priority Score** using:
-
-- 30% normalised enforcement intensity;
-- 25% automation exposure;
-- 30% reversal share among resolved complaints;
-- 15% severe-restriction mix.
-
-| Platform | Review Priority Score | Operational Interpretation |
-|---|---:|---|
-| TikTok | 65.1 | Highest scale-driven review priority |
-| LinkedIn | 58.2 | High reversal and account-impact priority |
-| Instagram | 43.5 | Targeted priority with material data caveats |
-| YouTube | 34.5 | Category-level QA priority despite high automation |
-| Snapchat | 24.6 | Lower aggregate priority; targeted controls remain relevant |
-
-The score ranks **review need**, not platform quality, fairness or regulatory compliance.
-
----
-
-## Business Recommendations
-
-| Recommendation | Operational Design | Priority |
+| Period | Action | Decision evidence |
 |---|---|---|
-| Build an appeal-linked quality loop | Map appeals to policy, model, action type and reviewer cohort | High |
-| Introduce risk-tiered human review | Raise review thresholds for severe account, service and monetary actions | High |
-| Use category-specific automation thresholds | Tune sampling and confidence requirements by category and harm severity | High |
-| Implement reporting reconciliation controls | Add schema, hierarchy, period and total-to-subtotal validation | High |
-| Establish a governance dashboard and review cadence | Run weekly operational reviews and monthly risk-governance reviews | Medium |
+| Days 1–30 | Define what counts as an error. On each platform, draw a targeted sample and a random reference sample of eligible actions. Include decisions with no complaint. | Record selection probabilities, the policy in force and evidence available at decision time. |
+| Days 31–60 | Two reviewers assess each decision independently, blind to the complaint outcome. A third reviewer resolves disagreements. | Separate original mistakes from new evidence, policy changes and unresolved cases. |
+| Days 61–90 | Compare confirmed issues per review hour with the reference sample. Check uncertainty, waiting times and repeat defects. | Shift resources only if the targeted queue improves detection without breaching service limits. Retain the reference sample. |
 
----
+This pilot requires case-level records. The project uses only public data and contains no internal platform records.
 
-## Operational Impact
+## Data checks that changed the analysis
 
-The project translates transparency reporting into a three-layer operating model:
+- **Category totals.** TikTok’s top-level categories sum to 230,574,497 measures, 28,117,025 below the reported total. I used the provider total and left the gap unallocated. Keyword rows can repeat parent categories.
+- **Automation.** Four TikTok top-level categories have automated counts above their reported totals. [Query 04](sql/04_automation_exposure.sql) flags these rows and withholds the percentage. I used Tab 6 for the platform comparison because Snapchat’s Tab 8 also includes approvals.
+- **Audience.** YouTube’s 479.4 million signed-in accounts serve as a proxy. Signed-out sessions cannot be added to that count.
+- **Coverage.** The [source checks](data/processed/primary_source_verification.csv) record 31 matches. This includes six core inputs per platform and one category check. The separate [completeness check](data/processed/data_quality_checks.csv) also tests two staffing fields missing for Instagram.
 
-| Layer | Purpose |
+## Reproduce the figures
+
+Run this command from the repository root using Python 3 and SQLite 3.25 or newer. The [verification script](scripts/verify_analysis.py) uses the standard library, reads the packaged CSVs and runs all five SQL files in memory.
+
+```bash
+python3 scripts/verify_analysis.py
+```
+
+The script checks totals, complaint outcomes, category gaps and all five original scores. The [scenario query](sql/05_priority_sensitivity.sql) returns 20 scores across four weighting schemes.
+
+| Evidence | Files |
 |---|---|
-| Input Layer | DSA reports, appeals, automation, AMAR and taxonomy |
-| Control Layer | Schema, hierarchy, reconciliation, versioning and exceptions |
-| Review Layer | Weekly operations, monthly risk and quarterly governance |
+| Provenance | [Source register](data/processed/source_registry.csv) · [Attribution](docs/DATA_SOURCES.md) · [Data audit](docs/phase1_data_audit.md) · [Issue log](data/processed/data_quality_log.csv) |
+| Data | [Platforms](data/processed/platform_summary.csv) · [Categories](data/processed/category_master.csv) · [Action types](data/processed/decision_type_master.csv) · [Definitions](docs/phase2_master_dataset.md) |
+| Analysis | [SQL guide](sql/README.md) · [Findings](docs/phase3_analysis.md) · [Operational recommendations](docs/phase4_recommendations.md) |
+| Reporting | [Dashboard preview](dashboard/dashboard_preview.png) · [Dashboard notes](dashboard/README.md) · [Manifest](MANIFEST.json) |
 
-### 90-Day Roadmap
+<details>
+<summary>Rebuild charts or process the original provider reports</summary>
 
-| Timing | Phase | Deliverable |
-|---|---|---|
-| Days 0-30 | Instrument | Publish definitions, map appeals, define severity weights and implement data-quality tests |
-| Days 31-60 | Pilot | Launch risk-based samples, category thresholds and root-cause analysis for reversed severe actions |
-| Days 61-90 | Evaluate and Scale | Measure quality lift, queue cost and SLA impact; scale only positive controls |
-
-The operating principle is to escalate based on **evidence, impact and repeatability - not raw volume alone**.
-
----
-
-## Repository Structure
-
-```text
-platform-enforcement-reliability-audit/
-├── README.md
-├── Case_Study_02_Platform_Enforcement_Reliability_Audit.pdf
-├── MANIFEST.json
-├── dashboard/
-│   ├── README.md
-│   └── dashboard_preview.png
-├── data/
-│   └── processed/
-│       ├── platform_summary.csv
-│       ├── category_master.csv
-│       ├── decision_type_master.csv
-│       ├── data_quality_checks.csv
-│       ├── data_quality_log.csv
-│       ├── primary_source_verification.csv
-│       └── source_registry.csv
-├── docs/
-│   ├── DATA_SOURCES.md
-│   ├── phase1_data_audit.md
-│   ├── phase2_master_dataset.md
-│   ├── phase3_analysis.md
-│   └── phase4_recommendations.md
-├── scripts/
-│   ├── build_master_dataset.py
-│   └── create_charts.py
-├── sql/
-│   ├── README.md
-│   ├── 01_platform_benchmark.sql
-│   ├── 02_category_concentration.sql
-│   ├── 03_appeal_reconciliation.sql
-│   └── 04_automation_exposure.sql
-└── workbook/
-    └── Platform_Enforcement_Audit_Data.xlsx
-```
-
----
-
-## Project Deliverables
-
-### Executive Reporting and Visualisation
-
-- [Executive case study](./Case_Study_02_Platform_Enforcement_Reliability_Audit.pdf)
-- [Executive dashboard preview](./dashboard/dashboard_preview.png)
-- [Analytical workbook](./workbook/Platform_Enforcement_Audit_Data.xlsx)
-
-### Data
-
-- [Platform-level benchmark](./data/processed/platform_summary.csv)
-- [Category-level master table](./data/processed/category_master.csv)
-- [Decision-type master table](./data/processed/decision_type_master.csv)
-- [Data-quality checks](./data/processed/data_quality_checks.csv)
-- [Primary-source verification](./data/processed/primary_source_verification.csv)
-- [Source registry](./data/processed/source_registry.csv)
-
-### Data Quality and Documentation
-
-- [Data source registry and attribution](./docs/DATA_SOURCES.md)
-- [Phase 1 - Data audit](./docs/phase1_data_audit.md)
-- [Phase 2 - Master dataset design](./docs/phase2_master_dataset.md)
-- [Phase 3 - Analysis findings](./docs/phase3_analysis.md)
-- [Phase 4 - Recommendations and monitoring framework](./docs/phase4_recommendations.md)
-
-### Reproducible Analysis
-
-- [Master dataset build script](./scripts/build_master_dataset.py)
-- [Chart generation script](./scripts/create_charts.py)
-- [Platform benchmark SQL](./sql/01_platform_benchmark.sql)
-- [Category concentration SQL](./sql/02_category_concentration.sql)
-- [Appeal reconciliation SQL](./sql/03_appeal_reconciliation.sql)
-- [Automation exposure SQL](./sql/04_automation_exposure.sql)
-
----
-
-## Reproducibility
-
-The published repository includes processed analytical tables, SQL validation queries, chart-generation code and a full primary-source verification file.
-
-The original provider ZIP, XLSX and ODS reports are not redistributed. Their official URLs, reporting periods and treatment notes are retained in:
-
-```text
-data/processed/source_registry.csv
-docs/DATA_SOURCES.md
-```
-
-Charts can be regenerated from the processed data using:
+The [chart script](scripts/create_charts.py) uses Matplotlib and NumPy. The [extraction script](scripts/build_master_dataset.py) requires the separately downloaded provider reports in the expected platform directories. Check the source register for the original files and reporting notes.
 
 ```bash
-python scripts/create_charts.py \
-  --processed-dir data/processed \
-  --output-dir charts
+python3 scripts/create_charts.py --processed-dir data/processed --output-dir charts
+python3 scripts/build_master_dataset.py --input-root path/to/extracted_provider_reports --output-dir rebuilt
 ```
 
-The master dataset build script is designed for the official H2 2025 provider reports organised by platform:
-
-```bash
-python scripts/build_master_dataset.py \
-  --input-root path/to/extracted_provider_reports \
-  --output-dir data/processed
-```
-
-The analytical controls validate:
-
-- reporting-period alignment;
-- source schema and expected tables;
-- numeric normalisation;
-- category hierarchy;
-- appeal reconciliation;
-- provider-total reconciliation;
-- primary KPI reproduction;
-- provider-specific caveats.
+</details>
 
 ---
 
-## Methodological Guardrails
-
-- A reversal is not treated as proof of an original error.
-- Measures are actions, not unique affected users.
-- Top-level categories are separated from keyword subcategories to prevent double counting.
-- YouTube signed-in and signed-out recipient measures are not added together.
-- Provider-defined taxonomies are not assumed to be fully identical.
-- Instagram demotion and combined-service caveats are preserved.
-- The same formulas and weights are applied to every platform.
-- No internal TikTok data or non-public employer knowledge is used.
-
----
-
-## Skills Demonstrated
-
-- Business Operations
-- Risk Analytics
-- Trust and Safety Operations
-- SQL
-- Python
-- Microsoft Excel
-- Data Cleaning
-- Data Validation
-- Cross-Platform Harmonisation
-- Exploratory Data Analysis
-- KPI Design
-- Data Quality Management
-- Automation Governance
-- Appeal Outcome Analysis
-- Operational Risk Prioritisation
-- Dashboard Design
-- Data Visualisation
-- Executive Reporting
-- Data Storytelling
-- Business Recommendations
-- Stakeholder Communication
-- Reproducible Analytics
-- GitHub Project Documentation
-
----
-
-## About the Author
-
-**Rayan Braccio**
-
-Business Operations, Data Analytics and Risk professional with experience supporting high-volume platform operations.
-
-Following several years in Trust & Safety and Monetization Integrity Operations, this portfolio demonstrates a transition toward Business Operations, Risk Analytics and Data Analytics by combining operational expertise with structured analysis, data validation and decision-oriented reporting.
-
-[Connect with me on LinkedIn](https://www.linkedin.com/in/rayan-braccio-94a70a166)
-
----
-
-## Portfolio
-
-This repository is part of a growing Business Operations and Data Analytics portfolio.
-
-Related work:
-
-- [Customer Retention & Revenue Assurance Audit](https://github.com/rayanbraccio/customer-retention-revenue-assurance-audit)
-- [Personal portfolio](https://rayanbraccio.com)
-
----
-
-If you found this project relevant, feel free to [connect with me on LinkedIn](https://www.linkedin.com/in/rayan-braccio-94a70a166).
+[Rayan Braccio](https://rayanbraccio.com/en) · [LinkedIn](https://www.linkedin.com/in/rayan-braccio-94a70a166/) · [Other case study — Customer churn](https://github.com/rayanbraccio/customer-retention-revenue-assurance-audit)

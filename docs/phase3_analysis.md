@@ -46,25 +46,23 @@ LinkedIn reports account terminations for 3.68 million of 4.01 million own-initi
 
 High concentration improves operational targetability but also creates taxonomy risk: broad catch-all categories can hide material sub-patterns.
 
-## Enforcement Review Priority Score
+## Enforcement review priorities
 
-The score combines four dimensions:
+I calculated the number of actions per million recipients and the number of high-impact restrictions per 100 measures. I scaled each of these two variables from 0 to 100 relative to the five-platform sample. Automation and reversal percentages retain their original values. The choice of comparison group affects the scores.
 
-- 30% normalized enforcement intensity;
-- 25% automation exposure;
-- 30% appeal reversal rate;
-- 15% reported severe-restriction mix.
+| Weights for intensity / automation / reversals / severity | First | Second |
+|---|---|---|
+| 30 / 25 / 30 / 15 | TikTok 65.1 | LinkedIn 58.2 |
+| 25 / 25 / 30 / 20 | LinkedIn 63.2 | TikTok 60.1 |
+| 25 / 25 / 25 / 25 | LinkedIn 64.7 | TikTok 57.8 |
+| 0 / 25 / 30 / 15, divided by 70 | LinkedIn 82.9 | Instagram 58.1 |
 
-It is a resource-allocation heuristic, not a platform performance score.
+[Query 05](../sql/05_priority_sensitivity.sql) uses the source counts and compares every baseline score to the packaged results. All five agree within 0.000001. The scores prioritise sampling. They cannot establish compliance, decision accuracy or fairness.
 
-| Platform | Score | Priority interpretation |
-|---|---:|---|
-| TikTok | 65.1 | Highest scale-driven review priority |
-| LinkedIn | 58.2 | High reversal and account-level impact priority |
-| Instagram | 43.5 | Targeted review priority with material data caveats |
-| YouTube | 34.5 | Category-level QA priority despite very high automation |
-| Snapchat | 24.6 | Lower aggregate priority; targeted category controls remain relevant |
+## Review recommendation
 
-## Decision statement
+Test high-volume categories on TikTok and high-impact restrictions on LinkedIn. Keep independent random reference samples, including unappealed decisions. Measure confirmed issues per review hour and check waiting times. If enforcement intensity is removed, Instagram moves into second place. Reconcile its logging and shared-service caveats before changing staffing.
 
-The strongest operational opportunity is not to reduce automation indiscriminately. It is to create an appeal-linked, category-sensitive quality loop that directs human review toward the intersection of high scale, high automation, high reversal and high-impact restrictions.
+## Category reconciliation
+
+The top-level rows for TikTok fall 28,117,025 short of the reported total. I used the reported denominator without assigning the residual to any category. Four top-level categories also report automated counts above the total. [Query 04](../sql/04_automation_exposure.sql) retains their raw counts and returns a missing rate for each.

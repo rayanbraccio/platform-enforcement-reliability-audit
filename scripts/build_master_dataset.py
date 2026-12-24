@@ -132,9 +132,8 @@ for platform,paths in platform_paths.items():
  # tab10
  rr10=read(paths['tab10']); rows10=rr10[1:]
  amar=find_metric(rows10,['number of average monthly active recipients'],['TOTAL','total','Total number'])
- # fallback youtube from pdf extract: 183.2m signed-in + 414.6m signed-out sessions not additive. Use signed-in AMAR proxy? inspect csv context.
  if platform=='YouTube' and amar is None:
-  # Use 183.2m logged-in recipients as denominator, per Google report; non-signed-in is measured as sessions, not recipients.
+  # The source notes specify 479.4M signed-in accounts. Signed-out sessions are a separate unit.
   amar=479_400_000
  # quality objective metrics
  required=[total_measures,auto_detect,complaints,upheld,reversed_,amar,internal,external]
@@ -163,7 +162,7 @@ for platform,paths in platform_paths.items():
  quality_rows.append({'platform':platform,'check':'Action totals reconcile to reported measures','score':min(100,(1-abs(1-(reconciliation or 0)))*100) if reconciliation is not None else 0,'status':'Pass' if reconciliation and 0.98<=reconciliation<=1.02 else 'Caution'})
  quality_rows.append({'platform':platform,'check':'Category-level coverage','score':min(100,len(cats)/90*100),'status':'Pass' if len(cats)>=80 else 'Partial'})
 
-# ERPS: risk priority score using normalized user exposure, automation, reversal, severity. Min-max each component, weights 30/25/30/15.
+# Min-max scale intensity and severity. Keep automation and reversal as percentages.
 def minmax(vals,v):
  vals=[x for x in vals if x is not None]
  if not vals or max(vals)==min(vals): return 50

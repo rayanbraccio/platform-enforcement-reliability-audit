@@ -36,10 +36,12 @@
     "docs/phase4_recommendations.md",
     "scripts/build_master_dataset.py",
     "scripts/create_charts.py",
+    "scripts/verify_analysis.py",
     "sql/01_platform_benchmark.sql",
     "sql/02_category_concentration.sql",
     "sql/03_appeal_reconciliation.sql",
     "sql/04_automation_exposure.sql",
+    "sql/05_priority_sensitivity.sql",
     "sql/README.md",
     "workbook/Platform_Enforcement_Audit_Data.xlsx"
   ]
