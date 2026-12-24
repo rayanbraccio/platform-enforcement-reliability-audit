@@ -1,0 +1,654 @@
+# Hand-authored bilingual examples. One intent per section, one example per line.
+[appeal]
+recours accepté mais compte toujours suspendu
+appel accepté sans réactivation
+comptes encore bloqués
+comptes non réactivés après un recours
+compte publicitaire désactivé
+réactivation manquante
+déblocage en échec
+rétablissement des accès
+recours approuvés
+accès suspendus
+comptes bannis malgré un appel
+contestation gagnée et suspension maintenue
+interdiction pas levée
+suspensions injustifiées
+annonceur toujours privé d'accès
+compte non rétabli
+annonceur sans accès
+sanction annulée
+vérifier les levées de suspension
+mon compte est toujours bloqué
+accès refusé malgré une décision favorable
+liste les recours validés sans remise en service
+plusieurs utilisateurs restent bannis malgré une décision d'appel positive
+j'ai gagné mon recours et impossible de me reconnecter
+quels comptes désactivés doivent être restaurés
+trouve les appels acceptés où le compte reste bloqué
+le support a débloqué le profil mais la restriction reste active
+est-ce que les accès sont rétablis après validation
+comptes toujours restreints alors que le recours a été validé
+mes pubs sont bloquées après acceptation de la contestation
+recours favorables sans réouverture des comptes
+comptes toujours suspendus après 24h
+annulation de la sanction mais suspension inchangée
+réclamation acceptée mais compte inaccessible
+l'accès de l'annonceur aurait dû être restauré
+un client a obtenu gain de cause après un recours mais son compte reste bloqué
+rechercher les suspensions maintenues au delà du délai de réactivation
+analyse le taux de réactivation des comptes par marché
+combien de clients attendent la restauration de leur accès
+identifier les comptes dont le statut est encore suspendu suite à un recours accepté
+appeals
+successful appeals
+failed reinstatements
+blocked accounts
+account not reactivated
+account access denied
+account reactivation
+access still restricted
+ban not lifted
+restricted profiles
+appeal approved
+suspension reversals
+unsuspend account
+users still banned
+reinstatements overdue
+reversed suspension
+account remains disabled
+suspensions
+advertiser blocked
+ad account reinstatement
+access not restored after successful appeal
+still suspended despite approved appeal
+show accounts that never regained access
+we accepted the appeal but never restored the user
+which users are locked out after a favorable review
+the restriction was removed yet the account is inactive
+approved appeals where the suspension remains in place
+find overturned decisions still blocking advertisers
+account was approved for reinstatement but stays disabled
+my appeal was accepted and I still cannot log in
+approved account appeals older than 48 hours
+check where advertisers have won an appeal without getting their access back
+look up appeals with no corresponding restoration event
+suspensions overturned but not lifted
+report users still locked after approval
+customer won the dispute but account remains blocked
+investigate restrictions persisting after appeal approval
+how many accounts are waiting for reinstatement
+a customer got a positive decision but their account is still frozen
+display cases where a ban was overturned without reinstatement
+[refund]
+remboursements
+remboursement absent
+remboursement non reçu
+remboursements non versés
+remboursement partiel
+remboursements tardifs
+remboursé en partie
+remboursements incomplets
+remboursements échoués
+avoirs non crédités
+somme manquante
+montant versé incorrect
+remboursement en attente
+promesses de remboursement
+paiements manquants
+virement toujours absent
+versement promis
+argent non rendu
+clients jamais remboursés
+écart de montant
+montant payé inférieur au montant validé
+le remboursement est accepté mais le client n'a rien reçu
+chercher les remboursements qui n'ont pas abouti
+dossiers clos avec remboursement validé mais non payé
+quelles commandes ont été remboursées à moitié
+trouve les commandes remboursées à tort pour un montant insuffisant
+vérifie les montants promis par rapport aux montants recrédités
+les clients devraient avoir reçu leur argent après un retour
+le SAV a accepté le retour mais rien sur mon compte bancaire
+quels virements sont en échec après approbation
+montant remboursé inférieur au montant demandé
+où manque-t-il de l'argent sur les remboursements
+analyse les remboursements passés sous le montant prévu
+remboursements acceptés sans transaction associée
+client en attente de son remboursement depuis plus de 72h
+le client n'a reçu qu'une fraction de la somme promise
+comparer les remboursements approuvés et les virements reçus
+montre les paiements non exécutés après validation
+les remboursements indiqués comme terminés qui ne sont pas arrivés
+qui attend toujours d'être remboursé
+refund
+incomplete refunds
+missing reimbursements
+short payment
+partial repayment
+money back
+unpaid refunds
+refund not processed
+failed refunds
+pending refund
+refund discrepancy
+missing transfer
+unpaid amount
+incorrect refund amount
+refunds not issued
+underpaid customers
+refunds overdue
+refunds stuck
+refund never arrived
+refund not received
+which refunds were accepted but never paid
+find orders with no money returned despite an approval
+show refunds paid below the approved amount
+the refund was completed in the ticket but the payout failed
+investigate approved returns where the customer never got their money back
+return accepted but no credit on the bank account
+look for a mismatch between the approved and paid amounts
+which customers still need to be reimbursed
+refunds older than three days still waiting for settlement
+cross-check the refund list against actual payments
+a customer reported that their reimbursement is still missing after approval
+help me identify failed transfers and unissued payments
+check whether all accepted refunds were executed
+received only part of the promised amount
+can you investigate customers who got less than the full amount back
+payment approved but not executed
+refund marked as paid but still not credited
+unresolved reimbursement tickets
+who is still waiting for their refund
+refunds outstanding after the deadline
+[ticket]
+ticket fermé
+tickets rouverts
+réouvertures
+dossiers réouverts
+tickets mal clôturés
+résolutions incomplètes
+tickets non résolus
+fausses résolutions
+demandes clôturées
+problèmes non résolus
+retours après clôture
+plaintes classées sans suite
+tickets récurrents après fermeture
+ticket clos mais problème persistant
+clôtures prématurées
+réclamations non traitées
+dossiers fermés trop tôt
+clients recontactant le SAV
+incidents rouverts
+le client a rouvert sa demande après clôture
+repère les tickets qui ont été fermés sans avoir été résolus
+quel client a dû recontacter le support après une réponse
+vérifier les conversations marquées résolues sans solution
+mesurer le taux de réouverture des tickets
+quels tickets ont été clôturés à tort
+le service client a fermé mon dossier sans rien régler
+le problème continue alors que le ticket est clos
+détecter les dossiers qui repassent en cours après résolution
+combien de réouvertures cette semaine
+les cas marqués comme résolus sont-ils vraiment réglés
+identifie les réclamations qui reviennent après la clôture
+le dossier terminé est de nouveau ouvert
+le client revient vers nous après la fermeture de l'incident
+lister les tickets fermés puis réouverts dans les 48 heures
+repérer les clients qui relancent après une réponse définitive du support
+client insatisfait qui revient sur un ticket déjà résolu
+quelles demandes ont été classées sans que le problème soit corrigé
+trouve les dossiers clôturés mais toujours en cours côté client
+les conversations terminées qui reviennent dans la file active
+reopened tickets
+false resolutions
+unresolved tickets
+premature closure
+repeat contacts
+wrongly closed cases
+cases reopened
+ticket reopened
+tickets closed
+ticket reopens
+unresolved incidents
+customers following up
+case closure
+closed without resolution
+repeat customer complaints
+failed resolutions
+tickets marked solved
+reopened support requests
+issues not fixed
+case reopened
+show me tickets that reopened after being closed
+which requests returned to the queue after resolution
+find tickets marked as solved that were never fixed
+customer contacted support again after we closed their case
+determine which conversations are reopened within a week
+the helpdesk closed my request but the problem is ongoing
+cases flagged as resolved but still open
+support requests closed too early
+which incidents keep coming back after resolution
+count tickets that were closed and opened again
+find requests where the user had to reach out again
+the agent resolved this ticket yet the original issue remains
+detect customer complaints following a resolved support conversation
+how often does the service team close cases prematurely
+mark active tickets that were previously closed
+customers coming back after a chat was marked resolved
+why are unresolved cases marked as complete
+spot closed requests with further complaints
+show repeat contacts after the first resolution
+how many closed tickets subsequently reopened
+[delay]
+retard
+hors délai
+dépassement de SLA
+temps d'attente
+durée de traitement
+délais dépassés
+SLA
+dossiers en attente
+temps de résolution
+tickets en retard
+dossiers en retard
+temps de réponse
+retards de traitement
+urgence
+anciennes demandes
+échéances dépassées
+demandes en souffrance
+file d'attente
+respect des délais
+backlog
+identifie les délais de traitement trop longs
+quelles demandes sont restées ouvertes plus de deux jours
+trouve tous les dossiers encore en attente depuis hier
+trouve les demandes non traitées dans les temps
+quels ont été les délais de réponse cette semaine
+voir les dossiers dont le délai maximal est dépassé
+temps moyen de résolution des tickets par marché
+quels agents ont dépassé le délai de réponse
+recherche les tickets encore ouverts après 48h
+quels dossiers hors SLA nécessitent une intervention
+j'aimerais voir les cas qui traînent depuis des jours
+combien de temps pour traiter les demandes
+incidents qui prennent le plus de temps à résoudre
+quel est le nombre de cas en attente au delà de la limite
+les clients qui attendent une réponse depuis trop longtemps
+quels sont les dossiers les plus anciens dans la file
+temps écoulé entre ouverture et clôture du dossier
+repère les délais de prise en charge supérieurs à 24 heures
+les cas traités après la date limite
+analyser les écarts par rapport au temps prévu
+delay
+late cases
+waiting time
+response time
+time to completion
+overdue tickets
+SLA breach
+backlog aging
+pending cases
+overdue
+turnaround times
+processing delays
+service level
+slow resolution
+late responses
+oldest pending
+elapsed time
+outstanding requests
+time limit exceeded
+missed deadlines
+flag requests waiting longer than 24 hours
+which cases took too long to resolve
+are we meeting the SLA
+show me cases where the service level was breached
+how many tickets are still waiting for a response
+track late resolutions and unresolved work past deadline
+which cases still pending for over 48h
+find overdue support cases
+how long does it take to resolve a case
+detect unusually slow handling times
+find delayed requests with no response in three days
+list items that exceed the maximum permitted response time
+which tickets are past due
+how large is our pending queue
+cases exceeding the threshold for completion
+check for compliance with service level agreements
+what is the longest wait for customers
+anything unresolved after 48 hours
+show me the oldest requests still open
+which queues are falling behind schedule
+[duplicate]
+doublons
+doublon
+données dupliquées
+doubles paiements
+tickets en double
+événements répétés
+références identiques
+transactions en double
+traitements multiples
+cas traités deux fois
+identifiants en double
+facturation en double
+doubles remboursements
+doublons de commande
+duplication de lignes
+copie exacte
+dossiers en double
+opérations répétées
+payé deux fois
+double prélèvement
+quels dossiers ont été traités plusieurs fois
+recherche les lignes qui apparaissent plusieurs fois
+je vois deux paiements pour la même commande
+vérifie si des opérations ont été effectuées deux fois
+trouve les doublons parmi les tickets
+le client a reçu deux remboursements pour un seul achat
+détecter les soumissions en double
+une transaction est présente deux fois dans les relevés
+quels identifiants sont réutilisés
+une même opération a été comptabilisée plusieurs fois
+plusieurs versements identiques associés à une seule référence
+repère les clients débités deux fois
+compter les dossiers dupliqués
+est ce que ce ticket existe déjà en double
+la même demande enregistrée à plusieurs reprises
+retrouve des copies identiques de ce cas
+paiements effectués plusieurs fois pour une seule facture
+comptes créés en double
+une transaction avec plusieurs doublons
+cas répété à l'identique
+duplicates
+duplicate tickets
+double charge
+duplicate payments
+identical rows
+duplicate IDs
+multiple charges
+repeated operations
+processed twice
+charged twice
+duplicate cases
+double refund
+duplicate transactions
+duplicate events
+duplicated entries
+repeat processing
+repeated payments
+duplicate references
+identical records
+double billing
+which records appear twice
+show duplicates in the case file
+the client received the same refund twice
+can you find transactions that have been processed more than once
+two payments have the same transaction id
+which requests got handled twice
+look for copies of the same ticket
+are there any repeated case numbers
+find identical references that appear multiple times
+this customer has been charged multiple times for the same order
+check for double bookings or repeated entries
+how many duplicate lines are in this export
+orders billed twice
+several rows have the same identifier
+one request was submitted twice
+list the duplicated entries for these tickets
+detect any double payments for a single invoice
+is the same case recorded several times
+repeated transaction references in the data
+find requests processed multiple times
+[outlier]
+anomalies
+pics
+atypique
+valeurs aberrantes
+écarts inhabituels
+marchés atypiques
+détection des anomalies
+tendances anormales
+variations de volume
+concentration par marché
+comportements anormaux
+pics de volume
+hausse soudaine
+tendances
+explosion de la demande
+pics d'activité
+signaux faibles
+hors norme
+incidents récurrents
+irrégularités
+quels sont les marchés qui sortent du lot
+quelque chose semble anormal dans ces données
+détecte des comportements inhabituels
+cherche les pics de volume et les tendances suspectes
+quels jours présentent des volumes exceptionnels
+analyse les écarts entre marchés
+les volumes de tickets ont soudainement explosé
+un pays concentre-t-il les anomalies
+quels marchés présentent des taux anormalement élevés
+repérer un changement inhabituel dans les données
+est-ce un cas isolé ou un problème systémique
+y a-t-il un motif qui revient régulièrement
+la répartition des dossiers montre-t-elle une anomalie
+ce problème est-il concentré dans une région en particulier
+recherche les points aberrants et les hausses brutales
+analyse les volumes qui sortent de la normale
+trouve les cas les plus atypiques
+comparer les tendances des marchés
+quel segment présente une forte hausse d'incidents
+affiche les pics de demandes par pays
+outliers
+anomalies
+spikes
+outlier detection
+abnormal patterns
+unusual volume
+unusual trends
+distribution changes
+volume fluctuations
+unusual clusters
+market spikes
+unexpected surge
+market breakdown
+anomaly detection
+statistical outliers
+irregularities
+suspicious patterns
+unusual incident rates
+sudden increase
+abnormal behavior
+spot any anomalies
+which markets stand out
+find unusual patterns in the data
+can you show any abnormal fluctuations
+look for sudden changes in ticket volume
+check for a spike in the number of cases
+show where incidents are concentrated
+is this an isolated case or a wider issue
+look for anything suspicious in this report
+which region has an unusually large number of incidents
+find unusual records and extreme values
+are any countries overrepresented
+does the volume change unexpectedly
+detect sudden jumps in requests
+compare incident rates across markets
+check for irregular trends
+what is driving the increase in cases
+which segments have unusual activity
+has there been a surge in complaints
+what patterns can you identify across these markets
+[unknown]
+bonjour
+salut
+ça va
+quel temps fait-il
+tous les dossiers
+montre moi
+aide
+génère un rapport
+donne moi les résultats
+analyse ce fichier
+liste les utilisateurs
+pourquoi
+merci
+ok
+problème
+incident
+les comptes
+le support
+recherche
+données
+que peux-tu faire
+combien de clients avons nous
+quelles sont les ventes de la semaine
+fais moi un résumé de cette conversation
+trouve les clients les plus rentables
+rédige un email pour le client
+explique la politique de l'entreprise
+écris un poème
+comment fonctionne ce site
+comment exporter les données
+quel agent a traité le plus de tickets
+cherche toutes les demandes de mes clients
+cherche des cas similaires
+quel est le chiffre d'affaires
+affiche les pays
+quelles commandes ont été reçues
+calcule le total des paiements
+comment mettre à jour mon compte
+retrouve un identifiant
+quelles sont les performances du support
+hi
+hello
+what
+test
+show me
+report
+customers
+client
+incidents
+requests
+information
+results
+investigate
+statistics
+orders
+transactions
+customer service
+help
+payment
+data
+what is the weather today
+how can I use this tool
+write an email
+how many customers do we have
+show me the data
+find similar cases
+show the list of countries
+summarize the file
+who is the best agent
+what are our sales figures
+get a list of clients
+how many tickets do we have
+explain the process
+look up my account
+open a file
+create a report
+look up the number of requests
+who is responsible for this case
+find all payments
+show me everything
+tickets
+le ticket
+demandes
+cas
+version
+annonceur
+user id
+réclamation
+appel téléphonique
+classe les tickets par ordre alphabétique
+affiche toutes les conversations
+dessine un animal
+facture d'achat
+liste les marchés
+combien de clients par marché
+compare les prix par marché
+total des ventes et des commandes
+retrouve les tickets de ce client
+analyse
+réponds à la demande
+users
+clients
+agents
+agents per team
+customer
+account problem
+support
+ticket
+what is my balance
+classify all tickets
+break down prices by country
+all records
+how many customers per market
+summarize the support conversations
+which tickets are assigned to a specific agent
+explain the meaning of this data
+what can I buy with this amount
+show my account status
+summarise my emails
+[delay]
+trouve les tickets ouverts après plusieurs jours
+dossiers bloqués
+dossiers oubliés
+toujours ouverts
+dossiers en cours depuis plus de 24 heures
+cas en attente depuis au moins trois jours
+tickets ouverts depuis 36h
+which cases have been open for 72 hours
+still open after two days
+tickets still pending
+look for unusually long delays
+who is waiting more than 24h
+time limit reached
+stuck cases
+[refund]
+stuck payments
+où sont les remboursements promis
+aucun remboursement reçu
+who did not get reimbursed
+missing payment
+unpaid balances
+[duplicate]
+plusieurs remboursements pour un seul dossier
+tickets dupliqués deux fois
+remboursé deux fois
+two refunds one order
+repeated refunds
+one customer paid twice
+[ticket]
+réouverture d'un dossier
+ticket rouvert
+classé comme résolu
+clôturé par erreur
+already closed
+prematurely closed tickets
+resolved too early
+support ticket reopened
+[appeal]
+des comptes encore suspendus malgré des décisions inversées
+recours validés
+appeal reversals
+not reinstated
+[outlier]
+anomalies par secteur
+segments atypiques
+irregular volume
+spikes in accounts

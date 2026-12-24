@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Analysez vos exports Excel et CSV. Décrivez un incident, contrôlez les dossiers similaires et vérifiez les données qui justifient chaque alerte.">
+<meta name="theme-color" content="#fbfcff">
+<title>Trace · Rayan Braccio</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/fraunces.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap bar" id="bar"></div></header>
+<main id="main"></main>
+<footer class="wrap" id="foot"></footer>
+<dialog id="dialog" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Activez JavaScript dans votre navigateur pour utiliser Trace.</noscript>
+<input id="files" type="file" accept=".csv,.tsv,.xlsx" multiple hidden><section id="paper"></section>
+</body></html>
