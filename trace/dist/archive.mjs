@@ -9,7 +9,7 @@ export function snapshot(turn){
     online:online===true,picture:picture===true,deep:deep===true,truncated:truncated===true}
 }
 export function archiveText(records){
-  return JSON.stringify({format:'trace-conversations-v1',conversations:records.map(r=>({
+  return JSON.stringify({format:'trace-conversations-v1',exportedWith:'https://trace.nurturingravioli64.chatgpt.site/',conversations:records.map(r=>({
     id:r.id,title:r.title,updated:r.updated,turns:r.turns.map(snapshot)
   }))},null,2)
 }
@@ -25,7 +25,7 @@ export function restoreText(raw){
 }
 export function toText(turns,lang){
   return turns.map(x=>[new Date(x.at).toLocaleString(lang)+' · '+(x.online?(x.deep?'GPT-OSS 120B':'Gemma 4'):(lang==='fr'?'Analyse locale':'On-device analysis')),
-    x.q|| (lang==='fr'?'Analyse de pièce jointe':'Attachment analysis'),x.proof,x.answer].filter(Boolean).join('\n\n')).join('\n\n————————\n\n')
+    x.q|| (lang==='fr'?'Analyse de pièce jointe':'Attachment analysis'),x.proof,x.answer].filter(Boolean).join('\n\n')).join('\n\n————————\n\n')+'\n\n'+(lang==='fr'?'Exporté avec Trace':'Exported with Trace')+' · https://trace.nurturingravioli64.chatgpt.site/?lang='+lang
 }
 export function searchable(s){return s.normalize('NFKD').replace(/(?<=\d)\s+(?=\d)/g,'').replace(/\s+/g,' ').replace(/\p{M}/gu,'').toLowerCase()}
 export function searchRecords(data,term){

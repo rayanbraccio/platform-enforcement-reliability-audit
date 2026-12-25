@@ -4,6 +4,28 @@
 
 Ask a work question, check a screenshot or investigate an export in English or French. No file, account or API key is required on the hosted site.
 
+## Follow a case across two snapshots
+
+Choose **Compare snapshots** and import two spreadsheets, or a single workbook with two sheets. Assign Before and After, map the stable ID and status in each snapshot, then confirm what each status means. Optionally compare measures in the same unit, such as handling hours.
+
+| Previous entry | Current entry | Trace result |
+| --- | --- | --- |
+| Closed | Open | Reopened |
+| Open | Closed | Resolved |
+| Open | Open | Still open |
+| Present | Missing | Missing, requires a scope check |
+| Missing | Open or closed | New open or new closed |
+| Duplicate, blank ID or unclear transition | Any | Check data |
+
+IDs retain leading zeroes when stored as text. Matching is case-sensitive and trims outer whitespace. A missing case never proves resolution. Source references use worksheet row numbers or CSV records, including the header. Each quoted multiline CSV record counts once. **Export and plan** lets the reviewer assign owners, due dates and statuses. The **Dashboard** groups any table by a chosen column and calculates counts, sums or means. Missing values are excluded from numeric aggregates and counted separately. Filtering report previews leaves the overall comparison intact.
+
+## Create and share work
+
+- **Create an Excel file** builds a budget, project schedule, recruitment tracker, KPI tracker, action plan or custom workbook. Try “Create a budget spreadsheet with 40 rows”. Templates open locally. Choose the chat option for a broader analysis.
+- **Export** downloads a PDF report, an editable XLSX workbook or a PPTX presentation from a reply, a conversation, a dashboard, a comparison or an investigation. Each carries a clickable Trace logo and credit. Office files have native tables, and presentations include editable charts where appropriate.
+- The PDF preserves the text of the conversation. PowerPoint uses excerpts of up to 12 recent exchanges. PDF and slides preview long tables and action lists. Open Excel for all selected records. In an investigation, metrics describe the entire check and the detail sheet respects current filters.
+- **Attach** accepts PDFs up to 12 MiB. Select up to eight consecutive pages per excerpt. PDF.js extracts text locally and Tesseract reads scanned pages. Check the editable extract before attaching, especially table layout, numbers and reading order. Scans may require manual correction. The 14,000 character limit applies per excerpt. The AI request also has a total byte limit.
+
 ## Choose an analysis
 
 | Mode | Best for | Processing |
@@ -33,23 +55,30 @@ Ask a work question, check a screenshot or investigate an export in English or F
 | Outliers | Unusual combinations across one to eight numeric measures |
 | Custom rules | Up to five conditions on the same ID, including absence from a secondary table |
 
-The flag rate is the number of flagged cases divided by all conclusive in-scope cases. Exclusions and missing evidence have their own counts. Always review the source records before acting. Group filters affect the case list and CSV. The report covers the whole investigation.
+The flag rate is the number of flagged cases divided by all conclusive in-scope cases. Exclusions and missing evidence have their own counts. Always review the source records before acting. Group filters affect the case list, CSV and workbook detail. Summary metrics cover the whole investigation.
 
 The [rule engine](dist/engine.mjs) runs locally. A [bilingual classifier](training/README.md) suggests one of six checks or abstains. [Isolation Forest](dist/forest.mjs) ranks unusual combinations of values. Verify flagged records against the source before acting. A session supports up to 12 tables and 100,000 rows, with a 12 MiB limit per file. See the [import guide](docs/IMPORT.md).
 
 ## History and privacy
 
 - **Saved on this device.** By default, Trace saves questions, calculations and replies in this browser’s IndexedDB. Uncheck **Keep this chat on this device** before starting a temporary conversation. The archive excludes original files, raw OCR transcripts and drafts. Saved answers may still include sensitive details.
-- **History** lets you search, reopen, rename or delete conversations. Export one conversation as TXT or choose **Back up all** to save a JSON archive. **Restore** skips existing IDs. Browser data is not synced between devices. Back up before clearing browser data or moving to a different address.
+- **History** lets you search, reopen, rename or delete conversations. Export one conversation as PDF, XLSX, PPTX or TXT or choose **Back up all** to save a JSON archive. **Restore** skips existing IDs. Browser data is not synced between devices. Back up before clearing browser data or moving to a different address.
 - **Online analysis** asks for confirmation before every request. Review the question, excerpts, calculations and optional recent context. You can turn off context, which includes parts of up to two previous online exchanges. Workbooks stay local. The Worker maintains a usage counter and does not store conversations. Both models share request limits and a daily budget. Protect backups and redact sensitive content before sending.
 
 ## Reproduce the checks
 
-From the `trace/` directory, use Node.js 20+, curl and Python 3. Run the first command once to fetch pinned OCR files and verify their SHA-256 hashes. The hosted app already includes them.
+From the `trace/` directory, use Node.js 20+, curl and Python 3. Run the four fetch commands once to retrieve verified dependencies. The hosted app already includes them. Use a virtual environment for the font and document validation tools.
 
 ```sh
+python3 -m pip install fonttools==4.61.1 openpyxl pymupdf
 node fetch-ocr.mjs
+node fetch-pdfjs.mjs
+node fetch-pdf.mjs
+node fetch-pptx.mjs
 node --test tests/*.test.mjs
+node tests/report-pdf.mjs /tmp/trace-pdf
+python3 tests/check-pdf.py /tmp/trace-pdf
+python3 tests/check_excel.py
 node training/evaluate.mjs
 python3 -m http.server 8080 --directory dist --bind 127.0.0.1
 ```
@@ -66,6 +95,22 @@ See [OCR credits](dist/vendor/ocr/NOTICE.txt). The [training notes](training/REA
 - Pour **planifier la charge**, indiquez le nombre de jours travaillés et précisez si les nouvelles demandes sont incluses. Avec 800 dossiers et 100 arrivées par jour pendant 4 jours ouvrés, 5 personnes doivent traiter en moyenne **60 dossiers chacune par jour**, nouvelles demandes incluses.
 - **Analyser avec l’IA** utilise Gemma 4 pour les questions ouvertes, les bilans et les images. **Analyse approfondie** utilise GPT-OSS 120B pour le texte et les transcriptions. Les deux modèles passent par le même compte Cloudflare et partagent le quota quotidien. L’analyse approfondie en consomme davantage.
 
+### Suivre un dossier d’une semaine à l’autre
+
+Dans **Comparer deux suivis**, importez deux fichiers ou un classeur à deux onglets. Choisissez le relevé précédent et le relevé actuel, puis confirmez les colonnes d’identifiant et de statut. Vérifiez les valeurs qui signifient « ouvert » et « clos ». Vous pouvez aussi comparer deux mesures exprimées dans la même unité.
+
+Trace sépare les réouvertures, les résolutions et les dossiers encore ouverts. Un identifiant disparu ne prouve aucune résolution. Les doublons sont signalés et les numéros de ligne permettent de remonter aux sources. **Exporter et planifier** ouvre la liste des actions à compléter avec un responsable, une échéance et un état.
+
+Dans **Tableau de bord**, choisissez une catégorie et un calcul. Le comptage, la somme et la moyenne sont calculés dans le navigateur. Les filtres de consultation laissent le bilan global intact.
+
+### Documents et exports
+
+**Créer un Excel** propose six modèles modifiables. Vous pouvez aussi saisir « Crée un fichier Excel de suivi budgétaire de 40 lignes ». Les classeurs et rapports sont produits sur cet appareil.
+
+Une réponse, une conversation, un contrôle, un tableau de bord ou une comparaison peuvent être exportés en PDF, Excel ou PowerPoint. Chaque format porte le logo et un lien cliquable vers Trace. PDF et PowerPoint présentent un aperçu des tableaux. Excel conserve la sélection complète. Les diapositives peuvent abréger les 12 derniers échanges.
+
+Joignez un PDF de 12 Mo maximum. Sélectionnez de 1 à 8 pages par extrait. Relisez les chiffres et les textes détectés, en particulier sur les scans et les tableaux complexes. Chaque extrait accepte jusqu’à 14 000 caractères, dans la limite de taille totale de la demande à l’IA.
+
 ### Captures et tableaux
 
 Joignez ou collez une capture PNG, JPEG ou WebP. Vérifiez le texte reconnu sur votre appareil, puis choisissez **Créer un tableau** pour contrôler les colonnes. Pour interpréter un graphique, cochez **Joindre aussi le visuel à l’IA**. Gemma 4 recevra une copie redimensionnée d’une seule image après confirmation.
@@ -76,6 +121,7 @@ Importez un classeur XLSX ou un tableau CSV ou TSV. Demandez « Quels comptes so
 
 Par défaut, ce navigateur conserve les questions, les calculs et les réponses. Décochez **Enregistrer sur cet appareil** pour une conversation temporaire. Les pièces jointes, les transcriptions brutes et les brouillons sont exclus de la sauvegarde. Les réponses peuvent reprendre des informations sensibles.
 
-Dans **Historique**, recherchez, reprenez, renommez ou supprimez un échange. Exportez une conversation en TXT ou choisissez **Sauvegarder tout** pour conserver une copie JSON avant de changer d’appareil ou d’adresse du site. **Restaurer** ignore les conversations déjà présentes. Effacer les données du navigateur supprime l’historique local.
+Dans **Historique**, recherchez, reprenez, renommez ou supprimez un échange. Exportez une conversation en PDF, Excel, PowerPoint ou TXT ou choisissez **Sauvegarder tout** pour conserver une copie JSON avant de changer d’appareil ou d’adresse du site. **Restaurer** ignore les conversations déjà présentes. Effacer les données du navigateur supprime l’historique local.
 
 Avant chaque envoi à Cloudflare, vérifiez les extraits et désactivez au besoin le contexte des deux derniers échanges en ligne. Le classeur reste local. Masquez les informations sensibles et protégez vos sauvegardes. Pour une installation locale, suivez les commandes ci-dessus depuis `trace/`. Le service d’IA en ligne est déployé séparément.
+

@@ -18,6 +18,8 @@ const paths={
   menu:'M3 7h18M3 12h18M3 17h18'
 };
 function ic(name){return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>'}
+import {tools} from './tools.mjs'
+import {make,action,url} from './reports.mjs'
 import {parseFile} from './parse.mjs';
 import {interpret} from './nlp.mjs';
 import {guess,combine,numeric} from './data.mjs';
@@ -62,6 +64,9 @@ Object.assign(paths,{
 function links(){
  return bt('log-new',t('Nouvelle analyse','New analysis'),'add','startChat')+
   bt('log-open',t('Historique','History'),'history','navitem')+
+  bt('compare-files',t('Comparer deux suivis','Compare snapshots'),'list','navitem')+
+  bt('dashboard',t('Tableau de bord','Dashboard'),'compare','navitem')+
+  bt('template',t('Créer un Excel','Create an Excel file'),'notes','navitem')+
   bt('checks',t('Contrôles sur fichiers','File checks'),'table','navitem')+
   (files.length?bt('setup',t('Mes tableaux','My tables'),'other','navitem'): '')+
   (res?bt('results',t('Résultats','Results'),'compare','navitem'):'')
@@ -92,7 +97,8 @@ const pasteBtn=()=>bt('paste',t('Coller un tableau','Paste a table'),'copy','lin
 import {createAssistant} from './assistant.mjs'
 import {overview} from './context.mjs'
 Object.assign(paths,{clip:'M21 11.5 12 20.5A6 6 0 0 1 3.5 12l10-10a4 4 0 0 1 5.7 5.7L9 17.9a2 2 0 0 1-2.8-2.8l9-9',photo:'M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6M16 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0'})
-const assistant=createAssistant({t,lang:()=>lang,esc,bt,ic,sq,brow,modal,note,refresh:()=>show('home',false),paste,hasTables:()=>files.length>0,controls:()=>`<div class="wrap checks">${brow(t('Contrôles sur fichiers','Spreadsheet checks'))}<div class="grid">${intents.map(m=>bt('about:'+m,names()[m],m,'choice')).join('')}</div></div>`})
+const studio=tools({t,lang:()=>lang,esc,ic,bt,opt,modal,note,files:()=>files,attach:(...args)=>assistant.attach(...args)})
+const assistant=createAssistant({studio,t,lang:()=>lang,esc,bt,ic,sq,brow,modal,note,refresh:()=>show('home',false),paste,hasTables:()=>files.length>0,controls:()=>`<div class="wrap checks">${brow(t('Contrôles sur fichiers','Spreadsheet checks'))}<div class="grid">${intents.map(m=>bt('about:'+m,names()[m],m,'choice')).join('')}</div></div>`})
 function home(){
  main.innerHTML=assistant.home();assistant.lock()
 
@@ -108,6 +114,9 @@ function information(a,m){
  <p>${t('Masquez les informations sensibles, y compris dans les captures. Trace ne conserve pas vos conversations sur son serveur. Un compteur limite les appels. Vérifiez les conclusions avant de les utiliser.','Remove sensitive information, including in screenshots. Trace does not store your conversations on its server. A counter limits requests. Check conclusions before relying on them.')}</p></div>`)
  modal(t('Comment fonctionne Trace ?','How does Trace work?'),`<div class="explain">
  <h3>${t('Avec ou sans fichier','With or without a file')}</h3><p>${t('Décrivez votre situation et le résultat recherché. L’analyse locale reconnaît certaines comparaisons, proportions, charges de travail et tâches. Gemma 4 accepte les images. Pour le texte et les calculs complexes, le mode approfondi utilise GPT-OSS 120B. Les deux peuvent se tromper. Vérifiez les chiffres.','Describe the situation and what you need. Local analysis recognises some comparisons, proportions, workloads and tasks. Gemma 4 accepts images. In-depth analysis uses GPT-OSS 120B for text and complex calculations. Both can make mistakes. Check the figures.')}</p>
+ <h3>${t('Comparer deux suivis','Compare snapshots')}</h3><p>${t('Choisissez deux relevés Excel, CSV ou TSV. Indiquez la colonne identifiant et le statut dans chacun, puis confirmez les libellés ouverts et clos. Un dossier absent ou un doublon ne compte jamais comme résolu.','Select two Excel, CSV or TSV snapshots. Map the ID and status in each, then confirm which labels mean open and closed. Missing cases and duplicate IDs never count as resolved.')}</p>
+ <h3>${t('Créer et exporter','Create and export')}</h3><p>${t('Créez un classeur sans fichier de départ ou ouvrez le tableau de bord pour regrouper vos données. Sur une réponse ou un bilan, choisissez Exporter pour compléter les actions puis télécharger le PDF, le classeur Excel ou la présentation.','Build a workbook from scratch or open Dashboard to group your data. From an answer or report, choose Export to edit actions and download a PDF, workbook or slide deck.')}</p>
+ <h3>PDF</h3><p>${t('Joignez un document de 12 Mo maximum. Sélectionnez 1 à 8 pages par extrait et vérifiez le texte avant analyse. Les pages scannées sont lues en local.','Attach a document up to 12 MB. Select 1–8 pages per excerpt and check the text before analysis. Scanned pages are read on your device.')}</p>
  <h3>${t('Captures d’écran','Screenshots')}</h3><p>${t('Tesseract lit le texte en français et en anglais sur votre appareil. Corrigez la transcription, puis analysez-la ou transformez-la en tableau. Pour un graphique, joignez aussi le visuel à l’IA.','Tesseract reads French and English text locally. Correct it, then analyse it or turn it into a table. For a chart, also attach the visual to AI.')}</p>
  <h3>${t('L’IA interprète votre question','AI interprets your question')}</h3><p>${t('Un classifieur bilingue entraîné sur des formulations synthétiques propose un contrôle parmi six. Il utilise des fragments de mots et une régression logistique. Une règle distincte extrait la durée exprimée. Vérifiez le choix et les champs avant de lancer le calcul. Pour une autre question, créez une règle personnalisée.','A bilingual classifier trained on synthetic prompts suggests one of six checks. It uses character n-grams and logistic regression. A separate rule extracts the requested duration. Verify the proposed check and columns before running it. For other tasks, create a custom rule.')}</p>
  <h3>${t('Les données déterminent les résultats','Data determines the results')}</h3><p>${t('Les fichiers sont rapprochés par identifiant exact. La première source définit la population. Les autres complètent chaque dossier. Les dates sans fuseau sont lues en UTC, au format jour/mois/année ou ISO. Les délais incluent les week-ends.','Files are joined by exact ID. The first source sets the population. Other sources supply additional evidence. Dates without a time zone are read as UTC using day/month/year or ISO formats. Weekends count.')}</p>
@@ -128,12 +137,18 @@ let reading=false
 async function importFiles(arr){
  if(reading||assistant.pending())return note(t('Une analyse est déjà en cours.','An analysis is already running.'))
  const images=arr.filter(f=>/\.(png|jpe?g|webp)$/i.test(f.name)||/^image\/(png|jpeg|webp)$/i.test(f.type))
- const tables=arr.filter(f=>!images.includes(f))
+ const docs=arr.filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf')
+ if(docs.length>1)return modal('PDF',t('Joignez un PDF à la fois. Vous pourrez ensuite ajouter un autre extrait.','Attach one PDF at a time. You can add another excerpt afterwards.'))
+ const tables=arr.filter(f=>!images.includes(f)&&!docs.includes(f))
  if(tables.length){
    const ok=await loadTables(tables)
    if(!ok)return
  }
- if(images.length)assistant.attach(images,tables.length?overview(active(),lang):'')
+ if(images.length||tables.length&&docs.length)assistant.attach(images,tables.length?overview(active(),lang):'')
+ if(docs.length){
+  try{const {readPDF}=await import('./read-pdf.mjs');await readPDF(docs[0],{lang,t,modal,esc,bt,attach:assistant.attach})}
+  catch{modal('PDF',t('Lecture PDF indisponible. Réessayez.','PDF reader unavailable. Try again.'))}
+ }
 }
 async function loadTables(arr){
  if(reading||!arr.length)return;reading=true
@@ -194,6 +209,7 @@ function custom(c,list){
 }
 function setup(){
  main.innerHTML=`<div class="wrap work">${brow(t('Sources et contrôle','Sources and checks'))}<h1>${t('Votre <em>enquête.</em>','Your <em>investigation.</em>')}</h1>
+ <div class="actions sheetTools">${bt('dashboard',t('Tableau de bord','Dashboard'),'compare','light')}${bt('compare-files',t('Comparer deux suivis','Compare snapshots'),'list','light')}</div>
  <div class="workspace"><aside><div class="line"><h2>${t('Données','Data')}</h2>${bt('upload',t('Ajouter','Add'),'add','text')}</div>${files.map(source).join('')}
  <p class="hint">${t('La source principale définit les dossiers. Les tables cochées sont reliées par identifiant exact.','The primary source defines the cases. Selected tables are joined by exact ID.')}</p>${pasteBtn()}<div>${bt('summary',t('Analyser les chiffres avec l’IA','Analyse figures with AI'),'ai','text')}</div></aside>
  <section class="builder"><h2><label for="question">${t('Que cherchez-vous ?','What are you looking for?')}</label></h2>
@@ -284,13 +300,13 @@ function charts(){
 function results(){
  const {counts,eligible,rate,segments}=res,{k,at}=runInfo,{missingId,unmatched}=meta
  const metric=(v,n,l,tip)=>bt('bucket:'+v,`<span>${l}</span><b>${num(n)}</b><small>${tip}</small>`,'','kpi '+v)
- main.innerHTML=`<div class="wrap work">${brow(t('Résultats de l’enquête','Investigation results'))}<div class="line heading"><h1>${names()[k]}<span>.</span></h1><div class="actions">${bt('setup',t('Modifier','Edit check'),'edit','light')}${bt('result-summary',t('Synthèse IA','AI summary'),'ai','light')}${bt('report',t('Rapport','Report'),'download','primary')}</div></div>
+ main.innerHTML=`<div class="wrap work">${brow(t('Résultats de l’enquête','Investigation results'))}<div class="line heading"><h1>${names()[k]}<span>.</span></h1><div class="actions">${bt('setup',t('Modifier','Edit check'),'edit','light')}${bt('result-summary',t('Synthèse IA','AI summary'),'ai','light')}${bt('report',t('Rapport','Report'),'notes','light')}${bt('exportaudit',t('Exporter','Export'),'download','primary')}</div></div>
  <p>${esc(ruleText())}</p><p class="hint">${t('Contrôle au ','Checked at ')}${date(at)} UTC · ${sources.length} ${sources.length===1?'source':'sources'}</p>
  ${missingId||unmatched?`<p class="warning">${t('Lignes ignorées','Rows skipped')} · ${num(missingId)} ${t('sans identifiant','without ID')} · ${num(unmatched)} ${t('sans correspondance avec la source principale','without a primary match')}</p>`:''}
  ${k==='outlier'&&counts.flag>Math.ceil(eligible*.05)?`<p class="warning">${t('Des scores ex æquo étendent la sélection. Vérifiez les valeurs avant toute conclusion.','Tied scores expanded the selection. Check the underlying values before drawing conclusions.')}</p>`:''}
  <div id="scope" aria-live="polite"></div><div class="kpis">${metric('all',records.length,t('Dossiers distincts','Unique cases'),num(meta.rowCount)+t(' lignes lues',' rows read'))}${metric('flag',counts.flag,cats().flag,eligible?pct(rate)+t(' des dossiers évaluables',' of evaluated cases'):t('Base insuffisante','Insufficient data'))}${metric('unknown',counts.unknown,cats().unknown,t('Données à vérifier','Check source data'))}${metric('excluded',counts.excluded,cats().excluded,t('Exclus du taux','Excluded from rate'))}</div>
  <div class="advice">${ic('search')}<p>${esc(observation())}</p></div>${charts()}
- <section id="cases"><div class="line"><h2>${t('Dossiers','Cases')}</h2>${bt('csv',t('Exporter la sélection','Export selection'),'download','light')}</div>
+ <section id="cases"><div class="line"><h2>${t('Dossiers','Cases')}</h2>${bt('csv',t('Sélection CSV','Selected CSV'),'download','light')}</div>
  <div class="filters"><select id="bucket" aria-label="${t('État','Outcome')}">${Object.entries(cats()).map(([a,b])=>opt(a,b+' ('+num(a==='all'?records.length:counts[a])+')',filter)).join('')}</select>
  <select id="group" aria-label="${t('Groupe','Group')}">${opt('',t('Tous les groupes','All groups'),group)+segments.filter((s,i)=>i<500||s.label===group).map(s=>opt(s.label,s.label,group)).join('')}</select>
  <input id="lookup" type="search" aria-label="${t('Rechercher','Search')}" placeholder="${t('ID, groupe, état…','ID, group, status…')}" value="${esc(search)}"></div><div id="rows"></div></section></div>`
@@ -317,7 +333,7 @@ function detail(i,start=0){
  const ordered=c.rows.slice().sort((a,b)=>(a.ts??Infinity)-(b.ts??Infinity))
  const evidence=ordered.slice(start,start+20).map((row,j)=>{
   const src=sources[row.si]
-  return `<details ${!j?'open':''}><summary>${esc(src.source)} · ${t('ligne','row')} ${row.index+1} · ${date(row.ts)}</summary><dl>${src.headers.map((x,n)=>`<dt>${esc(x)}</dt><dd>${esc(src.rows[row.index][n]||'—')}</dd>`).join('')}</dl></details>`
+  return `<details ${!j?'open':''}><summary>${esc(src.source)} · ${t('ligne','row')} ${row.line} · ${date(row.ts)}</summary><dl>${src.headers.map((x,n)=>`<dt>${esc(x)}</dt><dd>${esc(src.rows[row.index][n]||'—')}</dd>`).join('')}</dl></details>`
  }).join('')
  modal(c.id,`<div class="explain">${brow(cats()[bucket])}<h3>${reason(r)}</h3><p>${[c.market,c.status,c.rawDecision].filter(Boolean).map(esc).join(' · ')}</p><p>${esc(ruleText())}</p>
  ${hasTime(k)?`<p>${t('Durée observée','Elapsed time')} · <b>${measure(c)}</b></p>`:''}
@@ -333,12 +349,31 @@ function download(text,ext,type){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type+';charset=utf-8'}))
  a.download='Trace-'+runInfo.k+'-'+now().slice(0,10)+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+function selection(){
+ const headers=['ID',t('Groupe','Group'),t('Contrôle','Check'),t('Seuil (h)','Threshold (h)'),t('État','Outcome'),t('Motif','Reason'),t('Durée (h)','Elapsed (h)'),fields().amount,fields().paid,t('Score IA','AI score'),t('Revue','Review'),t('Lignes sources','Source records')]
+ const rows=filtered().map(({c,bucket,reason:r})=>[c.id,c.market,names()[runInfo.k],hasTime(runInfo.k)?runInfo.h:'',cats()[bucket],reason(r),c.elapsed==null||c.badTime?'':+c.elapsed.toFixed(3),c.amount,c.paid,runInfo.k==='outlier'&&!c.noMetric?+c.score.toFixed(4):'',mark(c.id),c.rows.map(x=>x.source+' #'+(x.line)).join(' | ')])
+ return {headers,rows,name:t('Sélection','Selected cases')}
+}
 function csv(){
- const subset=filtered()
- if(!subset.length)return note(t('Aucun dossier à exporter.','No cases to export.'))
- const a=[csvLine(['ID',t('Groupe','Group'),t('Contrôle','Check'),t('Seuil (h)','Threshold (h)'),t('État','Outcome'),t('Motif','Reason'),t('Durée (h)','Elapsed (h)'),fields().amount,fields().paid,t('Score IA','AI score'),t('Revue','Review'),t('Lignes sources','Source records')])]
- for(const {c,bucket,reason:r} of subset)a.push(csvLine([c.id,c.market,names()[runInfo.k],hasTime(runInfo.k)?runInfo.h:'',cats()[bucket],reason(r),c.elapsed==null||c.badTime?'':+c.elapsed.toFixed(3),c.amount,c.paid,runInfo.k==='outlier'&&!c.noMetric?c.score.toFixed(4):'',mark(c.id),c.rows.map(x=>x.source+' #'+(x.index+1)).join(' | ')]))
+ const {headers,rows}=selection()
+ if(!rows.length)return note(t('Aucun dossier à exporter.','No cases to export.'))
+ const a=[csvLine([...headers,t('Exporté avec Trace','Exported with Trace')]),...rows.map(row=>csvLine([...row,url(lang)]))]
  download('\ufeff'+a.join('\r\n'),'csv','text/csv')
+}
+function exportAudit(){
+ const r=make(lang,'audit',names()[runInfo.k],t('Indicateurs globaux · tableau filtré','Overall metrics · filtered table'))
+ const {counts,eligible,rate}=res
+ r.kpis=[{label:t('Dossiers','Cases'),value:records.length},{label:cats().flag,value:counts.flag},{label:t('Taux d’alerte','Flag rate'),value:eligible?pct(rate):'—'},{label:cats().unknown,value:counts.unknown}]
+ r.chartTitle=t('Répartition des dossiers','Case breakdown')
+ r.bars=Object.entries(counts).map(([v,value])=>({label:cats()[v],value}))
+ r.table=selection()
+ r.sections=[{heading:t('Constat','Finding'),body:observation()},{heading:t('Méthode','Method'),body:ruleText()+' · '+date(runInfo.at)+' UTC'},
+ {heading:t('Périmètre du tableau','Table scope'),body:[cats()[filter],group,search,num(r.table.rows.length)+' / '+num(records.length)].filter(Boolean).join(' · ')},
+ {heading:t('Qualité des sources','Source quality'),body:t('Lignes sans identifiant','Rows without ID')+' · '+num(meta.missingId)+'\n'+t('Lignes sans correspondance','Unmatched rows')+' · '+num(meta.unmatched)}]
+ r.sources=sources.map(f=>f.source+' · '+num(f.rows.length)+' '+t('lignes','rows'))
+ if(counts.flag)r.actions.push(action(t('Vérifier les lignes sources des alertes','Review flagged source rows'),lang))
+ if(counts.unknown||meta.missingId||meta.unmatched)r.actions.push(action(t('Contrôler les statuts ambigus et les identifiants manquants','Check ambiguous statuses and missing IDs'),lang))
+ studio.exportReport(r)
 }
 function report(){
  const kept=[...review.values()].filter(x=>x==='keep').length
@@ -351,15 +386,18 @@ function report(){
  <h3>${t('Revue manuelle','Manual review')}</h3>${entries([[t('Retenus','Kept'),kept],[t('Écartés','Dismissed'),review.size-kept],[t('Non revus','Unreviewed'),records.length-review.size]])}
  <h3>${t('Prochaine étape','Next step')}</h3><p>${res.counts.unknown?t('Contrôlez les données indéterminées et les identifiants sans correspondance. ','Check inconclusive cases and unmatched IDs. '):''}${res.counts.flag?t('Vérifiez les lignes sources des alertes avant de transmettre les dossiers retenus à l’équipe compétente.','Verify flagged source rows before escalating confirmed cases to the responsible team.'):t('Vérifiez la couverture du contrôle sur un échantillon de dossiers sans alerte.','Verify coverage on a sample of unflagged cases.')}</p>
  <h3>${t('Sources','Sources')}</h3>${entries(sources.map(f=>[f.source,f.rows.length]))}
- <p class="hint">${t('Lignes sans ID','Rows without ID')} · ${num(meta.missingId)} · ${t('Lignes secondaires sans correspondance','Unmatched secondary rows')} · ${num(meta.unmatched)}. ${t('Les dossiers hors périmètre et indéterminés sont exclus du taux. Une alerte appelle une vérification humaine.','Excluded and inconclusive cases are omitted from the rate. Each flag calls for a human check.')}</p></article>`
+ <p class="hint">${t('Lignes sans ID','Rows without ID')} · ${num(meta.missingId)} · ${t('Lignes secondaires sans correspondance','Unmatched secondary rows')} · ${num(meta.unmatched)}. ${t('Les dossiers hors périmètre et indéterminés sont exclus du taux. Une alerte appelle une vérification humaine.','Excluded and inconclusive cases are omitted from the rate. Each flag calls for a human check.')}</p>${studio.brand()}</article>`
  $('#paper').innerHTML=body
- modal(t('Rapport','Report'),`<div class="actions">${bt('print',t('Imprimer ou enregistrer en PDF','Print or save PDF'),'','primary')}${bt('html',t('Enregistrer en HTML','Save HTML'),'download','link')}</div>${body}`,true)
+ modal(t('Rapport','Report'),`<div class="actions">${bt('exportaudit',t('PDF, Excel et PowerPoint','PDF, Excel and PowerPoint'),'download','primary')}${bt('print',t('Imprimer','Print'),'','link')}${bt('html',t('Enregistrer en HTML','Save HTML'),'download','link')}</div>${body}`,true)
 }
 function selectFilter(v,g=''){
  offset=0;filter=v;group=g;search='';$('#bucket').value=v;$('#group').value=g;$('#lookup').value='';rows();$('#cases').scrollIntoView()
 }
 function act(a,x,y){
  if(assistant.dispatch(a,x))return
+ if(a==='template')return studio.templates()
+ if(a==='dashboard'||a==='compare-files')return studio.dashboardUI(a==='compare-files')
+ if(a==='exportaudit')return exportAudit()
  if(a==='summary')return assistant.attach([],overview(active(),lang),question)
  if(a==='result-summary')return reviewSummary()
  if(['home','setup','results'].includes(a))return show(a)

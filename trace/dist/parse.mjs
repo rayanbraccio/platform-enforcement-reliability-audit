@@ -40,13 +40,16 @@ export async function parseFile(file, lang = 'fr') {
 function tableBuilder(name, ctx) {
   let headers = null, width = 0;
   const rows = [];
-  function push(row) {
+  let streamRow=0;
+  function push(row,line) {
+    streamRow++;
     if (row.length > MAX_COLS) ctx.fail('limit');
     if (!row.some(value => value.trim())) return;
     width = Math.max(width, row.length);
     if (!headers) headers = row;
     else {
       if (--ctx.remaining < 0 || (rows.length + 1) * width > ctx.cells) ctx.fail('limit');
+      Object.defineProperty(row,'sourceRow',{value:line||streamRow});
       rows.push(row);
     }
   }
@@ -76,10 +79,12 @@ function delimited(bytes, name, tsv, ctx) {
     catch { text = new TextDecoder('windows-1252').decode(bytes); }
   }
   if (text.includes('\0')) ctx.fail('csv');
-  text = text.replace(/^(?:[ \t]*\r?\n)+/, '');
+  const leading = text.match(/^(?:[ \t]*\r?\n)+/)?.[0] || '';
+  text = text.slice(leading.length);
+  let line=(leading.match(/\n/g)||[]).length;
   const directive = /^sep=([;,\t|])\r?\n/i.exec(text);
   let delimiter = directive?.[1] || (tsv ? '\t' : '');
-  if (directive) text = text.slice(directive[0].length);
+  if (directive) {text = text.slice(directive[0].length);line++}
   if (!delimiter) {
     const counts = new Map([[',',0],[';',0],['\t',0],['|',0]]);
     let quoted = false;
@@ -114,7 +119,7 @@ function delimited(bytes, name, tsv, ctx) {
     row.push(value);
     if (row.length > MAX_COLS) ctx.fail('limit');
     if (text[pos] !== delimiter) {
-      result.push(row);
+      result.push(row,++line);
       row = [];
       if (text[pos] === '\r' && text[pos + 1] === '\n') pos++;
     }
@@ -213,6 +218,9 @@ function sheetTable(doc, name, strings, formats, epoch1904, ctx) {
   const table = tableBuilder(name,ctx);
   const data = one(doc,'sheetData');
   if (!data) return null;
+  // Read back Trace workbooks without treating the brand and totals as tabular input.
+  const tableFilter = one(doc,'autoFilter')?.getAttribute('ref') || '';
+  let branded = false;
   let cells = 0;
   for (const row of data.children) {
     if (row.localName !== 'row') continue;
@@ -243,7 +251,12 @@ function sheetTable(doc, name, strings, formats, epoch1904, ctx) {
       while (values.length < col) values.push('');
       values[col] = raw;
     }
-    table.push(values);
+    const line=Number(row.getAttribute('r'));
+    if(line===1 && ['Exporté avec Trace','Exported with Trace'].includes(values[0]) && one(doc,'hyperlink')){
+      if(!/^A5:/i.test(tableFilter)) return null;
+      branded=true;
+    }
+    if(!branded || line>=5) table.push(values,line);
   }
   return table.finish();
 }

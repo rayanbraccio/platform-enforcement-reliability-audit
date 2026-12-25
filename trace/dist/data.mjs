@@ -82,7 +82,7 @@ export function combine(sheets){
     const entries=Object.entries(map).filter(([,n])=>Number.isInteger(n)&&n>=0);
     rows.forEach((row,index)=>{
       rowCount++;
-      const o={si,index,source:source||name};
+      const o={si,index,line:row.sourceRow??index+2,source:source||name};
       for(const [field,n] of entries) o[field]=String(row[n]??'').trim();
       if(map.id===-1&&sheets.length===1)o.id=String(index+1);
       if(!o.id){missingId++;return}

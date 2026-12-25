@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Analysez une situation professionnelle avec ou sans fichier. Posez une question, joignez une capture d’écran ou contrôlez un tableau Excel ou CSV.">
+<meta name="description" content="Analysez une situation professionnelle avec ou sans fichier. Posez une question, joignez un PDF ou une capture d’écran ou contrôlez un tableau Excel ou CSV.">
 <meta name="theme-color" content="#f8fafb">
 <title>Trace · Assistant d’analyse</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="assistant.css">
 <link rel="stylesheet" href="workspace.css">
+<link rel="stylesheet" href="tools.css">
 <script type="module" src="app.mjs"></script>
 </head>
 <body>
@@ -22,5 +23,5 @@
 <dialog id="dialog" aria-labelledby="modalTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript>Activez JavaScript dans votre navigateur pour utiliser Trace.</noscript>
-<input id="files" type="file" accept=".csv,.tsv,.xlsx,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple hidden><section id="paper"></section>
+<input id="files" type="file" accept=".pdf,.csv,.tsv,.xlsx,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple hidden><section id="paper"></section>
 </body></html>

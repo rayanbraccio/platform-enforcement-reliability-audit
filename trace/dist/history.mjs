@@ -15,7 +15,7 @@ export function historyUI({t,lang,esc,bt,ic,sq,modal,note,open,clear,current,blo
     if(el){el.textContent=error||(active?.rev?t('Enregistré sur cet appareil','Saved on this device'):record?t('Enregistrement…','Saving…'):t('Conversation temporaire','Temporary conversation'));el.classList.toggle('issue',!!error)}
   }
   function section(){
-    return `<div class="historyStrip">${current().length?`<span id="savedStatus" role="status"></span>${bt('log-text',t('Exporter la conversation','Export conversation'),'download','small')}`:`<label class="inline"><input type="checkbox" id="keepChat" ${record?'checked':''}>${t('Enregistrer sur cet appareil','Keep this chat on this device')}</label>${bt('log-open',title(),'clock','small')}`}</div>`
+    return `<div class="historyStrip">${current().length?`<span id="savedStatus" role="status"></span>${bt('exportchat',t('Exporter la conversation','Export conversation'),'download','small')}`:`<label class="inline"><input type="checkbox" id="keepChat" ${record?'checked':''}>${t('Enregistrer sur cet appareil','Keep this chat on this device')}</label>${bt('log-open',title(),'clock','small')}`}</div>`
   }
   function save(turns){
     if(!record)return
