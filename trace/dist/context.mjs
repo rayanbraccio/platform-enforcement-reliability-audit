@@ -3,6 +3,7 @@ import {numeric,normalize} from './data.mjs'
 
 export function calc(text,lang){
   const b=brief(text,lang)
+  if(['Rythme nécessaire','Required pace','Taux global','Overall rate'].includes(b.title))return {b,proof:[b.summary,...b.facts,...b.questions].join(' ')}
   const checked=['Charge de travail','Workload','Évolution','Change','Objectif','Target','Part du total','Share of total'].includes(b.title)
   return {b,proof:checked?[b.summary,...b.facts].join(' '):''}
 }

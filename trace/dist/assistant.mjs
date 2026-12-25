@@ -1,3 +1,4 @@
+import {historyUI} from './history.mjs'
 import {recognize} from './ocr.mjs'
 import {calc,asTable,picture} from './context.mjs'
 import {brief} from './brief.mjs'
@@ -6,6 +7,14 @@ const $=q=>document.querySelector(q)
 
 export function createAssistant({t,lang,esc,bt,ic,sq,brow,modal,note,refresh,paste,toTable,hasTables,controls}){
   let draft='',attachments=[],thread=[],working=null,contextOn=true,issue='',ocr=null,live=null
+  let deep=false
+  const journal=historyUI({t,lang,esc,bt,ic,sq,modal,note,clear:reset,current:()=>thread,blocked:busy,unfinished:()=>!!draft.trim()||!!attachments.length,
+    open:items=>{
+      thread=items;contextOn=true;deep=!!items.at(-1)?.deep
+      refresh()
+      if(items.length)$('#turn-'+(items.length-1)).scrollIntoView({block:'start'})
+      else $('#prompt').focus()
+    }})
   const examples=()=>[
     [t('Prioriser','Prioritise'),t('J’ai 120 tickets en attente. L’équipe en traite 30 par jour et en reçoit 20. Que prioriser ?','We have 120 tickets pending. We handle 30 per day and receive 20. What should we prioritise?')],
     [t('Comparer','Compare'),t('Notre chiffre d’affaires est passé de 120 000 € à 96 000 €. Comment expliquer cette baisse sans tirer de conclusion hâtive ?','Revenue fell from €120,000 to €96,000. What should I check before drawing conclusions?')],
@@ -18,12 +27,12 @@ export function createAssistant({t,lang,esc,bt,ic,sq,brow,modal,note,refresh,pas
     attachments=attachments.filter(x=>x!==a)
   }
   function reset(){
-    working?.abort();working=null
+    journal.reset();deep=false;working?.abort();working=null
     attachments.slice().forEach(remove);draft='';issue='';thread=[];live=null;contextOn=true
   }
   const sources=()=>attachments.map(x=>x.text.trim()).filter(Boolean).join('\n\n')
   const history=()=>contextOn?thread.filter(x=>x.online).slice(-2).map(x=>[x.q,x.src.slice(0,1600),x.answer.slice(0,1600)].join('\n')).join('\n\n').slice(-4000):''
-  const busy=()=>attachments.some(x=>x.pending)||!!working
+  function busy(){return attachments.some(x=>x.pending)||!!working}
   function cards(){
     return attachments.map((a,i)=>`<article class="attachment">
       <div class="line"><strong>${ic(a.file?'photo':'other')}${esc(a.name)}</strong>${sq('detach:'+i,'close',t('Retirer','Remove'))}</div>
@@ -46,34 +55,37 @@ export function createAssistant({t,lang,esc,bt,ic,sq,brow,modal,note,refresh,pas
     return `<article id="turn-${i}" class="response" tabindex="-1">
     <div class="asked">${esc(x.q||t('Analyser les éléments joints','Analyse the attachments'))}
     ${x.src?`<details><summary>${t('Sources utilisées','Sources used')}</summary><p>${esc(x.src)}</p></details>`:''}
-    ${x.picture?`<small>${t('Image incluse','Image included')}</small>`:''}</div>
-    <div class="line">${brow(x.online?'Gemma 4 · Cloudflare AI':t('Analyse locale','On-device analysis'))}${bt('copyreply:'+i,t('Copier','Copy'),'copy','small')}</div>
+    ${x.restored?`<small>${t('Échange restauré · sans les pièces jointes','Restored chat · attachments excluded')}</small>`:''}${x.picture&&!x.restored?`<small>${t('Image incluse','Image included')}</small>`:''}</div>
+    <div class="line">${brow(x.online?(x.deep?'GPT-OSS 120B':'Gemma 4'):t('Analyse locale','On-device analysis'))}<time class="hint">${esc(new Date(x.at).toLocaleString(lang(),{dateStyle:'short',timeStyle:'short'}))}</time>${bt('copyreply:'+i,t('Copier','Copy'),'copy','small')}</div>
     ${x.proof?`<aside class="proof"><strong>${t('Calcul local','Local calculation')}</strong><p>${esc(x.proof)}</p></aside>`:''}
     <div class="prose">${renderContent(x.answer)}</div>
     ${x.truncated?`<p class="issue">${t('Réponse écourtée. Demandez une version plus courte.','Shortened response. Request a more concise version.')}</p>`:''}
     </article>`
   }
+  function modeText(){return deep?t('GPT-OSS 120B · texte · quota accru','GPT-OSS 120B · text · higher usage'):t('Gemma 4 · texte et images','Gemma 4 · text and images')}
   function composer(){
+    const ideas=[t('Répartir une charge de travail','Plan a team workload'),t('Mesurer une variation de ventes','Measure a change in sales'),t('Résumer des retards de livraison','Summarise shipping delays')]
     return `<section id="drop" class="composer">
-      <label for="prompt">${thread.length?t('Poursuivre l’analyse','Continue the analysis'):t('Votre question','Your question')}</label>
-      <textarea id="prompt" rows="3" maxlength="6000" placeholder="${t('Ex. Mon équipe a 120 tickets en attente, en traite 30 par jour et en reçoit 20. Quand aura-t-on rattrapé le retard ?','E.g. 120 tickets pending, 30 closed per day, 20 new per day. When will we catch up?')}">${esc(draft)}</textarea>
+      <label class="sr" for="prompt">${thread.length?t('Poursuivre l’analyse','Continue the analysis'):t('Votre question','Your question')}</label>
+      <textarea id="prompt" rows="3" maxlength="6000" placeholder="${thread.length?t('Posez une question de suivi…','Ask a follow-up question…'):t('Décrivez votre situation ou collez une capture d’écran…','Describe your situation or paste a screenshot…')}">${esc(draft)}</textarea>
       <div id="attached">${cards()}</div>
-      <div class="line attachrow">${bt('upload',t('Joindre un fichier','Attach file'),'clip','attach')}${bt('paste',t('Coller un tableau','Paste a table'),'copy','small')}</div>
-      <div class="hint formats">${t('Excel, CSV, TSV, PNG, JPG ou WebP · 12 Mo max.','Excel, CSV, TSV, PNG, JPG or WebP · 12 MB max.')}</div>
+      <div class="line attachrow">${bt('upload',t('Joindre','Attach'),'clip','attach',`title="Excel, CSV, TSV, PNG, JPG, WebP · 12 ${t('Mo','MB')}"`)}${bt('paste',t('Coller un tableau','Paste a table'),'table','small')}<span class="formats">Excel, CSV, TSV, PNG, JPG, WebP · 12 ${t('Mo','MB')}</span></div>
       ${thread.some(x=>x.online)?`<label class="inline context-check"><input id="useContext" type="checkbox" ${contextOn?'checked':''}>${t('Inclure les derniers échanges en ligne','Include recent online exchanges')}</label>`:''}
       <div id="assistIssue" class="issue" role="alert">${esc(issue)}</div>
-      <div class="line sendrow">${working?`<span role="status" class="inline"><i class="spin"></i> ${t('Analyse en cours…','Analysing…')}</span>${bt('cancel-ai',t('Annuler','Cancel'),'close','light')}`:`${bt('send',t('Analyser avec l’IA','Analyse with AI'),'ai','primary',busy()?'disabled':'')}${bt('local',t('Analyse locale','On-device analysis'),'lock','local-btn',busy()?'disabled':'')}`}</div>
+      <div class="modeLine"><div class="modeSelect"><label class="inline"><input type="checkbox" id="deep" ${deep?'checked':''}>${t('Analyse approfondie','In-depth analysis')}</label><span id="modelInfo" class="hint">${modeText()}</span></div>
+      <div class="line sendrow">${working?`<span role="status" class="inline"><i class="spin"></i> ${t('Analyse…','Analysing…')}</span>${bt('cancel-ai',t('Annuler','Cancel'),'close','light')}`:`${bt('local',t('En local','On device'),'lock','local-btn',busy()?'disabled':'')}${bt('send',t('Analyser avec l’IA','Analyse with AI'),'ai','primary',busy()?'disabled':'')}`}</div></div>
     </section>
+    ${journal.section()}
     ${hasTables()?bt('setup',t('Reprendre l’enquête sur mes tableaux','Resume my table investigation'),'search','link'):''}
-    ${!thread.length?`<div class="examples"><span>${t('Exemples','Examples')}</span>${examples().map(([l],i)=>bt('example:'+i,l,'','ex')).join('')}</div>`:''}
-    ${bt('privacy',t('Envoi à Cloudflare uniquement après confirmation.','Sent to Cloudflare only after confirmation.'),'lock','small safe')}`
+    ${!thread.length?`<section class="starters"><h2>${t('Pour commencer','Get started')}</h2><div class="exampleGrid">${examples().map(([l],i)=>bt('example:'+i,`<b>${l}</b><span>${ideas[i]}</span>`,['list','compare','notes'][i],'starter')).join('')}</div></section>`:''}
+    ${bt('privacy',t('Vous validez chaque envoi à l’IA. Les fichiers sources restent sur votre appareil.','You confirm each AI request. Original files stay on your device.'),'lock','small safe')}`
   }
   function home(){
-    return thread.length?`<div class="wrap conversation"><div class="line"><h1>${t('Votre <em>analyse.</em>','Your <em>analysis.</em>')}</h1>${bt('newchat',t('Nouvelle question','New question'),'add','light')}</div>${thread.map(answer).join('')}${composer()}</div>`:
-    `<div class="hero"><div class="wrap"><div class="intro">${brow(t('Assistant d’analyse','Analysis assistant'))}
-    <h1>${t('On fait <em>le point ?</em>','What’s <em>next?</em>')}</h1>
-    <p class="lead">${t('Décrivez une situation, avec ou sans fichier. Trace vous aide à vérifier les chiffres et à choisir la prochaine action.','Describe a situation, with or without a file. Trace helps you check the numbers and decide what to do next.')}</p>
-    ${composer()}</div><div class="art" aria-hidden="true"><div class="dots"></div><canvas id="globe"></canvas></div></div></div>${controls()}`
+    return thread.length?`<div class="wrap conversation"><div class="line"><h1>${t('Votre analyse','Your analysis')}</h1>${bt('log-new',t('Nouvelle analyse','New analysis'),'add','light')}</div>${thread.map(answer).join('')}${composer()}</div>`:
+    `<div class="desk"><div class="deskIntro"><div class="wafer" aria-hidden="true"></div>
+    <h1>${t('Que voulez-vous <em>analyser ?</em>','What would you like to <em>analyse?</em>')}</h1>
+    <p>${t('Posez une question, avec ou sans fichier.','Ask a question, with or without a file.')}</p></div>
+    ${composer()}</div>`
   }
   function status(msg){
     issue=msg
@@ -125,20 +137,21 @@ export function createAssistant({t,lang,esc,bt,ic,sq,brow,modal,note,refresh,pas
     const q=draft.trim(),src=sources(),pic=attachments.find(a=>a.visual)
     if(!q&&!src&&!pic){status(t('Écrivez votre question ou ajoutez une source lisible.','Enter a question or a readable source.'));$('#prompt').focus();return}
     const {proof}=calc([q,src].join('\n'),lang())
-    const data={lang:lang(),question:q,transcript:src,history:history(),proof}
+    if(deep&&pic){status(t('Pour joindre le visuel, décochez l’analyse approfondie.','Turn off in-depth analysis to send a visual.'));return}
+    const data={lang:lang(),deep,question:q,transcript:src,history:history(),proof}
     if(new TextEncoder().encode(JSON.stringify(data)).length>17300){
       status(t('Texte trop long pour l’IA. Réduisez le texte ou désactivez les derniers échanges.','Too much text. Shorten it or turn off conversation history.'));return
     }
     live={data,pic}
     const block=(name,body)=>body?`<details><summary>${name}</summary><p>${esc(body)}</p></details>`:''
-    modal(t('Envoyer à l’IA ?','Send to AI?'),`<div class="explain confirm"><p>${t('Gemma 4 sur Cloudflare recevra uniquement les éléments ci-dessous. Retirez les informations confidentielles avant l’envoi.','Gemma 4 on Cloudflare will receive only the items below. Remove confidential information before sending.')}</p>
+    modal(t('Envoyer à l’IA ?','Send to AI?'),`<div class="explain confirm"><p>${deep?'GPT-OSS 120B':'Gemma 4'} ${t('sur Cloudflare recevra uniquement les éléments ci-dessous. Retirez les informations confidentielles avant l’envoi.','on Cloudflare will receive only the items below. Remove confidential information before sending.')}</p>
       ${block(t('Votre question','Your question'),q)}${block(t('Texte joint','Attached text'),src)}${block(t('Calcul local','Local calculation'),proof)}${block(t('Contexte récent','Recent context'),data.history)}
       ${pic?`<p>${t('Visuel inclus','Visual included')}</p><img src="${pic.url}" alt="${esc(pic.name)}">`:`<p class="hint">${t('Aucune image ni aucun classeur ne sera envoyé.','No image or workbook will be sent.')}</p>`}
       <div class="end">${bt('close',t('Modifier','Edit'),'edit','light')}${bt('confirm-ai',t('Envoyer et analyser','Send and analyse'),'ai','primary')}</div></div>`)
   }
   function addTurn(item){
-    thread.push(item)
-    if(thread.length>10)thread.shift()
+    item.at=Date.now();thread.push(item)
+    try{journal.save(thread)}catch{note(t('Historique indisponible. Exportez cet échange.','Cannot save. Export this conversation.'))}
     attachments.slice().forEach(remove);draft='';issue='';live=null;working=null
     refresh();const turn=$('#turn-'+(thread.length-1))
     turn.focus({preventScroll:true});turn.scrollIntoView({block:'start'})
@@ -150,7 +163,7 @@ export function createAssistant({t,lang,esc,bt,ic,sq,brow,modal,note,refresh,pas
     const controller=new AbortController()
     working=controller
     issue='';refresh();$('#drop').scrollIntoView({block:'center'})
-    const timeout=setTimeout(()=>controller.abort(),45000)
+    const timeout=setTimeout(()=>controller.abort(),data.deep?75000:55000)
     let err
     try{
       if(pic){
@@ -160,7 +173,7 @@ export function createAssistant({t,lang,esc,bt,ic,sq,brow,modal,note,refresh,pas
       const json=await result.json()
       if(!result.ok)throw Error(json.error||String(result.status))
       if(!json.answer||typeof json.answer!=='string')throw Error('empty')
-      if(controller===working)addTurn({online:true,q:data.question,src:data.transcript,picture:!!pic,proof:data.proof,answer:json.answer,truncated:json.truncated})
+      if(controller===working)addTurn({online:true,deep:data.deep,q:data.question,src:data.transcript,picture:!!pic,proof:data.proof,answer:json.answer,truncated:json.truncated})
     }catch(e){
       err=({day:t('Quota quotidien atteint.','Daily quota reached.'),minute:t('Trop de demandes. Réessayez dans une minute.','Too many requests. Retry in a minute.'),pic:t('Image illisible. Recadrez-la.','Cannot read image. Try cropping it.'),'422':t('Réduisez le texte ou la taille de l’image.','Shorten the text or reduce the image size.')})[e.message]||t('IA en ligne indisponible. Réessayez ou choisissez l’analyse locale.','Online AI unavailable. Retry or use on-device analysis.')
     }finally{
@@ -178,13 +191,13 @@ export function createAssistant({t,lang,esc,bt,ic,sq,brow,modal,note,refresh,pas
     addTurn({q,src,online:false,answer:msg})
   }
   function dispatch(a,x){
+    if(journal.dispatch(a,x))return true
     const item=attachments[+x]
     switch(a){
       case 'send':if(!busy())confirm();break
       case 'local':if(!busy())local();break
       case 'confirm-ai':send();break
       case 'cancel-ai':working?.abort();working=null;refresh();break
-      case 'newchat':reset();refresh();$('#prompt').focus();break
       case 'detach':remove(item);redraw();break
       case 'zoom':modal(item.name,`<img class="enlarged" src="${item.url}" alt="${esc(item.name)}">`,true);break
       case 'convert':paste(asTable(item.text)||item.text);break
@@ -205,7 +218,16 @@ export function createAssistant({t,lang,esc,bt,ic,sq,brow,modal,note,refresh,pas
     if(f.id==='prompt'){draft=f.value;status('')}
     if(f.dataset.content!=null){attachments[+f.dataset.content].text=f.value;status('')}
     if(f.id==='useContext')contextOn=f.checked
+    if(f.id==='deep'){
+      deep=f.checked;status('')
+      if(deep&&attachments.some(a=>a.visual)){
+        attachments.forEach(a=>a.visual=false);redraw()
+        note(t('Seul le texte de la capture sera analysé.','Only the screenshot text will be analysed.'))
+      }
+      $('#modelInfo').textContent=modeText()
+    }
     if(f.dataset.visual!=null){
+      if(f.checked&&deep){deep=false;$('#deep').checked=false;$('#modelInfo').textContent=modeText();note(t('Image jointe. Gemma 4 lira le visuel.','Image attached. Gemma 4 will read it.'))}
       attachments.forEach((v,i)=>v.visual=(i===+f.dataset.visual&&f.checked))
       document.querySelectorAll('[data-visual]').forEach(x=>x.checked=attachments[+x.dataset.visual].visual)
       if(f.checked&&attachments.filter(a=>a.file).length>1)note(t('Un seul visuel à la fois. Le texte des autres images reste inclus.','One visual at a time. Text from other images stays included.'))
@@ -213,6 +235,7 @@ export function createAssistant({t,lang,esc,bt,ic,sq,brow,modal,note,refresh,pas
   })
   document.addEventListener('keydown',e=>{if(e.target.id==='prompt'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!busy())confirm()}})
   function lock(){
+    journal.status()
     if(!working)return
     document.querySelectorAll('#drop button:not([data-act=cancel-ai]), #drop textarea,#drop input').forEach(x=>x.disabled=true)
   }

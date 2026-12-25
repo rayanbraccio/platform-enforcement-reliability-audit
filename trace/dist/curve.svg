@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="106" viewBox="0 0 216 106">
+<defs><pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.1" fill="#648d8b" opacity=".38"/></pattern>
+<linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#34b69a" stop-opacity=".26"/><stop offset="1" stop-color="#4bcbb6" stop-opacity="0"/></linearGradient>
+<linearGradient id="stroke"><stop stop-color="#08988d" stop-opacity=".1"/><stop offset=".48" stop-color="#0c9385"/><stop offset="1" stop-color="#36c8aa"/></linearGradient></defs>
+<rect width="210" height="101" fill="url(#grid)"/>
+<path d="M3 83C31 83 32 52 54 54S77 72 92 69S113 27 138 29S154 42 167 41 185 19 198 18V106H3Z" fill="url(#wash)"/>
+<path d="M3 83C31 83 32 52 54 54S77 72 92 69S113 27 138 29S154 42 167 41 185 19 198 18" fill="none" stroke="url(#stroke)" stroke-width="2.6"/>
+<circle cx="198" cy="18" r="12" fill="#2fb69f" opacity=".16"/><circle cx="198" cy="18" r="5" fill="#109887" stroke="#eefcfc" stroke-width="2"/></svg>

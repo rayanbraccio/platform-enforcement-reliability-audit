@@ -1,3 +1,4 @@
+import {capacity} from './capacity.mjs'
 // Explicit relationships only. A number near another number is not a comparison.
 const fold = s => s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ')
 const count = String.raw`(?:\d{1,3}(?:[ ,.]\d{3})+|\d+)`
@@ -31,6 +32,20 @@ export function brief(text,lang='fr'){
     return {title,summary,facts,actions,questions:question?[question]:[],draft:[summary,...facts,actions[0]].filter(Boolean).join('\n')}
   }
 
+  const plan=capacity(text,lang)
+  if(plan)return plan
+  // Aggregate disjoint groups using summed denominators, not an average of percentages.
+  const groups=[...s.matchAll(/\b(\d+) (retards?|erreurs?|rejets?|delays?|errors?|late orders?) (?:sur|out of|of) (\d+)(?![\d%]|[.,]\d| *%)/g)]
+  if(groups.length>1){
+    const same=new Set(groups.map(g=>g[2].replace(/s$/,''))).size===1
+    const part=groups.reduce((a,g)=>a+Number(g[1]),0),total=groups.reduce((a,g)=>a+Number(g[3]),0)
+    if(same&&groups.every(g=>+g[3]>0&&+g[1]<=+g[3])&&Number.isSafeInteger(total)&&/\b(global|combine|total|ensemble|overall|combined)\b/.test(s)){
+      return result(t('Taux global','Overall rate'),n(part)+' / '+n(total)+' = '+n(part/total*100)+' %',
+        [groups.map(g=>g[1]+' / '+g[3]).join(' · ')],
+        t('Ce taux suppose des groupes distincts et le même critère de comptage.','Assumes non-overlapping groups and the same counting criteria.'),null)
+    }
+    return result(t('Plusieurs groupes','Multiple groups'),t('Plusieurs proportions ont été détectées.','Several rates were detected.'),groups.map(g=>g[0]),t('Vérifiez que les groupes sont comparables.','Check that the groups are comparable.'),t('Voulez-vous les comparer ou les agréger ?','Compare or combine them?'))
+  }
   const queue=find('\\b('+count+') +(?:'+subjects+') (?:en attente|ouverts?|a traiter|pending|waiting|open|in (?:the )?backlog)\\b|\\bbacklog *(?:de |of |: *)?('+count+')\\b')
   if(queue){
     const q=+(queue[1]||queue[2]).replace(/[ ,.]/g,'')
