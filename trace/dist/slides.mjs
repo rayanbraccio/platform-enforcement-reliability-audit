@@ -61,16 +61,20 @@ function rule(slide,x,y,w,color){
   slide.addShape('line',{x,y,w,h:0,line:{color,width:.85}})
 }
 
-// Native vector paths reproduce the site's 40 × 40 icon at both sizes.
-function mark(slide,x,y,d,url){
-  const scale=d/40
-  const link=()=>({hyperlink:{url,tooltip:'Trace'}})
-  slide.addShape('roundRect',{x,y,w:d,h:d,rectRadius:d*11/40,fill:{color:TEAL},line:{color:TEAL,transparency:100},...link()})
-  const points=[[7,25],[16,15],[21,20],[31,9],[10,31],[16,25],[21,30],[33,17]]
-  slide.addShape('custGeom',{x,y,w:d,h:d,points:points.map(([a,b],i)=>({x:a*scale,y:b*scale,moveTo:i===4})),
-    line:{color:MINT,width:d*6.48,beginArrowType:'none',endArrowType:'none'},fill:{color:TEAL,transparency:100},...link()})
-  slide.addShape('ellipse',{x:x+28*scale,y:y+6*scale,w:6*scale,h:6*scale,
-    fill:{color:WHITE},line:{color:TEAL,transparency:100},...link()})
+// Three native vector pieces retain the logo and link on all slides.
+function mark(slide,x,y,d,url,dark=false){
+  const palette=dark?['B0FBE3','54D9C3','FBFFFE']:['13B89D','07847B','16494C']
+  const curve=(a,b,c,h)=>Array.from({length:16},(_,i)=>{
+    const t=(i+1)/16,u=1-t
+    return a.map((n,k)=>u*u*u*n+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*h[k])
+  })
+  const paths=[
+   [[1,16],...curve([1,16],[1,8.82],[6.82,3],[14,3]),[31,3],[18,16],[1,16]],
+   [[15,22],[34,3],[47,3],...curve([47,3],[47,10.18],[41.18,16],[34,16]),[31,16],[15,32],[15,22]],
+   [[15,35],[29,21],[29,32],...curve([29,32],[29,39.73],[22.73,46],[15,46]),[15,35]]
+  ]
+  paths.forEach((path,i)=>slide.addShape('custGeom',{x,y,w:d,h:d,points:path.map(([a,b])=>({x:a*d/48,y:b*d/48})),
+    line:{color:palette[i],transparency:100,width:0},fill:{color:palette[i]},hyperlink:{url,tooltip:'Trace'}}))
 }
 
 function narrative(sections,t,chat){
@@ -147,7 +151,7 @@ export async function slides(report){
   const top=kpis.length ? .72 : 1.5
   text(cover,[label,stamp].filter(Boolean).join('     /     ').toUpperCase(),EDGE,top,9,.31,13,
     {color:MINT,bold:true,charSpacing:1.15})
-  mark(cover,9.96,top+.37,2.52,url)
+  mark(cover,9.96,top+.37,2.52,url,true)
   fit(cover,deck.title,EDGE,top+.56,8.8,1.94,48,29,2,{color:WHITE,bold:true})
   fit(cover,report.subtitle,EDGE,top+2.67,8.8,.89,18,15,2,{color:'D4E7E8'})
   if(kpis.length){
@@ -260,7 +264,7 @@ export async function slides(report){
   deck.slides.forEach((slide,i)=>{
     const dark=i===0
     rule(slide,EDGE,6.74,WIDTH,dark?'3B555B':'D6E4E3')
-    mark(slide,EDGE,6.956,.285,url)
+    mark(slide,EDGE,6.956,.285,url,dark)
     text(slide,brand,EDGE+.38,6.941,2.4,.31,12,{bold:true,color:dark?MINT:TEAL,hyperlink:{url,tooltip:'Trace'}})
     text(slide,`${i+1}   /   ${deck.slides.length}`,WIDTH+EDGE-1.6,6.941,1.6,.31,11,
       {align:'right',bold:true,color:dark?'D4E7E8':MUTED})

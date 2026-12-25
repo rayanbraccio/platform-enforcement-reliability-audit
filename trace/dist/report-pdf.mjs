@@ -93,10 +93,10 @@ export async function pdf(report){
     page.drawText(value,{x:x-(alignRight?measure(value,size,font):0),y:height-baseline,font,size,color})
   }
   function logo(x,top,size){
-    const k=size/40, h=height-top
-    page.drawSvgPath('M11 0 H29 Q40 0 40 11 V29 Q40 40 29 40 H11 Q0 40 0 29 V11 Q0 0 11 0 Z',{x,y:h,scale:k,color:teal})
-    page.drawSvgPath('M7 25l9-10 5 5 10-11M10 31l6-6 5 5 12-13',{x,y:h,scale:k,borderColor:color('bafaf0'),borderWidth:3.6,borderLineCap:1})
-    page.drawCircle({x:x+k*31,y:h-k*9,size:k*3,color:white})
+    const k=size/48, h=height-top
+    page.drawSvgPath('M1 16C1 8.82 6.82 3 14 3H31L18 16Z',{x,y:h,scale:k,color:color('13B89D')})
+    page.drawSvgPath('M15 22L34 3H47C47 10.18 41.18 16 34 16H31L15 32Z',{x,y:h,scale:k,color:color('07847B')})
+    page.drawSvgPath('M15 35L29 21V32C29 39.73 22.73 46 15 46Z',{x,y:h,scale:k,color:color('16494C')})
   }
   function startPage(){
     page=doc.addPage(PageSizes.A4)

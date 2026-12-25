@@ -1,3 +1,4 @@
+import {shell} from './surface.mjs'
 import {historyUI} from './history.mjs'
 import {recognize} from './ocr.mjs'
 import {calc,asTable,picture} from './context.mjs'
@@ -5,7 +6,7 @@ import {brief} from './brief.mjs'
 const endpoint='https://trace-analysis.rayanbraccio.workers.dev/analyse'
 const $=q=>document.querySelector(q)
 
-export function createAssistant({studio,t,lang,esc,bt,ic,sq,brow,modal,note,refresh,paste,toTable,hasTables,controls}){
+export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal,note,refresh,paste,toTable,hasTables,controls}){
   let draft='',attachments=[],thread=[],working=null,contextOn=true,issue='',ocr=null,live=null
   let deep=false
   const journal=historyUI({t,lang,esc,bt,ic,sq,modal,note,clear:reset,current:()=>thread,blocked:busy,unfinished:()=>!!draft.trim()||!!attachments.length,
@@ -60,7 +61,7 @@ export function createAssistant({studio,t,lang,esc,bt,ic,sq,brow,modal,note,refr
     ${x.proof?`<aside class="proof"><strong>${t('Calcul local','Local calculation')}</strong><p>${esc(x.proof)}</p></aside>`:''}
     <div class="prose">${renderContent(x.answer)}</div>
     ${x.truncated?`<p class="issue">${t('Réponse écourtée. Demandez une version plus courte.','Shortened response. Request a more concise version.')}</p>`:''}
-    <div class="replyTools">${bt('exportreply:'+i,t('Exporter la réponse','Export answer'),'download','light')}<span class="hint">PDF · Excel · PowerPoint</span></div>
+    <div class="replyTools">${bt('savereply:'+i,t('Enregistrer dans un projet','Save to a project'),'folder','light')}${bt('exportreply:'+i,t('Exporter la réponse','Export answer'),'download','light')}<span class="hint">PDF · Excel · PowerPoint</span></div>
     </article>`
   }
   function modeText(){return deep?t('GPT-OSS 120B · texte · quota accru','GPT-OSS 120B · text · higher usage'):t('Gemma 4 · texte et images','Gemma 4 · text and images')}
@@ -68,7 +69,7 @@ export function createAssistant({studio,t,lang,esc,bt,ic,sq,brow,modal,note,refr
     const ideas=[t('Répartir une charge de travail','Plan a team workload'),t('Mesurer une variation de ventes','Measure a change in sales'),t('Résumer des retards de livraison','Summarise shipping delays')]
     return `<section id="drop" class="composer">
       <label class="sr" for="prompt">${thread.length?t('Poursuivre l’analyse','Continue the analysis'):t('Votre question','Your question')}</label>
-      <textarea id="prompt" rows="3" maxlength="6000" placeholder="${thread.length?t('Posez une question de suivi…','Ask a follow-up question…'):t('Décrivez votre situation ou collez une capture d’écran…','Describe your situation or paste a screenshot…')}">${esc(draft)}</textarea>
+      <textarea id="prompt" rows="3" maxlength="6000" placeholder="${thread.length?t('Posez une question de suivi…','Ask a follow-up question…'):t('Posez une question ou déposez un fichier ici…','Ask a question or drop a file here…')}">${esc(draft)}</textarea>
       <div id="attached">${cards()}</div>
       <div class="line attachrow">${bt('upload',t('Joindre','Attach'),'clip','attach',`title="PDF, Excel, CSV, TSV, PNG, JPG, WebP · 12 ${t('Mo','MB')}"`)}${bt('paste',t('Coller un tableau','Paste a table'),'table','small')}<span class="formats">PDF, Excel, CSV, TSV, PNG, JPG, WebP · 12 ${t('Mo','MB')}</span></div>
       ${thread.some(x=>x.online)?`<label class="inline context-check"><input id="useContext" type="checkbox" ${contextOn?'checked':''}>${t('Inclure les derniers échanges en ligne','Include recent online exchanges')}</label>`:''}
@@ -77,17 +78,12 @@ export function createAssistant({studio,t,lang,esc,bt,ic,sq,brow,modal,note,refr
       <div class="line sendrow">${working?`<span role="status" class="inline"><i class="spin"></i> ${t('Analyse…','Analysing…')}</span>${bt('cancel-ai',t('Annuler','Cancel'),'close','light')}`:`${bt('local',t('En local','On device'),'lock','local-btn',busy()?'disabled':'')}${bt('send',t('Analyser avec l’IA','Analyse with AI'),'ai','primary',busy()?'disabled':'')}`}</div></div>
     </section>
     ${journal.section()}
-    ${!thread.length?`<div class="mobileTools">${bt('compare-files',t('Comparer deux suivis','Compare snapshots'),'list','small')}${bt('template',t('Créer un Excel','Create Excel'),'table','small')}${bt('dashboard',t('Tableau de bord','Dashboard'),'compare','small')}</div>`:''}
     ${hasTables()?bt('setup',t('Reprendre l’enquête sur mes tableaux','Resume my table investigation'),'search','link'):''}
-    ${!thread.length?`<section class="starters"><h2>${t('Pour commencer','Get started')}</h2><div class="exampleGrid">${examples().map(([l],i)=>bt('example:'+i,`<b>${l}</b><span>${ideas[i]}</span>`,['list','compare','notes'][i],'starter')).join('')}</div></section>`:''}
     ${bt('privacy',t('Vous validez chaque envoi à l’IA. Les fichiers sources restent sur votre appareil.','You confirm each AI request. Original files stay on your device.'),'lock','small safe')}`
   }
   function home(){
     return thread.length?`<div class="wrap conversation"><div class="line"><h1>${t('Votre analyse','Your analysis')}</h1>${bt('log-new',t('Nouvelle analyse','New analysis'),'add','light')}</div>${thread.map(answer).join('')}${composer()}</div>`:
-    `<div class="desk"><div class="deskIntro"><div class="wafer" aria-hidden="true"></div>
-    <h1>${t('Que voulez-vous <em>analyser ?</em>','What would you like to <em>analyse?</em>')}</h1>
-    <p>${t('Posez une question, avec ou sans fichier.','Ask a question, with or without a file.')}</p></div>
-    ${composer()}</div>`
+    shell({t,bt,ic,heading:t('Espace de travail','Workspace'),actions:projectUI.actionsHeader(),composer:composer()})
   }
   function status(msg){
     issue=msg
@@ -195,6 +191,8 @@ export function createAssistant({studio,t,lang,esc,bt,ic,sq,brow,modal,note,refr
     addTurn({q,src,online:false,answer:msg})
   }
   function dispatch(a,x){
+    if(a==='ideas'){modal(t('Exemples de questions','Example questions'),`<div class="ideasList">${examples().map(([l,s],i)=>bt('example:'+i,`<b>${l}</b><span>${esc(s)}</span>`,'','starter')).join('')}</div>`);return true}
+    if(a==='savereply'){studio.saveChat([thread[+x]]);return true}
     if(a==='exportreply'){studio.chat([thread[+x]],false);return true}
     if(a==='exportchat'){studio.chat(thread,true);return true}
     if(journal.dispatch(a,x))return true
@@ -208,6 +206,7 @@ export function createAssistant({studio,t,lang,esc,bt,ic,sq,brow,modal,note,refr
       case 'zoom':modal(item.name,`<img class="enlarged" src="${item.url}" alt="${esc(item.name)}">`,true);break
       case 'convert':paste(asTable(item.text)||item.text);break
       case 'example':
+        document.getElementById('dialog').close()
         if(draft.trim()&&!examples().some(([,s])=>s===draft)){note(t('Videz le texte pour essayer un exemple.','Clear your text to try an example.'));break}
         draft=examples()[+x][1];$('#prompt').value=draft;$('#prompt').focus();status('');break
       case 'copyreply':{
@@ -245,5 +244,5 @@ export function createAssistant({studio,t,lang,esc,bt,ic,sq,brow,modal,note,refr
     if(!working)return
     document.querySelectorAll('#drop button:not([data-act=cancel-ai]), #drop textarea,#drop input').forEach(x=>x.disabled=true)
   }
-  return {home,lock,dispatch,attach,reset,draft:()=>draft,has:()=>!!(thread.length||attachments.length||draft),pending:()=>!!working}
+  return {home,lock,dispatch,attach,reset,inChat:()=>!!thread.length,draft:()=>draft,has:()=>!!(thread.length||attachments.length||draft),pending:()=>!!working}
 }

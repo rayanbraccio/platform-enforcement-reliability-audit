@@ -1,8 +1,18 @@
-# Trace · Work analysis and operational checks
+# Trace · Data analysis and team follow-up
 
 **[Open Trace in English](https://trace.nurturingravioli64.chatgpt.site/?lang=en) · [Ouvrir Trace en français](https://trace.nurturingravioli64.chatgpt.site/?lang=fr)**
 
 Ask a work question, check a screenshot or investigate an export in English or French. No file, account or API key is required on the hosted site.
+
+## Run a recurring review with a team
+
+Choose **New project** to start with a goal or a task, even without a file. To track cases over time, attach a table, open your project, and add dated snapshots in order. Map the stable case ID, status and optional deadline. Check the meaning of each status before saving. Trace keeps the mapped fields and source references in your browser. Open a report to inspect the rows behind a result. **Use in project brief** lets you review the text and choose suggested actions.
+
+**Share** previews the project name, goal, brief, tasks and comments. Enabling sharing synchronises these fields and their future edits. Files, private reports, detailed snapshots and chat history stay outside the shared space. Check the brief and tasks for sensitive material first.
+
+- Anyone holding the read-only link can read and export the shared report. The edit link also permits changes to the brief, tasks and comments. Names are self-reported. Assigning an owner does not send an invitation.
+- Trace encrypts the shared content in the browser before storage. The link fragment carries the key and access token. Keep the entire link private. The active project checks for updates about every 12 seconds. Refresh if an edit conflicts with another change.
+- Only the original browser can turn off both links under **Manage links**. The shared copy expires after 30 days without changes. Revocation and expiry leave previously saved copies and exports intact. Chat backups exclude projects. Export important work before clearing browser data.
 
 ## Follow a case across two snapshots
 
@@ -62,8 +72,8 @@ The [rule engine](dist/engine.mjs) runs locally. A [bilingual classifier](traini
 ## History and privacy
 
 - **Saved on this device.** By default, Trace saves questions, calculations and replies in this browser’s IndexedDB. Uncheck **Keep this chat on this device** before starting a temporary conversation. The archive excludes original files, raw OCR transcripts and drafts. Saved answers may still include sensitive details.
-- **History** lets you search, reopen, rename or delete conversations. Export one conversation as PDF, XLSX, PPTX or TXT or choose **Back up all** to save a JSON archive. **Restore** skips existing IDs. Browser data is not synced between devices. Back up before clearing browser data or moving to a different address.
-- **Online analysis** asks for confirmation before every request. Review the question, excerpts, calculations and optional recent context. You can turn off context, which includes parts of up to two previous online exchanges. Workbooks stay local. The Worker maintains a usage counter and does not store conversations. Both models share request limits and a daily budget. Protect backups and redact sensitive content before sending.
+- **History** lets you search, reopen, rename or delete conversations. Export one conversation as PDF, XLSX, PPTX or TXT or choose **Back up all** to save a JSON archive. **Restore** skips existing IDs. Chat history stays in the current browser. Back up before clearing browser data or moving to a different address.
+- **Online analysis** asks for confirmation before every request. Review the question, excerpts, calculations and optional recent context. You can turn off context, which includes parts of up to two previous online exchanges. Workbooks stay local. The AI Worker maintains a usage counter and does not store conversations. Both models share request limits and a daily budget. Protect backups and redact sensitive content before sending.
 
 ## Reproduce the checks
 
@@ -85,6 +95,8 @@ python3 -m http.server 8080 --directory dist --bind 127.0.0.1
 
 Open [the local app](http://127.0.0.1:8080/). Local tools work without a cloud account. The separate [Cloudflare Worker](api/assistant.mjs) accepts only the production origin. To enable online analysis in another deployment, set your own origin and client endpoint and configure the Worker bindings `AI` (Workers AI), `BURST` (rate limit) and `LIMIT` (SQLite Durable Object class `DailyBudget`). Keep credentials out of the browser.
 
+To host collaboration, deploy [the team Worker](api/team.mjs) separately. Bind `ROOMS` to the SQLite Durable Object class `TeamRoom` with an initial migration tag `v1` and `new_sqlite_classes = ["TeamRoom"]`. Production also uses a `BURST` rate limit of 120 requests per minute per IP. Set the exact HTTPS origin in the Worker and update `HOME`, `API` and the invitation origin in [the client](dist/team-transport.mjs) and [project view](dist/projects.mjs). Each shared document can hold up to 256 KiB before encryption.
+
 See [OCR credits](dist/vendor/ocr/NOTICE.txt). The [training notes](training/README.md) include instructions for rebuilding the classifier. The fonts are bundled with their [Inter](dist/fonts/inter-license.txt) and [Fraunces](dist/fonts/fraunces-license.txt) licences.
 
 ## En français
@@ -94,6 +106,16 @@ See [OCR credits](dist/vendor/ocr/NOTICE.txt). The [training notes](training/REA
 - **En local** effectue certains calculs dans le navigateur. Essayez « Équipe A, 2 erreurs sur 10. Équipe B, 3 erreurs sur 90. Quel est le taux global ? » Si les groupes sont distincts et les critères identiques, le taux pondéré est de **5 %**, soit 5 erreurs sur 100 dossiers.
 - Pour **planifier la charge**, indiquez le nombre de jours travaillés et précisez si les nouvelles demandes sont incluses. Avec 800 dossiers et 100 arrivées par jour pendant 4 jours ouvrés, 5 personnes doivent traiter en moyenne **60 dossiers chacune par jour**, nouvelles demandes incluses.
 - **Analyser avec l’IA** utilise Gemma 4 pour les questions ouvertes, les bilans et les images. **Analyse approfondie** utilise GPT-OSS 120B pour le texte et les transcriptions. Les deux modèles passent par le même compte Cloudflare et partagent le quota quotidien. L’analyse approfondie en consomme davantage.
+
+### Organiser le suivi en équipe
+
+Ouvrez **Nouveau projet** et ajoutez une première action, avec ou sans fichier. Pour suivre des dossiers dans le temps, joignez un tableau puis choisissez **Ajouter un relevé**. Commencez par le plus ancien. Vérifiez la date, les colonnes d’identifiant et de statut, l’échéance éventuelle et le sens des statuts. Le détail reste dans ce navigateur. Dans un bilan, **Utiliser dans la synthèse** permet de relire le texte et de sélectionner les actions à reprendre.
+
+**Partager** affiche les éléments à vérifier avant d’activer la synchronisation du nom, de l’objectif, de la synthèse, des actions et des commentaires. Les fichiers, les relevés détaillés, les bilans privés et l’historique des conversations restent hors du partage. Vérifiez les informations reprises dans le texte et les actions.
+
+- Toute personne ayant le lien **Lecture seule** peut consulter et exporter le bilan partagé. Le lien **Modification** permet aussi de modifier la synthèse, de gérer les actions et de commenter. Les noms sont déclaratifs. Attribuer une tâche ne déclenche aucun envoi.
+- Le navigateur chiffre le contenu partagé avant l’envoi. Gardez les liens privés, ils contiennent la clé et le droit d’accès. Trace recherche les modifications toutes les 12 secondes environ lorsque le projet est actif. En cas de conflit, actualisez le projet avant de reprendre votre modification.
+- Le navigateur qui a créé le partage conserve les droits de gestion. **Gérer les liens** permet de désactiver les deux liens. La copie en ligne expire après 30 jours sans modification. Les copies déjà enregistrées et les exports restent disponibles. La sauvegarde des conversations exclut les projets. Exportez vos bilans importants avant d’effacer les données du navigateur.
 
 ### Suivre un dossier d’une semaine à l’autre
 
@@ -123,5 +145,4 @@ Par défaut, ce navigateur conserve les questions, les calculs et les réponses.
 
 Dans **Historique**, recherchez, reprenez, renommez ou supprimez un échange. Exportez une conversation en PDF, Excel, PowerPoint ou TXT ou choisissez **Sauvegarder tout** pour conserver une copie JSON avant de changer d’appareil ou d’adresse du site. **Restaurer** ignore les conversations déjà présentes. Effacer les données du navigateur supprime l’historique local.
 
-Avant chaque envoi à Cloudflare, vérifiez les extraits et désactivez au besoin le contexte des deux derniers échanges en ligne. Le classeur reste local. Masquez les informations sensibles et protégez vos sauvegardes. Pour une installation locale, suivez les commandes ci-dessus depuis `trace/`. Le service d’IA en ligne est déployé séparément.
-
+Avant chaque envoi à l’IA, vérifiez les extraits et désactivez au besoin le contexte des deux derniers échanges en ligne. Le classeur reste local. Masquez les informations sensibles et protégez vos sauvegardes. Pour une installation locale, suivez les commandes ci-dessus depuis `trace/`. Le service d’IA en ligne est déployé séparément.

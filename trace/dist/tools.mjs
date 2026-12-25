@@ -8,14 +8,14 @@ const saveFile=(blob,name)=>{
  document.body.append(a);a.click();a.remove()
  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-export function tools({t,lang,esc,ic,bt,opt,modal,note,files,attach}){
+export function tools({saveReport,t,lang,esc,ic,bt,opt,modal,note,files,attach}){
  const num=x=>typeof x==='number'?x.toLocaleString(lang(),{maximumFractionDigits:2}):x
  const button=(id,label,icon='',cls='light')=>`<button type="button" class="${cls}" id="${id}">${icon?ic(icon):''}${label}</button>`
  const field=(id,label,value,max=100,type='text')=>`<label>${label}<input type="${type}" id="${id}" maxlength="${max}" value="${esc(value)}"></label>`
  const select=(id,label,arr,v)=>`<label>${label}<select id="${id}">${arr.map(([k,a])=>opt(k,a,v)).join('')}</select></label>`
  const err=()=>'<div id="toolError" class="issue" role="alert"></div>'
  const error=s=>{const el=$('#toolError');if(el){el.textContent=s;el.scrollIntoView({block:'nearest'})}}
- const brand=()=>`<a href="${url(lang())}" rel="noopener noreferrer" target="_blank" style="color:#08786f;font:600 14px Arial,sans-serif;display:inline-flex;align-items:center;gap:7px;margin:12px 0"><svg width="22" height="22" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#08786f"/><path d="M7 25l9-10 5 5 10-11M10 31l6-6 5 5 12-13" fill="none" stroke="#bafaf0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="9" r="3" fill="white"/></svg>${t('Exporté avec Trace','Exported with Trace')}</a>`
+ const brand=()=>`<a href="${url(lang())}" rel="noopener noreferrer" target="_blank" style="color:#08786f;font:600 14px Arial,sans-serif;display:inline-flex;align-items:center;gap:7px;margin:12px 0"><svg width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M1 16C1 8.82 6.82 3 14 3H31L18 16Z" fill="#13B89D"/><path d="M15 22L34 3H47C47 10.18 41.18 16 34 16H31L15 32Z" fill="#07847B"/><path d="M15 35L29 21V32C29 39.73 22.73 46 15 46Z" fill="#16494C"/></svg>${t('Exporté avec Trace','Exported with Trace')}</a>`
  async function download(el,format,r,options){
   const area=el.closest('.studio')
   if(area.ariaBusy==='true')return
@@ -66,7 +66,7 @@ export function tools({t,lang,esc,ic,bt,opt,modal,note,files,attach}){
    <p class="hint">${t('Validez ou modifiez les propositions avant de les partager. Les changements restent dans cet export.','Review proposed actions before sharing. Changes apply to this export.')}</p>
    <div id="editActions"></div>${button('addTask',t('Ajouter une action','Add action'),'add','small')}</details>
    <div class="fileTypes">${formats.map(([k,a,b])=>button(k,`<b>${a}</b><span>${b}</span>`,'download','fileType')).join('')}</div>
-   <div class="line">${button('copyBrief',t('Copier le bilan','Copy update'),'copy','small')}${whole?bt('log-text',t('Texte brut .txt','Plain text .txt'),'','small'):''}${back?button('back',t('Retour','Back'),'','small'):''}</div>
+   <div class="line">${button('saveWork',t('Enregistrer dans un projet','Save to a project'),'folder','small')}${button('copyBrief',t('Copier le bilan','Copy update'),'copy','small')}${whole?bt('log-text',t('Texte brut .txt','Plain text .txt'),'','small'):''}${back?button('back',t('Retour','Back'),'','small'):''}</div>
    ${err()}<span role="status"></span><footer>${brand()}<span class="hint">${t('Lien inclus dans les trois formats','Link included in all three formats')}</span></footer></div>`,true)
   const redraw=()=>{
    $('#actCount').textContent='('+actions.length+')'
@@ -82,6 +82,7 @@ export function tools({t,lang,esc,ic,bt,opt,modal,note,files,attach}){
   $('#addTask').onclick=()=>{if(actions.length>=100)return;actions.push(action('',lang()));redraw();$('#editActions .editTask:last-child textarea').focus()}
   const current=()=>({...r,title:$('#title').value.trim()||r.title,actions:actions.filter(a=>a.task.trim()).map(a=>({...a}))})
   for(const [format] of formats)$('#'+format).onclick=e=>download(e.currentTarget,format,current())
+  $('#saveWork').onclick=()=>saveReport(current())
   $('#copyBrief').onclick=async()=>{
    const value=briefText(current())
    try{await navigator.clipboard.writeText(value);$('.studio [role=status]').textContent=t('Bilan copié','Update copied')}
@@ -147,7 +148,7 @@ export function tools({t,lang,esc,ic,bt,opt,modal,note,files,attach}){
    const r=report,{headers,rows}=r.table,max=Math.max(1e-8,...r.bars.map(b=>Math.abs(b.value)))
    const filters=r.bars.map((b,i)=>[i,b.label+' ('+b.value+')'])
    $('#insights').innerHTML=`<div class="toolKpis">${r.kpis.map(k=>`<div><span>${esc(k.label)}</span><b>${esc(num(k.value))}</b></div>`).join('')}</div>
-    <div class="line">${button('output',t('Exporter et planifier','Export and plan'),'download','primary')}${button('toAi',t('Préparer une synthèse IA','Prepare AI summary'),'ai','light')}</div>
+    <div class="line">${button('output',t('Exporter et planifier','Export and plan'),'download','primary')}${button('keepReport',t('Enregistrer','Save'),'folder','light')}${button('toAi',t('Préparer une synthèse IA','Prepare AI summary'),'ai','light')}</div>
     <p>${esc(r.sections[0].body)}</p>${compare?`<p class="hint">${esc(r.sections[1].body)}</p>`:''}
     <h3>${esc(r.chartTitle)}${!compare&&rows.length>8?' · Top 8':''}</h3>
     ${r.bars.map((x,i)=>`<button class="toolBar" type="button" data-bar="${i}"><span>${esc(x.label)}</span><i><u style="width:${Math.abs(x.value)*100/max}%;background:var(--${x.value<0?'muted':'blue'})"></u></i><b>${num(x.value)}</b></button>`).join('')}
@@ -176,6 +177,7 @@ export function tools({t,lang,esc,ic,bt,opt,modal,note,files,attach}){
     const old=area.parentElement.scrollTop
     exportReport(r,()=>{modal(title,'',true);document.getElementById('dialog').append(area);area.parentElement.scrollTop=old})
    }
+   $('#keepReport').onclick=()=>saveReport(r)
    $('#toAi').onclick=()=>{
     const value=[...r.sections.map(s=>s.body),r.chartTitle,...r.bars.map(b=>b.label+' · '+num(b.value))].join('\n')
     attach([],value,t('Rédige un bilan pour mon équipe et recommande deux actions sans supposer les causes.','Write an update for my team with two recommended actions. Do not assume causes.'),r.title)
@@ -202,6 +204,6 @@ export function tools({t,lang,esc,ic,bt,opt,modal,note,files,attach}){
   }
   controls()
  }
- return {templates,brand,exportReport,dashboardUI,chat:(items,whole)=>exportReport(chatReport(items,lang()),null,whole),
+ return {templates,brand,exportReport,dashboardUI,saveChat:items=>saveReport(chatReport(items,lang())),chat:(items,whole)=>exportReport(chatReport(items,lang()),null,whole),
   request:(text,proceed)=>{const spec=templateRequest(text,lang());if(!spec)return false;templates(spec,proceed);return true}}
 }

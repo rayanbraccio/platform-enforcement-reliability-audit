@@ -1,0 +1,20 @@
+.wk .wk-file,.wk .wk-note{display:flex;align-items:center;gap:12px}
+.wk .wk-file{flex-wrap:wrap}
+.wk .wk-note{align-items:flex-start}
+.wk .wk-note svg{margin-top:2px;color:var(--blue)}
+.wk .wk-config:not(:empty){display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.wk .wk-config:empty,.wk #wkDueHint:empty{display:none}
+.wk .wk-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.wk .wk-fields label{align-content:end}
+.wk #wkClasses h3{margin-top:8px;font-size:1rem}
+.wk .statusGrid label{min-width:0}
+.wk .statusGrid small{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:400}
+.wk #wkCount{background:var(--pale);color:var(--blue);font-weight:600;white-space:pre-wrap;padding:12px;border-radius:10px;font-variant-numeric:tabular-nums}
+.wk #wkCount:empty{display:none}
+.wk #wkSave{justify-self:end}
+@media(max-width:640px){
+ .wk .wk-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .wk .wk-fields label:last-child{grid-column:1/-1}
+ .wk #wkSave{width:100%}
+ .wk #wkDate{max-width:100%}
+}

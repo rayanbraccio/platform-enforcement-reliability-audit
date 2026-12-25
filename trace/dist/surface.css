@@ -1,0 +1,243 @@
+/* Trace workspace */
+:root{--bg:#f6f9fa;--ink:#132d36;--blue:#06776e;--accent:#0f9885;--line:#dae4e7;--muted:#52686f;--pale:#e1f6f0;--shadow:0 2px 3px #162d3604,0 6px 21px #132d3604;--content:min(91%,1176px)}
+:root[data-theme=dark]{--bg:#0e1c23;--paper:#152931;--line:#2b4047;--muted:#adc3c9;--ink:#f4faf9;--blue:#82e5d2;--pale:#1b3e40;--accent:#63d5bf;--shadow:none}
+@media screen{
+ body{padding-left:0}
+ header{background:var(--paper);border-bottom:1px solid var(--line);position:relative}
+ .bar.wrap{width:var(--content);height:auto;margin:auto}
+}
+.barInner,.barInner nav,.barActions,.sectionTop,.projectBtns,.crumbs,.taskLine,.taskMeta,.taskMeta span,.tileTop,.shareLine,.hub h2{display:flex;align-items:center}
+.barInner{justify-content:space-between;width:100%;height:78px}
+.barInner .brand{gap:9px;font-size:1.75rem;color:var(--ink);font-weight:700;letter-spacing:-.055em}
+.brand img{width:35px;height:35px}
+.barInner nav{gap:6px;margin-left:4%;justify-content:center}
+.barInner .navitem{padding:10px 16px;gap:8px;font-size:.94rem;color:var(--muted);border-radius:11px}
+.barInner .navitem .icon{width:18px;height:18px}
+.barInner .navitem:is(:hover,[aria-current]){background:var(--low);color:var(--ink)}
+.barInner .navitem[aria-current]{background:var(--pale);color:var(--blue);font-weight:700}
+.barActions{gap:4px}
+.barActions .language{font-size:.875rem;font-weight:600;margin-right:8px}
+.barActions .square,.projectBtns .square,.pane .square{border-radius:10px}
+.barActions [data-act="menu"]{display:flex}
+.barActions .icon{width:19px;height:19px}
+.hub{width:var(--content);margin:0 auto;padding:32px 0 74px;overflow-wrap:anywhere}
+.canvasHero{isolation:isolate;position:relative;overflow:hidden;border-radius:22px;padding:40px 46px;background:radial-gradient(ellipse at 87% -10%,#14625d00,#123c4500 42%),linear-gradient(116deg,#102c34 10%,#103b40 64%,#0e5557);color:white;box-shadow:0 6px 14px #14323809}
+.canvasHero:after{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#102c34 3%,#102c34dd 33%,transparent 62%),radial-gradient(ellipse at 73% 80%,#60ffc42b,transparent 58%);pointer-events:none}
+.fold{position:absolute;height:106%;width:66%;top:-3%;right:-1px;z-index:-2}
+.silk{transform-origin:72% 51%;animation:foldFlow 16s ease-in-out infinite alternate}
+@keyframes foldFlow{from{transform:translateY(-4px) scale(1.02) rotate(-1deg)}to{transform:translateY(4px) scale(1.065) rotate(2deg)}}
+.heroCopy{max-width:60%}
+.hub h1{font-size:clamp(2rem,3.8vw,3.1rem);letter-spacing:-.062em;line-height:1.08;overflow-wrap:anywhere}
+.heroCopy p{font-size:1.04rem;line-height:1.5;color:#d4e5e6;margin:11px 0 25px;letter-spacing:-.017em}
+.projectBtns{gap:10px;flex-wrap:wrap}
+.hub .primary,.hub .light,.hub button,.studio button{transition:background .18s,border-color .18s,box-shadow .18s,color .18s,transform .18s}
+.hub .primary,.hub .light,.studio .primary,.studio .light{border-radius:10px;font-size:.93rem;min-height:44px;padding:10px 17px}
+.canvasHero .primary{background:#a5f1d9;color:#103939;border:1px solid transparent}
+.canvasHero .primary:hover{background:#cefff0}
+.canvasHero .light{background:#ffffff09;color:#fff;border-color:#accac572}
+.canvasHero .light:hover{background:#ffffff16;border-color:#cbf4f3ba}
+.canvasHero :focus-visible{outline-color:#a5f1d9}
+.startGrid,.pCols{display:grid;grid-template-columns:minmax(0,1.66fr) minmax(0,1fr);gap:30px}
+.startGrid{margin:31px 0 0}
+.sectionTop{justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
+.startGrid .sectionTop,#recentProjects .sectionTop,#recentArea .sectionTop{min-height:36px;margin-bottom:12px}
+.hub h2{font-size:1.27rem;letter-spacing:-.043em;font-weight:700;line-height:1.26;gap:10px}
+.hub h2 .icon,.sectionTop button .icon{color:var(--blue)}
+.sectionTop .primary .icon{color:inherit}
+.startChatBox h2 .icon{width:23px;height:23px}
+.sectionTop button.hint,.sectionTop .small,.hub .text{font-size:.89rem;min-height:32px}
+.sectionTop button.hint:hover,.sectionTop .small:hover{color:var(--blue)}
+.sectionTop button.hint .icon{width:16px;height:16px;color:inherit}
+.startChatBox #drop.composer{margin:0;padding:21px 22px 18px;box-shadow:var(--shadow);border-radius:17px}
+.startChatBox #drop.composer:is(:focus-within,.over){border-color:var(--accent);box-shadow:0 0 0 3px var(--pale)}
+.startChatBox #prompt{min-height:114px;font-size:1.055rem}
+.startChatBox .attachrow{flex-wrap:wrap;gap:7px}
+.startChatBox .attachrow button{min-height:35px;font-size:.875rem}
+.startChatBox .formats{font-size:.76rem}
+.startChatBox .modeLine{margin-top:16px;padding-top:16px;gap:8px;flex-wrap:wrap}
+.startChatBox .modeSelect label{font-size:.875rem}
+.startChatBox .modeSelect .hint{font-size:.785rem}
+.startChatBox .sendrow{margin-left:auto}
+.startChatBox .primary{padding:9px 14px}
+.startChatBox .historyStrip{gap:8px;padding:0 3px;flex-wrap:wrap;justify-content:space-between}
+.startChatBox .historyStrip button{display:none}
+.startChatBox .historyStrip label{font-size:.855rem}
+.startChatBox .safe{justify-content:flex-start;font-size:.82rem;margin:0;padding:0 3px;text-align:left;min-height:28px}
+.toolPad{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.toolTile,.projectTile,.pane,.emptyProjects,.progressHead{border:1px solid var(--line);background:var(--paper);box-shadow:var(--shadow);border-radius:15px}
+.toolTile{justify-content:flex-start;gap:15px;text-align:left;padding:13px 17px;min-height:72px;min-width:0}
+.toolTile span{display:grid;gap:4px;font-size:.98rem;min-width:0}
+.toolTile small{font-size:.86rem;line-height:1.28}
+.glyph,.projectIcon,.emptyProjects>span{display:flex;width:44px;height:44px;align-items:center;justify-content:center;background:#e1f7f0;color:#047965;border-radius:12px;flex:none}
+.glyph.blue{background:#e5f1fc;color:#2464a4}
+.glyph.sand{background:#fff1dc;color:#9b6118}
+.glyph.lilac{background:#f0ecff;color:#7259b2}
+[data-theme=dark] .glyph{background:#1b413e;color:#73e5ce}
+[data-theme=dark] .glyph.blue{background:#193952;color:#91c7fa}
+[data-theme=dark] .glyph.sand{background:#433927;color:#ffca81}
+[data-theme=dark] .glyph.lilac{background:#343155;color:#c0aeff}
+.glyph svg{width:22px;height:22px;stroke-width:1.8}
+.toolTile:hover,.projectTile:hover{border-color:var(--soft);box-shadow:0 6px 16px #163c400a;transform:translateY(-2px)}
+.toolTile:hover .glyph{transform:scale(1.055)}
+.glyph{transition:transform .22s}
+#recentProjects:not(:empty),#recentArea{margin-top:30px;border-top:1px solid var(--line);padding-top:23px}
+#recentChats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#recentChats .navitem{justify-content:flex-start;padding:12px;border:1px solid var(--line);background:var(--paper);border-radius:12px;min-width:0}
+.ideasList{display:grid;gap:10px}
+.ideasList button{padding:18px;display:grid;justify-content:start;gap:8px;background:var(--low);border-radius:12px}
+.ideasList span{font-size:.91rem;line-height:1.5}
+.ideasList button:hover{background:var(--pale)}
+.pHub{padding-top:42px}
+.pHub h1{font-size:clamp(2rem,3.1vw,2.52rem);flex:1;min-width:min(100%,250px)}
+.projectGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#projectCards{margin-top:28px}
+.projectTile{display:block;text-align:left;padding:21px;min-width:0}
+.projectTile strong{display:block;font-size:1.15rem;letter-spacing:-.032em;margin:19px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.projectGoal{line-height:1.5;white-space:pre-wrap}
+.projectTile .projectGoal{display:block;white-space:nowrap;color:var(--muted);font-size:.91rem;overflow:hidden;text-overflow:ellipsis}
+.tileTop{justify-content:space-between;font-size:.86rem;color:var(--muted);gap:8px}
+.projectBar{height:6px;overflow:hidden;margin:22px 0 12px;border-radius:6px;background:var(--low)}
+.projectBar i{display:block;height:100%;background:var(--accent)}
+.projectIcon{width:39px;height:39px;color:var(--blue);background:var(--pale)}
+.emptyProjects{text-align:center;padding:56px 25px 60px}
+.emptyProjects>span{margin:0 auto 20px;width:62px;height:62px;border-radius:20px}
+.emptyProjects h2{justify-content:center;font-size:1.5rem}
+.emptyProjects .icon{width:26px;height:26px}
+.emptyProjects .primary .icon{width:20px;height:20px}
+.emptyProjects p{max-width:500px;margin:12px auto 24px;line-height:1.65}
+.crumbs{gap:12px;flex-wrap:wrap;font-size:.88rem;color:var(--muted);margin-bottom:11px}
+#syncLabel{margin-left:auto}
+#teamNotice:empty{display:none}
+.syncProblem,.pastDue .taskMeta span,.danger-link{color:var(--danger)}
+.progressHead{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;padding:22px 28px;align-items:center;gap:12px;margin:24px 0}
+.progressHead>div:not(:first-child,:last-child){border-left:1px solid var(--line);padding-left:clamp(12px,3vw,40px)}
+.progressHead span{font-size:.9rem;color:var(--muted)}
+.progressHead b{display:block;font-size:1.95rem;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.progressRing{width:76px;height:76px;position:relative;display:grid;place-items:center}
+.progressRing svg{position:absolute;inset:0;fill:none;stroke-width:3}
+.progressRing circle{stroke:var(--low)}
+.progressRing circle+circle{stroke:var(--accent);stroke-linecap:round}
+.progressRing strong{font-size:.94rem}
+.pCols{align-items:start;gap:22px}
+.pStack{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.pane{padding:23px;min-width:0}
+.pane .sectionTop{margin-bottom:16px}
+.pane h2{font-size:1.13rem;letter-spacing:-.035em}
+.pane .light{padding:7px 12px;min-height:37px;font-size:.875rem}
+.pane .hint,.pHub .hint{font-size:.9rem;line-height:1.6}
+.teamMemo{background:linear-gradient(125deg,var(--pale),var(--paper) 98%)}
+.teamMemo button.small{margin:13px 0 -7px}
+.proseNote,.comments p,.sharePreview p{white-space:pre-wrap;line-height:1.58;overflow-wrap:anywhere}
+.proseNote h3{margin-bottom:9px}
+.proseNote,.sharePreview{max-height:332px;overflow:auto}
+.taskLine,.savedReport,.shareLine{gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.taskLine>div:first-child,.savedReport>span{flex:1;min-width:0}
+.taskLine strong{font-size:.96rem;white-space:pre-wrap}
+.taskMeta{color:var(--muted);font-size:.86rem;flex-wrap:wrap;gap:5px;margin-top:8px}
+.taskMeta span{gap:5px;margin-left:7px}
+.taskMeta .icon{height:15px;width:15px}
+.taskState{border-radius:9px;background:var(--low);font-size:.87rem;font-weight:700}
+.taskState:not(:has(select)){padding:8px 11px}
+.taskState select{padding-block:7px;padding-left:9px;min-height:37px;font-size:.875rem;border:none;border-radius:9px;background-color:transparent;color:inherit;width:128px}
+.taskState option{background:var(--paper);color:var(--ink)}
+.taskState.done{background:var(--pale);color:var(--blue)}
+.taskState.doing{background:#e7f2fe;color:#225c94}
+.taskState.blocked{background:#feece6;color:#994027}
+.savedReport{width:100%;text-align:left;justify-content:flex-start}
+.savedReport time,.comments time{font-size:.8rem;color:var(--muted)}
+.savedReport .icon{color:var(--blue)}
+.pane>.savedReport:first-of-type{margin-top:18px}
+.taskLine:last-child,.savedReport:last-child{padding-bottom:0}
+.commentForm{margin-top:18px}
+.commentForm .primary{justify-self:end}
+.comments article{border-top:1px solid var(--line);margin-top:18px;padding-top:15px;background:transparent}
+.comments time{display:block;margin:3px 0 8px}
+.shareLine{justify-content:space-between;flex-wrap:wrap}
+.shareLine>div{flex:1;min-width:min(230px,100%)}
+.sharePreview{padding-right:7px;font-size:.94rem}
+.studio .sharePreview p,.studio .actionPanel label.inline{margin-top:10px}
+.spark{display:flex;align-items:end;gap:12px;margin:15px 0 12px;overflow:auto;min-height:126px}
+.spark>div{display:grid;justify-items:center;gap:7px;min-width:50px;flex:1}
+.spark i{display:block;width:min(78%,72px);border-radius:6px 6px 2px 2px;background:var(--soft)}
+.spark>div:last-child i,#projectView .toolBar u,dialog .toolBar u{background:var(--accent)}
+.spark span{font-size:.83rem;color:var(--muted)}
+.spark b{font-size:.95rem}
+#trendArea .sectionTop{margin-bottom:-6px}
+@media(max-width:1100px){
+ .startGrid{grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);gap:22px}
+ .startChatBox .formats{width:100%;margin-top:2px}
+ .startChatBox .modeLine{gap:12px}
+ .startChatBox .modeLine button{padding-inline:9px;font-size:.86rem}
+ .barInner nav{margin-left:0}
+ .barInner .navitem{padding-inline:10px}
+ .toolTile{padding:14px 13px}
+}
+@media(max-width:900px){
+ .startGrid,.pCols{grid-template-columns:minmax(0,1fr)}
+ .toolPad,.projectGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #recentChats{grid-template-columns:1fr}
+ .heroCopy{max-width:75%}
+ .canvasHero{padding:31px 32px}
+ .startChatBox .modeLine button{padding-inline:15px;font-size:.93rem}
+ .toolPad{gap:12px}
+ .barInner nav .icon{display:none}
+ .barInner [data-act=method]{display:none}
+ .fold{width:59%}
+ .canvasHero:after{background:linear-gradient(93deg,#102e35 20%,#102e35d9 48%,transparent 92%)}
+}
+@media(max-width:720px){
+ :root{--content:92%}
+ .barInner{height:64px}
+ .barInner .brand{font-size:1.48rem;gap:5px}
+ .barInner .brand img{width:29px;height:29px}
+ .barInner nav{display:none}
+ .barActions{gap:2px}
+ .barActions .language{margin-right:0}
+ .hub{padding-top:17px}
+ .heroCopy{max-width:100%}
+ .canvasHero{padding:26px 21px 23px;border-radius:17px}
+ .canvasHero h1{font-size:clamp(1.54rem,6.6vw,2.1rem);letter-spacing:-.05em}
+ .canvasHero p{max-width:85%;font-size:.93rem;line-height:1.47;margin:10px 0 20px;color:#edfaf9}
+ .canvasHero:after{background:linear-gradient(100deg,#102d34 5%,#102d34ea 40%,#102d3466 95%)}
+ .fold{width:84%;height:120%;top:-16%}
+ .projectBtns{gap:8px}
+ .projectBtns .light,.projectBtns .primary{font-size:.86rem;padding-inline:12px;gap:6px;min-height:42px}
+ .startGrid{margin-top:20px;gap:18px}
+ .hub h2{font-size:1.14rem}
+ .startChatBox #drop.composer{padding:17px 14px}
+ .startChatBox #prompt{min-height:80px}
+ .startChatBox .historyStrip{padding-top:4px}
+ .startChatBox .modeLine button{padding-inline:11px;font-size:.87rem}
+ .startChatBox .safe{font-size:.82rem;line-height:1.5}
+ .startChatBox .formats{font-size:.77rem}
+ .startGrid .sectionTop{margin-bottom:8px}
+ .toolTile{min-height:0;align-items:start;flex-direction:column;justify-content:flex-start;gap:10px;padding:15px 13px}
+ .toolTile span{font-size:.91rem;gap:5px}
+ .toolTile small{font-size:.825rem}
+ .glyph{height:37px;width:37px;border-radius:10px}
+ .glyph svg{height:20px;width:20px}
+ .projectGrid{grid-template-columns:minmax(0,1fr)}
+ .pHub h1{font-size:1.85rem}
+ .progressHead{grid-template-columns:1fr 1fr auto;gap:12px;margin:18px 0;padding:17px}
+ .progressHead>div:not(:first-child,:last-child){border:0;padding-left:0}
+ .progressHead b{font-size:1.41rem}
+ .progressHead span{font-size:.83rem}
+ .progressRing{grid-column:3;grid-row:1/3;width:68px;height:68px}
+ .pane{padding:17px}
+ .pStack,.pCols{gap:14px}
+ .taskLine{flex-wrap:wrap;gap:9px}
+ .taskLine>div:first-child{flex-basis:100%}
+ .taskLine .square{margin-left:auto}
+ .crumbs{gap:6px}
+ .crumbs #syncLabel{margin-left:0}
+ .shareLine .light{width:100%}
+ .sectionTop .light{padding:9px 11px}
+}
+@media(max-width:385px){
+ .canvasHero{padding-inline:14px}
+ .canvasHero .projectBtns button{padding-inline:8px;font-size:.8rem}
+ .startChatBox .modeLine button{padding-inline:7px;font-size:.82rem}
+ .toolTile{padding-inline:11px}
+}
+@media(prefers-reduced-motion:reduce){.silk{animation:none}.toolTile:hover,.projectTile:hover{transform:none}}
+
