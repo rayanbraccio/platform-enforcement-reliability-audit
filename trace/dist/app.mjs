@@ -50,31 +50,35 @@ function modal(title,body,wide=false){
  dia.innerHTML=`<div class="modalHead"><h2 id="modalTitle">${esc(title)}</h2>${sq('close','close',t('Fermer','Close'))}</div>${body}`;dia.showModal();dia.scrollTop=0
 }
 function links(){return [['home',t('Accueil','Home')],...(files.length?[['setup',t('Enquête','Investigation')]]:[]),...(res?[['results',t('Résultats','Results')]]:[]),['method',t('Méthode','Method')],...(!files.length?[['privacy',t('Confidentialité','Privacy')]]:[])].map(([a,l])=>bt(a,l,'','navitem',a===page?'aria-current="page"':'')).join('')}
-function action(css=''){return files.length?bt('clear',t('Effacer les données','Clear data'),'delete','light '+css):bt('upload',t('Importer','Import'),'upload','solid '+css)}
+function action(css=''){return (files.length||assistant.has())?bt('clear',t('Effacer les données','Clear data'),'delete','light '+css):bt('upload',t('Importer','Import'),'upload','solid '+css)}
 function nav(){
  document.documentElement.lang=lang;document.documentElement.dataset.theme=theme
- document.title='Trace · '+t('Investigation opérationnelle','Operations investigation')
+ document.title='Trace · '+t('Assistant d’analyse','Analysis assistant')
  $('#bar').innerHTML=`<a href="#" data-act="home" class="brand">Trace<span>.</span></a><nav>${links()}</nav><div class="tools">${bt('lang',lang.toUpperCase(),'globe','language',`aria-label="${t('Switch to English','Passer en français')}"`)}${sq('theme',theme==='light'?'moon':'sun',t('Changer de thème','Switch theme'))}${action('desktop')}${sq('menu','menu','Menu')}</div>`
- $('#foot').innerHTML=`<a href="https://rayanbraccio.com/" target="_blank" rel="noopener">Rayan Braccio<span>.</span></a>${bt('privacy',t('Traitement local','Local processing'),'lock','small')}${bt('method',t('Fonctionnement des modèles','How the models work'),'info','small')}`
+ $('#foot').innerHTML=`<a href="https://rayanbraccio.com/" target="_blank" rel="noopener">Rayan Braccio<span>.</span></a>${bt('privacy',t('Confidentialité','Privacy'),'lock','small')}${bt('method',t('Fonctionnement des modèles','How the models work'),'info','small')}`
 }
 function show(to,top=true){if(dia.open)dia.close();anim();anim=()=>{};page=to;nav();({home,setup,results})[to]();if(top)scrollTo(0,0)}
 const pasteBtn=()=>bt('paste',t('Coller un tableau','Paste a table'),'copy','link')
+import {createAssistant} from './assistant.mjs'
+import {overview} from './context.mjs'
+Object.assign(paths,{clip:'M21 11.5 12 20.5A6 6 0 0 1 3.5 12l10-10a4 4 0 0 1 5.7 5.7L9 17.9a2 2 0 0 1-2.8-2.8l9-9',photo:'M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6M16 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0'})
+const assistant=createAssistant({t,lang:()=>lang,esc,bt,ic,sq,brow,modal,note,refresh:()=>show('home',false),paste,hasTables:()=>files.length>0,controls:()=>`<div class="wrap checks">${brow(t('Contrôles sur fichiers','Spreadsheet checks'))}<div class="grid">${intents.map(m=>bt('about:'+m,names()[m],m,'choice')).join('')}</div></div>`})
 function home(){
- main.innerHTML=`<div class="hero"><div class="wrap"><div class="intro">${brow(t('Investigation opérationnelle','Operations intelligence'))}
- <h1>${t('Un cas <em>isolé&nbsp;?</em>','An isolated <em>case?</em>')}</h1>
- <p class="lead">${t('Décrivez un incident. L’IA propose un contrôle, puis Trace retrouve les dossiers concernés dans vos fichiers et justifie chaque alerte.','Describe an incident. AI suggests a check, then Trace finds matching cases in your files and shows the evidence for each alert.')}</p>
- <section id="drop"><h3>${ic('upload')}${t('Déposez vos fichiers ici','Drop your files here')}</h3>
- <p>${t('Excel (.xlsx), CSV ou TSV · 12 Mo par fichier','Excel (.xlsx), CSV or TSV · 12 MB per file')}</p>
- <div class="actions">${bt('upload',t('Choisir mes fichiers','Choose files'),'','primary')}${pasteBtn()}</div></section>
- ${files.length?bt('setup',t('Reprendre mon enquête','Resume investigation'),'search','link'):bt('privacy',t('Vos fichiers restent dans ce navigateur.','Your files stay in this browser.'),'lock','small safe')}
- </div><div class="art" aria-hidden="true"><div class="dots"></div><canvas id="globe"></canvas></div></div></div>
- <div class="wrap checks">${brow(t('Contrôles disponibles','Available checks'))}<div class="grid">${intents.map(m=>bt('about:'+m,names()[m],m,'choice')).join('')}</div></div>`
- anim=globe($('#globe'))
+ main.innerHTML=assistant.home();assistant.lock()
+ if($('#globe'))anim=globe($('#globe'))
+}
+function reviewSummary(){
+ const body=[ruleText(),t('Dossiers distincts','Unique cases')+' · '+num(records.length),t('Évaluables','Evaluated')+' · '+num(res.eligible),...Object.entries(res.counts).map(([v,n])=>cats()[v]+' · '+num(n)),...Array.from(res.reasons,([r,n])=>reason(r)+' · '+num(n))].join('\n')
+ assistant.attach([],body,t('Préparez une synthèse courte pour mon équipe et classez les actions par priorité.','Write a short team update with prioritised actions.'))
 }
 function information(a,m){
  if(a==='about')return modal(names()[m],`<p>${desc()[m]}</p><div class="end">${bt('use:'+m,files.length?t('Utiliser ce contrôle','Use check'):t('Importer mes données','Import my data'),'upload','primary')}</div>`)
- if(a==='privacy')return modal(t('Vos données','Your data'),`<div class="explain"><h3>${t('Analyse sur votre appareil','On-device analysis')}</h3><p>${t('Les fichiers, les questions et les résultats sont traités dans cet onglet. Trace ne les transmet à aucun service d’IA. Seuls la langue et le thème sont enregistrés pour votre prochaine visite.','Files, questions and results are processed in this tab. Trace does not send them to an AI service. Only language and theme preferences are stored for your next visit.')}</p><p>${t('Utilisez des données que vous êtes autorisé à traiter. Les exports peuvent contenir des identifiants ou des noms de fichiers. Enregistrez votre rapport avant de quitter la page ou de la recharger.','Only use data you may process. Exports can contain IDs or file names. Save your report before leaving or reloading this page.')}</p></div>`)
+ if(a==='privacy')return modal(t('Vos données','Your data'),`<div class="explain"><h3>${t('Sur cet appareil','On this device')}</h3><p>${t('Les contrôles sur tableaux, la reconnaissance du texte des images et l’analyse locale se font dans cet onglet. Seuls la langue et le thème sont enregistrés pour la prochaine visite.','Spreadsheet checks, image text recognition and on-device analysis run in this tab. Only language and theme are saved for your next visit.')}</p>
+ <h3>${t('Sur demande uniquement','Only on request')}</h3><p>${t('Avant chaque envoi à Gemma 4 sur Cloudflare, Trace vous montre ce qui sera transmis. Vérifiez la question, les extraits, le calcul et les échanges récents. Le classeur reste local. Une version réduite de l’image est envoyée uniquement si vous cochez cette option.','Before each request to Gemma 4 on Cloudflare, Trace shows what will be sent. Review your question, excerpts, calculations and recent conversation. Workbooks stay local. A resized image is sent only if you select that option.')}</p>
+ <p>${t('Masquez les informations sensibles, y compris dans les captures. Trace ne conserve pas vos conversations sur son serveur. Un compteur limite les appels. Vérifiez les conclusions avant de les utiliser.','Remove sensitive information, including in screenshots. Trace does not store your conversations on its server. A counter limits requests. Check conclusions before relying on them.')}</p></div>`)
  modal(t('Comment fonctionne Trace ?','How does Trace work?'),`<div class="explain">
+ <h3>${t('Avec ou sans fichier','With or without a file')}</h3><p>${t('Décrivez votre situation et le résultat recherché. L’analyse locale reconnaît certaines comparaisons, proportions, charges de travail et tâches. Pour une réponse libre, l’IA en ligne utilise Gemma 4. Elle peut se tromper.','Describe the situation and what you need. Local analysis recognises some comparisons, proportions, workloads and tasks. Online AI uses Gemma 4 for open-ended responses. It can make mistakes.')}</p>
+ <h3>${t('Captures d’écran','Screenshots')}</h3><p>${t('Tesseract lit le texte en français et en anglais sur votre appareil. Corrigez la transcription, puis analysez-la ou transformez-la en tableau. Pour un graphique, joignez aussi le visuel à l’IA.','Tesseract reads French and English text locally. Correct it, then analyse it or turn it into a table. For a chart, also attach the visual to AI.')}</p>
  <h3>${t('L’IA interprète votre question','AI interprets your question')}</h3><p>${t('Un classifieur bilingue entraîné sur des formulations synthétiques propose un contrôle parmi six. Il utilise des fragments de mots et une régression logistique. Une règle distincte extrait la durée exprimée. Vérifiez le choix et les champs avant de lancer le calcul. Pour une autre question, créez une règle personnalisée.','A bilingual classifier trained on synthetic prompts suggests one of six checks. It uses character n-grams and logistic regression. A separate rule extracts the requested duration. Verify the proposed check and columns before running it. For other tasks, create a custom rule.')}</p>
  <h3>${t('Les données déterminent les résultats','Data determines the results')}</h3><p>${t('Les fichiers sont rapprochés par identifiant exact. La première source définit la population. Les autres complètent chaque dossier. Les dates sans fuseau sont lues en UTC, au format jour/mois/année ou ISO. Les délais incluent les week-ends.','Files are joined by exact ID. The first source sets the population. Other sources supply additional evidence. Dates without a time zone are read as UTC using day/month/year or ISO formats. Weekends count.')}</p>
  <h3>${t('Valeurs atypiques','Outlier detection')}</h3><p>${t('Isolation Forest apprend à partir des chiffres de votre fichier. Les dossiers les plus faciles à isoler ont les scores les plus élevés. Trace retient les 5 % de scores les plus élevés, ex æquo inclus, avec un minimum de 0,60. Ce score ne mesure pas une probabilité d’erreur. Vérifiez les données avant toute décision.','Isolation Forest learns from the values in your file. Easily isolated cases score higher. Trace flags the top 5% of scores including ties with a minimum score of 0.60. Scores do not measure error probabilities. Check the original records before deciding.')}</p></div>`)
@@ -84,13 +88,23 @@ function information(a,m){
 const active=()=>files.filter(f=>f.enabled)
 function clearResults(){res=runInfo=meta=null;records=[];sources=[];review.clear();filter='all';group=search='';offset=0;$('#paper').innerHTML=''}
 function reset(){clearResults();rules=[];metrics=[];idea=null;let sel=active();sel.forEach((f,i)=>{f.map=guess(f.headers,i>0);if(sel.length===1&&f.map.id==null)f.map.id=-1})}
-function clear(){files=[];reset();k=question=asof='';h=24;activeID=null;dia.innerHTML='';show('home');note(t('Données effacées de la session','Session data cleared'))}
-function paste(){
+function clear(){assistant.reset();files=[];reset();k=question=asof='';h=24;activeID=null;dia.innerHTML='';show('home');note(t('Données effacées de la session','Session data cleared'))}
+function paste(v=''){
  modal(t('Coller un tableau','Paste a table'),`<form id="paste"><p>${t('Copiez les cellules avec les noms de colonnes en première ligne. Les tabulations, virgules et points-virgules sont acceptés.','Copy the cells including column names in the first row. Tabs, commas and semicolons are supported.')}</p><textarea required autofocus rows="9" aria-label="${t('Données du tableau','Table data')}" placeholder="${t('Collez vos cellules ici…','Paste your cells here…')}"></textarea><button type="submit" class="primary">${t('Ajouter le tableau','Add table')}</button></form>`)
- $('#paste').onsubmit=e=>{e.preventDefault();pasteText($('#paste textarea').value)}
+ $('#paste textarea').value=v;$('#paste textarea').focus();$('#paste').onsubmit=e=>{e.preventDefault();pasteText($('#paste textarea').value)}
 }
 function pasteText(v){loadTables([new File([v],t('Tableau','Table')+'-'+(files.length+1)+'.csv')])}
 let reading=false
+async function importFiles(arr){
+ if(reading||assistant.pending())return note(t('Une analyse est déjà en cours.','An analysis is already running.'))
+ const images=arr.filter(f=>/\.(png|jpe?g|webp)$/i.test(f.name)||/^image\/(png|jpeg|webp)$/i.test(f.type))
+ const tables=arr.filter(f=>!images.includes(f))
+ if(tables.length){
+   const ok=await loadTables(tables)
+   if(!ok)return
+ }
+ if(images.length)assistant.attach(images,tables.length?overview(active(),lang):'')
+}
 async function loadTables(arr){
  if(reading||!arr.length)return;reading=true
  modal(t('Lecture des fichiers','Reading files'),`<p>${t('Analyse des colonnes sur votre appareil…','Examining columns on your device…')}</p><progress></progress>`)
@@ -105,7 +119,7 @@ async function loadTables(arr){
   }
  }
  if(!dia.open)return
- files.push(...adds);reset();asof=now();show('setup')
+ files.push(...adds);reset();asof=now();if(page==='home'&&assistant.draft().trim())question=assistant.draft().slice(0,1600);show('setup');return true
  }catch(e){modal(t('Import impossible','Import failed'),`<p>${esc(e.message)}</p><div class="end">${bt('upload',t('Choisir un fichier','Choose file'),'upload','primary')}</div>`)}
  finally{reading=false}
 }
@@ -151,7 +165,7 @@ function custom(c,list){
 function setup(){
  main.innerHTML=`<div class="wrap work">${brow(t('Sources et contrôle','Sources and checks'))}<h1>${t('Votre <em>enquête.</em>','Your <em>investigation.</em>')}</h1>
  <div class="workspace"><aside><div class="line"><h2>${t('Données','Data')}</h2>${bt('upload',t('Ajouter','Add'),'add','text')}</div>${files.map(source).join('')}
- <p class="hint">${t('La source principale définit les dossiers. Les tables cochées sont reliées par identifiant exact.','The primary source defines the cases. Selected tables are joined by exact ID.')}</p>${pasteBtn()}</aside>
+ <p class="hint">${t('La source principale définit les dossiers. Les tables cochées sont reliées par identifiant exact.','The primary source defines the cases. Selected tables are joined by exact ID.')}</p>${pasteBtn()}<div>${bt('summary',t('Analyser les chiffres avec l’IA','Analyse figures with AI'),'ai','text')}</div></aside>
  <section class="builder"><h2><label for="question">${t('Que cherchez-vous ?','What are you looking for?')}</label></h2>
  <div class="ask"><textarea id="question" maxlength="1600" rows="3" placeholder="${t('Décrivez un incident ou choisissez directement un contrôle ci-dessous.','Describe an incident or select a check below.')}">${esc(question)}</textarea>
  <div class="line"><span>${ic('lock')}${t('IA locale','Local AI')}</span>${bt('interpret',t('Interpréter ma demande','Interpret request'),'ai','primary')}</div></div>
@@ -240,7 +254,7 @@ function charts(){
 function results(){
  const {counts,eligible,rate,segments}=res,{k,at}=runInfo,{missingId,unmatched}=meta
  const metric=(v,n,l,tip)=>bt('bucket:'+v,`<span>${l}</span><b>${num(n)}</b><small>${tip}</small>`,'','kpi '+v)
- main.innerHTML=`<div class="wrap work">${brow(t('Résultats de l’enquête','Investigation results'))}<div class="line heading"><h1>${names()[k]}<span>.</span></h1><div class="actions">${bt('setup',t('Modifier','Edit check'),'edit','light')}${bt('report',t('Rapport','Report'),'download','primary')}</div></div>
+ main.innerHTML=`<div class="wrap work">${brow(t('Résultats de l’enquête','Investigation results'))}<div class="line heading"><h1>${names()[k]}<span>.</span></h1><div class="actions">${bt('setup',t('Modifier','Edit check'),'edit','light')}${bt('result-summary',t('Synthèse IA','AI summary'),'ai','light')}${bt('report',t('Rapport','Report'),'download','primary')}</div></div>
  <p>${esc(ruleText())}</p><p class="hint">${t('Contrôle au ','Checked at ')}${date(at)} UTC · ${sources.length} ${sources.length===1?'source':'sources'}</p>
  ${missingId||unmatched?`<p class="warning">${t('Lignes ignorées','Rows skipped')} · ${num(missingId)} ${t('sans identifiant','without ID')} · ${num(unmatched)} ${t('sans correspondance avec la source principale','without a primary match')}</p>`:''}
  ${k==='outlier'&&counts.flag>Math.ceil(eligible*.05)?`<p class="warning">${t('Des scores ex æquo étendent la sélection. Vérifiez les valeurs avant toute conclusion.','Tied scores expanded the selection. Check the underlying values before drawing conclusions.')}</p>`:''}
@@ -315,6 +329,9 @@ function selectFilter(v,g=''){
  offset=0;filter=v;group=g;search='';$('#bucket').value=v;$('#group').value=g;$('#lookup').value='';rows();$('#cases').scrollIntoView()
 }
 function act(a,x,y){
+ if(assistant.dispatch(a,x))return
+ if(a==='summary')return assistant.attach([],overview(active(),lang),question)
+ if(a==='result-summary')return reviewSummary()
  if(['home','setup','results'].includes(a))return show(a)
  if(['method','privacy','about'].includes(a))return information(a,x)
  switch(a){
@@ -325,7 +342,7 @@ function act(a,x,y){
  case 'use':k=x;h=suggested(k)||24;idea=null;dia.close();if(files.length)show('setup');else $('#files').click();break
  case 'upload':if(dia.open)dia.close();$('#files').click();break
  case 'paste':paste();break
- case 'clear':modal(t('Effacer les données ?','Clear session data?'),`<p>${t('Les tableaux, résultats et décisions de cette session seront retirés de la page. Vos fichiers d’origine resteront intacts.','This removes tables, results and reviews from this session. Original files stay intact.')}</p><div class="end">${bt('close',t('Annuler','Cancel'),'','light')}${bt('erase',t('Effacer','Clear'),'delete','primary')}</div>`);break
+ case 'clear':modal(t('Effacer les données ?','Clear session data?'),`<p>${t('Les échanges, images, tableaux, résultats et décisions seront retirés de cette page. Vos fichiers d’origine resteront intacts.','This removes tables, results and reviews from this session. Original files stay intact.')}</p><div class="end">${bt('close',t('Annuler','Cancel'),'','light')}${bt('erase',t('Effacer','Clear'),'delete','primary')}</div>`);break
  case 'erase':clear();break
  case 'remove':files.splice(+x,1);if(files.length){if(!active().length)files[0].enabled=true;reset();show('setup',false)}else clear();break
  case 'first':files.unshift(...files.splice(+x,1));reset();show('setup',false);break
@@ -363,10 +380,17 @@ document.addEventListener('change',e=>{
  if(f.dataset.metric!=null)metrics=$$('[data-metric]:checked').map(el=>+el.dataset.metric)
  if(f.dataset.enable!=null){files[+f.dataset.enable].enabled=f.checked;reset();show('setup',false)}
 })
-$('#files').onchange=e=>{const arr=Array.from(e.target.files);e.target.value='';if(arr.length)loadTables(arr)}
+$('#files').onchange=e=>{const arr=Array.from(e.target.files);e.target.value='';if(arr.length)importFiles(arr)}
 document.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();$('#drop')?.classList.add('over')}})
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#drop')?.classList.remove('over')})
-document.addEventListener('drop',e=>{const arr=Array.from(e.dataTransfer.files||[]);if(arr.length){e.preventDefault();$('#drop')?.classList.remove('over');if(!dia.open)loadTables(arr)}})
-document.addEventListener('paste',e=>{if(page==='home'&&!dia.open){const v=e.clipboardData?.getData('text/plain');if(v&&/[\n\r]/.test(v)&&/[;,\t]/.test(v)){e.preventDefault();pasteText(v)}}})
+document.addEventListener('drop',e=>{const arr=Array.from(e.dataTransfer.files||[]);if(arr.length){e.preventDefault();$('#drop')?.classList.remove('over');if(!dia.open)importFiles(arr)}})
+document.addEventListener('paste',e=>{
+ if(dia.open)return
+ const pics=Array.from(e.clipboardData?.files||[]).filter(f=>f.type.startsWith('image/'))
+ if(pics.length){e.preventDefault();importFiles(pics);return}
+ if(page==='home'&&!e.target.closest('input,textarea,[contenteditable]')){
+  const v=e.clipboardData?.getData('text/plain')
+  if(v&&/[\n\r]/.test(v)&&/[;,\t]/.test(v)){e.preventDefault();pasteText(v)}
+ }
+})
 show('home')
-

@@ -1,0 +1,5 @@
+Trace uses the unmodified browser worker from Tesseract.js 7.0.0 (naptha/tesseract.js, Apache 2.0) and its matching LSTM-only engine variants from tesseract.js-core 7.0.0 (naptha/tesseract.js-core, Apache 2.0). See LICENSE-api.txt, LICENSE-core.txt and worker.min.js.LICENSE.txt.
+English and French models from @tesseract.js-data/eng and @tesseract.js-data/fra 1.0.0, 4.0.0_best_int (Tesseract OCR, Apache 2.0).
+https://github.com/naptha/tesseract.js
+https://github.com/naptha/tesseract.js-core
+https://github.com/tesseract-ocr/tessdata_fast
