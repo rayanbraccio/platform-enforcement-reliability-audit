@@ -154,3 +154,35 @@ test('A missing movie leaves a complete, navigable text guide',t=>{
  assert.equal(get('.lessonCurrent span').textContent,lesson.steps[1][1])
  assert.equal(video.currentTime,0)
 })
+
+test('The selected short MP4 is seekable without HTTP range support and is released on exit',async t=>{
+ const {launch,video,ready,tabs}=harness(t)
+ let released,signal
+ window.fetch=async (path,options)=>{
+  assert.equal(path,'./films/home.mp4')
+  signal=options.signal
+  return new Response('capture',{headers:{'Content-Type':'application/octet-stream'}})
+ }
+ window.URL={createObjectURL(file){assert.equal(file.type,'video/mp4');return 'blob:lesson'},revokeObjectURL(url){released=url}}
+ const cleanup=launch(true)
+ tabs[3].fire('click')
+ await new Promise(resolve=>setImmediate(resolve))
+ assert.equal(video.src,'blob:lesson')
+ ready()
+ assert.equal(video.currentTime,18)
+ assert.ok(video.playing)
+ cleanup()
+ assert.ok(signal.aborted)
+ assert.equal(released,'blob:lesson')
+})
+
+test('Navigating away while the film loads never starts detached playback',async t=>{
+ const {launch,video}=harness(t)
+ window.fetch=async()=>new Response('capture')
+ let leaked=false
+ window.URL={createObjectURL(){leaked=true;return 'blob:unused'}}
+ launch(true)()
+ await new Promise(resolve=>setImmediate(resolve))
+ assert.equal(leaked,false)
+ assert.equal(video.playing,false)
+})

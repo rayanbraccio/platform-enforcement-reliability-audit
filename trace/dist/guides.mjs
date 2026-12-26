@@ -139,14 +139,35 @@ export function openGuide(key,ctx,autoplay=false){
  on(reduced,'change',()=>{if(reduced.matches)video.pause()})
  select(0)
  video.muted=true
- video.src='./films/'+name+'.mp4'
- if(autoplay&&!reduced?.matches)play()
+ // The static host may serve a full 200 response for byte-range requests.
+ // Each guide is under 500 KB. Buffer just this one so native seeking works
+ // even on such hosts, and release the object URL when leaving the lesson.
+ const path='./films/'+name+'.mp4'
+ const loading=new AbortController()
+ let localURL=null
+ function mount(src){
+  if(disposed)return
+  video.src=src
+  if(autoplay&&!reduced?.matches)play()
+ }
+ if(window.fetch&&window.URL?.createObjectURL){
+  window.fetch(path,{signal:loading.signal,mode:'same-origin'}).then(async response=>{
+   if(!response.ok)throw Error('video unavailable')
+   const file=await response.blob()
+   if(disposed)return
+   if(!file.size)throw Error('empty video')
+   localURL=window.URL.createObjectURL(file.type==='video/mp4'?file:file.slice(0,file.size,'video/mp4'))
+   mount(localURL)
+  }).catch(()=>{if(!disposed)mount(path)})
+ }else mount(path)
  return ()=>{
   if(disposed)return
   disposed=true
   listeners.forEach(release=>release())
   video.pause()
   video.removeAttribute('src')
+  loading.abort()
   video.load()
+  if(localURL)window.URL.revokeObjectURL(localURL)
  }
 }
