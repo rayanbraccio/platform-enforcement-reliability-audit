@@ -1,0 +1,138 @@
+/* The film is intentionally light, like a sheet of paper in either theme. */
+#dialog:has(.tf-player){
+ width:min(94vw,740px,max(540px,95dvh));
+ max-height:94dvh;
+ padding:clamp(14px,2.1vw,24px);
+ border-radius:24px;
+ overscroll-behavior:contain;
+}
+#dialog:has(.tf-player) .modalHead{margin:0 0 14px;gap:12px}
+#dialog:has(.tf-player) .modalHead h2{
+ font:700 clamp(1.17rem,3.8vw,1.52rem)/1.16 var(--sans);
+ letter-spacing:-.043em;
+ text-wrap:balance;
+}
+.tf-player{
+ --tf-sky:#dedffe;
+ --tf-swirl:#afa6ff;
+ --tf-under:#c1bffa;
+ --tf-button:#4b47de;
+ --tf-well:#242442;
+ letter-spacing:-.02em;
+}
+.tf-player:is([data-topic=connections],[data-topic=results]){
+ --tf-sky:#cdf6ed;--tf-swirl:#6cccb4;--tf-under:#99dfce;
+}
+.tf-player:is([data-topic=documents],[data-topic=projects]){
+ --tf-sky:#ffdfcd;--tf-swirl:#ff9e7b;--tf-under:#ffbc9b;
+}
+.tf-player:is([data-topic=setup],[data-topic=simulation]){
+ --tf-sky:#cde7ff;--tf-swirl:#83bafa;--tf-under:#9ec5fa;
+}
+.tf-player[data-topic=routines]{
+ --tf-sky:#ffdfef;--tf-swirl:#f9a6d4;--tf-under:#f5b8d5;
+}
+.tf-player .tf-screen{border-radius:16px;overflow:hidden;background:var(--tf-well);color:white}
+.tf-player .tf-stage{
+ display:block;width:100%;padding:0;min-height:0;
+ background:var(--tf-sky);border:none;overflow:hidden;
+ border-radius:0;color:#17192e;
+}
+.tf-player .tf-film{
+ width:100%;height:auto;display:block;
+ font-family:var(--sans);letter-spacing:-.44px;
+ font-variant-numeric:tabular-nums;pointer-events:none;
+}
+.tf-player .tf-mouse{filter:drop-shadow(0 3px 4px #18183635)}
+.tf-player .tf-controls{
+ display:flex;align-items:center;
+ gap:clamp(4px,1vw,12px);padding:4px 8px;
+ font-variant-numeric:tabular-nums;letter-spacing:0;font-size:.875rem;
+}
+.tf-player .tf-controls :is(span,output){flex:none;color:#f5f4ff;font-size:inherit}
+.tf-player .tf-controls button{
+ min-height:40px;flex:none;width:40px;border-radius:12px;
+ color:white;padding:0;
+}
+.tf-player .tf-controls button:hover{background:#ffffff22}
+.tf-player .tf-controls :is(button,input):focus-visible{outline:2px solid #fff;outline-offset:-1px}
+.tf-player input.tf-scrub[type=range]{
+ flex:1 1 0;min-width:0;min-height:36px;height:36px;cursor:pointer;
+ border:none;padding:0;border-radius:8px;
+ appearance:none;background:transparent;
+ accent-color:#b7b2ff;margin:0;
+}
+.tf-player .tf-scrub::-webkit-slider-runnable-track{
+ height:5px;border:0;border-radius:8px;background:linear-gradient(to right,#bab8ff var(--tf-percent),#636486 var(--tf-percent));
+}
+.tf-player .tf-scrub::-webkit-slider-thumb{
+ appearance:none;background:white;width:14px;height:14px;border:0;border-radius:50%;margin-top:-4.5px;
+}
+.tf-player .tf-scrub::-moz-range-track{
+ height:5px;border:0;border-radius:8px;background:linear-gradient(to right,#bab8ff var(--tf-percent),#636486 var(--tf-percent));
+}
+.tf-player .tf-scrub::-moz-range-thumb{width:14px;height:14px;border:none;border-radius:50%;background:white}
+.tf-player .tf-nav{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+ margin:14px 0 12px;
+}
+.tf-player button.tf-step{
+ min-height:40px;padding:4px;border-radius:10px;
+ line-height:1.2;font-size:.905rem;color:var(--muted);background:var(--low);
+}
+.tf-player button.tf-step:hover{background:var(--pale);color:var(--blue)}
+.tf-player button.tf-step[aria-current]{background:var(--tf-button);color:white;font-weight:700}
+.tf-player .tf-subtitles{display:grid;grid-template-columns:minmax(0,1fr)}
+.tf-player .tf-caption[aria-hidden]{visibility:hidden;pointer-events:none;user-select:none}
+#dialog .tf-player p.tf-caption{
+ grid-area:1/1;
+ font-size:clamp(1rem,1.75vw,1.07rem);color:var(--ink);
+ line-height:1.45;min-height:2.9em;text-wrap:pretty;margin:0;letter-spacing:-.02em;
+}
+.tf-player .tf-more{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:0 16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:14px;padding-top:6px;
+}
+.tf-player .tf-more button,.tf-player #tf-script button{font-size:.875rem;color:var(--blue);min-height:38px;letter-spacing:-.01em}
+.tf-player .tf-more svg{width:17px}
+.tf-player .tf-more .tf-read{color:var(--muted)}
+.tf-player .tf-more button:is(:hover,[aria-expanded=true]),.tf-player #tf-script button:hover{text-decoration:underline;text-underline-offset:4px}
+.tf-player #tf-script{list-style:none;padding:0;margin:6px 0 0;color:var(--ink)}
+.tf-player #tf-script li{line-height:1.48;padding-block:6px 13px;border-top:1px solid var(--line)}
+.tf-player #tf-script button{display:block;font-weight:700}
+@media(max-width:600px){
+ #dialog:has(.tf-player){padding:14px;border-radius:20px;width:min(96vw,540px)}
+ #dialog:has(.tf-player) .modalHead{margin:0 0 10px}
+ .tf-player .tf-film{width:112%;max-width:none;margin-inline:-6%}
+ .tf-player .tf-nav{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+ .tf-player .tf-screen{border-radius:12px}
+ .tf-player .tf-controls{gap:6px;padding:2px 4px}
+ .tf-player .tf-controls button{width:36px}
+ #dialog .tf-player p.tf-caption{min-height:4.35em}
+ .tf-player .tf-more{margin-top:10px;gap:0 8px}
+ .tf-player .tf-more button{gap:4px}
+}
+@media(max-width:355px){
+ .tf-player .tf-more button{font-size:.8125rem}
+ .tf-player .tf-more svg{display:none}
+}
+@media(max-height:700px) and (min-width:601px){
+ #dialog:has(.tf-player){padding:12px 18px}
+ #dialog:has(.tf-player) .modalHead{margin-bottom:8px}
+ .tf-player .tf-more{margin-top:8px;padding-top:2px}
+ .tf-player .tf-nav{margin:8px 0}
+}
+@media(orientation:landscape) and (max-height:510px) and (min-width:620px){
+ #dialog:has(.tf-player){width:min(97vw,900px);padding:10px 16px}
+ .tf-player{display:grid;grid-template-columns:56fr 44fr;gap:0 16px}
+ .tf-player .tf-screen{grid-row:1/4;align-self:start}
+ .tf-player .tf-nav{margin-top:0;grid-template-columns:1fr 1fr}
+ .tf-player .tf-more{margin:0;padding:0;gap:0 8px}
+ .tf-player .tf-more button svg{display:none}
+ .tf-player #tf-script{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){
+ .tf-player *{transition:none!important}
+ #dialog:has(.tf-player){animation:none}
+}
+

@@ -1,5 +1,6 @@
-// Mount only behind the Sites identity proxy. No account IDs, object keys,
-// cookies, access tokens or account selectors are accepted from the client.
+// Mount only behind the Sites identity proxy. Each request must resolve to
+// one trusted subject. Client-provided account values only guard continuity.
+import {backupIdentity,backupOptions} from './backup-access.mjs'
 const LIMIT=10*1024*1024
 const MAGIC=[84,82,65,67,69,55,0,1] // TRACE7 + format 1
 const noCache={
@@ -12,8 +13,8 @@ const json=(body,status=200)=>Response.json(body,{status,headers:noCache})
 const fail=(error,status)=>json({error},status)
 const revision=o=>o?.httpEtag||null
 const exists=o=>o?.size>52
-async function accountKey(id){
- const input=new TextEncoder().encode('Trace/vault/1/'+id)
+async function accountKey(subject){
+ const input=new TextEncoder().encode(subject)
  const digest=await crypto.subtle.digest('SHA-256',input)
  return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
 }
@@ -36,24 +37,22 @@ export async function handleVault(request,env){
  try{
   const {pathname,origin}=new URL(request.url)
   const {headers,method}=request
-  const me=pathname==='/api/me'
-  if(!me&&pathname!=='/api/vault')return fail('route',404)
-  if(me?method!=='GET':!['GET','PUT','DELETE'].includes(method))return fail('method',405)
+  const me=pathname==='/api/me',options=pathname==='/api/backup-options'
+  if(!me&&!options&&pathname!=='/api/vault')return fail('route',404)
+  if(me||options?method!=='GET':!['GET','PUT','DELETE'].includes(method))return fail('method',405)
   // Never opt into CORS. Require an exact browser Origin for mutations.
   const source=headers.get('origin'),site=headers.get('sec-fetch-site')
   const same=source===origin||source==='https://trace.nurturingravioli64.chatgpt.site'
   if(((method!=='GET'||source!==null)&&!same)||(site&&site!=='same-origin'&&site!=='none'))return fail('origin',403)
-  const id=headers.get('oai-authenticated-user-id')?.trim()
-  const email=headers.get('oai-authenticated-user-email')?.trim()
+  if(options)return json(backupOptions(env))
   if(!env?.BUCKET)return fail('offline',503)
-  if(!id||!email||id.length>512||email.length>512||id.includes(',')||email.includes(',')){
-   return me?json({signedIn:false}):fail('login',401)
-  }
-  const account=await accountKey(id),key='trace/private/v1/'+account
+  const identity=await backupIdentity(headers,env)
+  if(!identity)return me?json({signedIn:false}):fail('login',401)
+  const account=await accountKey(identity.subject),key='trace/private/v1/'+account
   const store=env.BUCKET
   if(me){
    const o=await store.head(key)
-   return json({signedIn:true,account,email,revision:revision(o),size:exists(o)?o.size:0,savedAt:exists(o)?o.uploaded.getTime():null})
+   return json({signedIn:true,account,email:identity.email,via:identity.via,revision:revision(o),size:exists(o)?o.size:0,savedAt:exists(o)?o.uploaded.getTime():null})
   }
   // An account change in a second tab must not send a backup to a different owner.
   if(headers.get('x-trace-account')!==account)return fail('account',409)

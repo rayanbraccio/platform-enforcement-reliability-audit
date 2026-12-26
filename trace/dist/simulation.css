@@ -1,41 +1,140 @@
-.simView.wrap{width:min(88%,1060px);padding:48px 0 96px;font-family:Inter,Arial,sans-serif}
-.simView h1{font-size:clamp(2.4rem,5vw,4rem);font-weight:700;letter-spacing:-.065em;line-height:1.04;margin:16px 0 30px}
-.simView h2{font-size:clamp(1.3rem,2.4vw,1.8rem);letter-spacing:-.04em;line-height:1.25;margin:1.3em 0 .85em;text-wrap:balance}
-.simView .simOver,.simView .simSummary>span{display:flex;align-items:center;gap:8px;font:12px var(--mono);letter-spacing:.025em;text-transform:uppercase;color:var(--muted)}
-.simView .simOver svg{width:15px;height:15px}
-.simView .simNav,.simView .simRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.simView .simNav{border-bottom:1px solid var(--line);gap:clamp(12px,3.8vw,48px)}
-.simView .simNav button{color:var(--muted);background:none;border-radius:0;border:0;border-bottom:3px solid transparent;padding:8px 0 15px;font-size:.95rem}
-.simView .simNav button:hover,.simView .simNav button[aria-pressed=true]{color:var(--blue);border-color:currentColor}
-.simView .simNav button[aria-pressed=true]{font-weight:700}
-.simView #simForm{display:grid;gap:18px;max-width:860px}
-.simView .simGrid,.simView .simGroup{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));align-items:end}
-.simView .simGroup{grid-template-columns:1.35fr repeat(4,1fr)}
-.simView .simSource{display:grid;gap:14px;padding:20px 24px;background:var(--pale);border-radius:16px}
-.simView .simSource:has(>.simHint:last-child){display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.simView .simHint{color:var(--muted);font-size:.875rem;line-height:1.55;margin:0}
-.simView .simProcedure{border-block:1px solid var(--line);padding:16px 0}
-.simView .simProcedure summary{font-weight:700;cursor:pointer}
-.simView .simProcedure label{margin:16px 0}
-.simView label{display:grid;gap:7px;min-width:0;font:inherit;font-weight:600;font-size:.9rem}
-.simView input:not([type=checkbox],[type=file]),.simView textarea,.simView select{font:400 1rem/1.5 Inter,Arial,sans-serif;border:1px solid var(--line);background:var(--paper);width:100%;min-width:0;border-radius:10px;padding:11px 14px;resize:vertical;color:var(--ink)}
-.simView :is(input,textarea,select):focus{outline:2px solid var(--blue);outline-offset:1px}
-.simView input[type=file][hidden],.simView #simIssue:empty{display:none}
-.simView .simApproval{display:flex;align-items:center;font-weight:400;gap:10px;cursor:pointer}
-.simView .simApproval input{accent-color:var(--blue);width:18px;height:18px;flex-shrink:0}
-.simView .primary{padding:14px 28px;border-radius:12px}
-.simView #simResult{scroll-margin:32px;outline:none}
-.simView .simSummary{background:var(--pale);padding:clamp(18px,3.5vw,38px);border-radius:20px;margin:32px 0 20px;overflow-wrap:anywhere}
-.simView .simSummary h2{margin-top:16px;max-width:860px}
-.simView .simSummary p{margin:10px 0}
-.simView .simOverflow{margin:22px 0;overflow:auto}
-.simView table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.simView tbody td,.simView thead th{padding:14px 8px;border-block-end:1px solid var(--line);white-space:nowrap;text-align:left;background:none}
-.simView thead th{color:var(--muted);font:12px var(--mono);text-transform:uppercase;letter-spacing:.015em}
-@media (max-width:740px){
- .simView.wrap{padding-top:28px}
- .simView .simNav,.simView .simGroup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .simView .simGroup>label:first-child{grid-column:span 2}
- .simView .simNav button{text-align:left;justify-content:flex-start;font-size:.85rem;height:100%;white-space:normal;padding:6px 0 10px}
- .simView .simSource{padding:16px}
+/* Simulation workspace. Breakpoints follow the space available beside the
+   desktop navigation, including the narrower desktop/tablet overlap. */
+.simView.wrap{
+ width:var(--content);padding:40px 0 84px;container:sim/inline-size;
+ font-family:var(--sans);overflow-wrap:anywhere;--simTeal:#00836d;--simRose:#c53d76;--simAmber:#bc550c;
 }
+[data-theme=dark] .simView.wrap{--simTeal:#62e1c0;--simRose:#ff87bb;--simAmber:#ffb778}
+.simView h1{font-size:clamp(2rem,3.25vw,2.8rem);line-height:1.09;letter-spacing:-.06em;margin:0}
+.simView .intro{width:auto;max-width:60ch;margin:12px 0 0;font:400 1.0625rem/1.5 var(--sans);letter-spacing:-.022em}
+.simView h2{font-size:clamp(1.23rem,2vw,1.52rem);letter-spacing:-.04em;line-height:1.27;text-wrap:balance}
+.simView .simNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.45vw,18px);margin:28px 0}
+.simView .simCard{
+ --siColor:var(--blue);--siOther:#8c8afa;
+ position:relative;display:grid;justify-items:start;justify-content:stretch;align-content:start;
+ grid-template-columns:minmax(0,1fr);gap:10px;padding:15px clamp(14px,1.5vw,20px) 18px;text-align:left;
+ border:1px solid color-mix(in srgb,var(--siColor) 15%,var(--line));border-radius:18px;
+ background:color-mix(in srgb,var(--siColor) 5%,var(--paper));color:var(--ink);
+ font:700 1rem/1.32 var(--sans);letter-spacing:-.032em;white-space:normal;
+ transition:transform .25s,background .22s,border-color .22s,box-shadow .25s
+}
+.simView .sc-mix{--siColor:var(--simTeal);--siOther:#5bd7b3}
+.simView .sc-target{--siColor:var(--simAmber);--siOther:#ffa257}
+.simView .sc-capacity{--siColor:var(--simRose);--siOther:#fd84a7}
+.simView .simCard[aria-pressed=true]{border-color:var(--siColor);box-shadow:inset 0 0 0 .75px var(--siColor);background:color-mix(in srgb,var(--siColor) 9%,var(--paper))}
+.simView .simCard>.icon{position:absolute;top:13px;right:13px;opacity:0;width:19px;height:19px;padding:3px;background:var(--siColor);color:var(--paper);stroke-width:3;border-radius:50%}
+.simView .simCard[aria-pressed=true]>.icon{opacity:1}
+.simView .simArt{width:min(136px,calc(100% - 19px));height:54px;color:var(--siColor);overflow:visible}
+.simView .simArt .siBase,.simView .simArt .siGuide,.simView .simArt .siStroke,.simView .simArt .siSweep,.simView .simArt .siBand{stroke:currentColor}
+.simView .simArt .siBase{opacity:.16;stroke-width:1.5}
+.simView .simArt .siGuide{stroke-dasharray:3 5;stroke-width:2;opacity:.65}
+.simView .simArt .siStroke{stroke-width:4}
+.simView .simArt .siBand{stroke-width:10;opacity:.15}
+.simView .simArt .siSweep{stroke-width:10}
+.simView .simArt .siPoint,.simView .simArt .siWash{fill:currentColor}
+.simView .simArt .siWash{opacity:.17}
+.simView .simArt .siAccent{fill:var(--siOther)}
+.simView .simArt circle{stroke:var(--paper);stroke-width:1.5}
+.simView #simForm{
+ display:grid;gap:19px;min-width:0;background:var(--paper);padding:clamp(18px,2.5vw,32px);
+ border:1px solid var(--line);border-radius:20px
+}
+.simView .simHead,.simView .simRow,.simView .simOver{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.simView .simHead{justify-content:space-between;margin-bottom:3px}
+.simView .simOver{color:var(--muted);gap:7px;font-size:.875rem;letter-spacing:-.018em}
+.simView .simOver svg{width:16px;height:16px;color:var(--simTeal)}
+.simView .simRow .small{min-height:42px;font-size:.9rem}
+.simView .simRow>button{max-width:100%;text-wrap:balance}
+.simView .simSplit,.simView .simGrid,.simView .simGroup,.simView .simPart,.simView .simSource{
+ min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(22px,3vw,40px)
+}
+.simView .simPart,.simView .simSource{grid-template-columns:minmax(0,1fr);gap:14px}
+.simView .simGrid,.simView .simGroup{gap:14px;align-items:end}
+.simView .simGroup,.simView .simColumns{grid-template-columns:1.35fr repeat(4,minmax(0,1fr))}
+.simView .simSource{padding:16px;background:var(--low);border-radius:14px}
+.simView .simSource:has(>.simHint:last-child){display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.simView .simSource .simRow .light{color:var(--blue)}
+.simView .simHint{color:var(--muted);font-size:.9025rem;line-height:1.5;margin:0;letter-spacing:-.013em}
+.simView .simSource .simHint{font-size:.86rem}
+.simView .simProcedure,.simView .simSummary details{border:none;border-radius:10px;background:var(--low);padding-inline:15px}
+.simView .simProcedure[open],.simView .simSummary details[open]{padding-bottom:14px}
+.simView .simProcedure summary,.simView .simSummary summary{padding:13px 0;letter-spacing:-.02em;font-size:.91rem;line-height:1.45}
+.simView .simProcedure label{margin:2px 0 12px}
+.simView label{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0;font:400 .94rem/1.38 var(--sans);letter-spacing:-.017em}
+.simView input:not([type=checkbox],[type=file]),.simView textarea,.simView select{
+ display:block;font:400 1rem/1.45 var(--sans);border:1px solid var(--line);background-color:var(--paper);
+ width:100%;min-width:0;max-width:100%;border-radius:10px;padding:11px 13px;color:var(--ink);font-variant-numeric:tabular-nums
+}
+.simView textarea{resize:vertical;min-height:98px}
+.simView select{padding-inline-end:40px;text-overflow:ellipsis}
+.simView :is(input,textarea,select):focus{outline:2px solid var(--blue);outline-offset:1px}
+.simView input[type=file][hidden],.simView #simIssue:empty,.simView #simResult:empty{display:none}
+.simView #simIssue:not(:empty){border-radius:10px;color:var(--danger);padding:12px 14px;background:color-mix(in srgb,var(--danger) 7%,var(--paper))}
+.simView .simApproval{display:flex;align-items:center;gap:10px;cursor:pointer}
+.simView .simApproval input{accent-color:var(--blue);width:18px;height:18px;margin:0;flex-shrink:0}
+.simView .primary{padding:13px 23px;border-radius:12px}
+.simView #simResult{scroll-margin:88px;outline:none}
+.simView .simPanel{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;
+ gap:clamp(20px,3.2vw,44px);background:var(--low);border:1px solid var(--line);padding:clamp(17px,2.4vw,32px);
+ border-radius:20px;margin:28px 0 18px;overflow-wrap:anywhere
+}
+.simView .simSummary>span{display:block;color:var(--blue);font-weight:700;font-size:.93rem}
+.simView .simSummary h2{margin:10px 0 16px;font-size:clamp(1.25rem,2vw,1.55rem)}
+.simView .simSummary p{margin:10px 0;line-height:1.52;font-size:.975rem}
+.simView .simSummary details{margin-top:12px;background:var(--paper)}
+.simView .simSummary details p{font-size:.925rem}
+.simView .simSummary .simTakeaway{display:flex;gap:10px;color:var(--ink);margin:16px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.simView .simSummary .simTakeaway .icon{color:var(--blue);margin-top:2px}
+.simView .simOverflow{margin:22px 0 10px;overflow:auto;max-width:100%;border-radius:12px;border:1px solid var(--line);background:var(--paper)}
+.simView .simOverflow+.simRow{justify-content:center;gap:18px;font-size:.94rem;font-variant-numeric:tabular-nums}
+.simView table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.simView tbody td,.simView thead th{padding:14px 16px;border-block-end:1px solid var(--line);white-space:nowrap;text-align:left;background:none}
+.simView tr:last-child td{border-block-end:none}
+.simView thead th{color:var(--muted);background:var(--low);font-size:.9rem;font-weight:400;letter-spacing:-.013em}
+@container sim (max-width:880px){
+ .simView .simCard{font-size:.94rem;padding:13px 14px 15px}
+ .simView .simCard>.icon{right:10px;top:10px}
+ .simView .simPanel{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+}
+@container sim (max-width:760px){
+ .simView .simNav{grid-template-columns:repeat(2,minmax(0,1fr));margin:22px 0}
+ .simView .simCard{gap:8px}
+ .simView .simArt{height:42px;width:min(112px,calc(100% - 15px))}
+ .simView .simSplit,.simView .simPanel{grid-template-columns:minmax(0,1fr);gap:18px}
+ .simView .simGroup,.simView .simColumns{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .simView .simGroup>label:first-child,.simView .simColumns>label:first-child{grid-column:span 2}
+ .simView .simGroup+.simGroup{border-top:1px solid var(--line);padding-top:18px}
+ .simView .simSummary{grid-row:1}
+}
+@container sim (max-width:520px){
+ .simView .simCard{font-size:.9rem;gap:6px;padding:12px}
+ .simView .simHead{display:grid;gap:8px}
+ .simView .simCard>.icon{top:8px;right:8px;width:17px;height:17px}
+ .simView .simCard .simArt{height:38px}
+ .simView #simForm{padding:17px;gap:17px}
+ .simView .simSource{padding:12px}
+ .simView .simSource .simRow{gap:6px}
+ .simView .simOverflow+.simRow{gap:9px}
+ .simView .simOverflow+.simRow .light{font-size:.875rem;padding:10px}
+ .simView #simResult .simRow:not(.simOverflow+.simRow){display:grid;grid-template-columns:1fr}
+}
+@container sim (max-width:300px){
+ .simView .simGrid,.simView .simGroup{grid-template-columns:minmax(0,1fr)}
+ .simView .simGroup>label:first-child,.simView .simColumns>label:first-child{grid-column:1}
+ .simView .simCard{padding:10px;font-size:.875rem}
+ .simView #simForm{padding:14px}
+ .simView .simSource{padding:10px}
+}
+@media (max-width:740px){.simView.wrap{padding-top:25px}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .simView .simCard:hover{transform:translateY(-3px);border-color:var(--siColor);box-shadow:0 6px 14px color-mix(in srgb,var(--siColor) 10%,transparent)}
+}
+@media (prefers-reduced-motion:no-preference){
+ .simView .simNav .simCard[aria-pressed=true] .siDraw{stroke-dasharray:1;animation:siSweep .78s cubic-bezier(.16,.72,.3,1)}
+ .simView .simNav .simCard[aria-pressed=true] .siColumns rect{animation:siRise .52s cubic-bezier(.16,.72,.3,1) both;transform-box:fill-box;transform-origin:bottom}
+ .simView .simNav .simCard .siColumns rect:nth-child(2n){animation-delay:.09s}
+ .simView .simNav .simCard .siColumns rect:nth-child(3n){animation-delay:.14s}
+}
+@keyframes siSweep{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes siRise{from{transform:scaleY(0)}to{transform:scaleY(1)}}

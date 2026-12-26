@@ -12,7 +12,7 @@ const aliases = {
   updated:'updated at|updated|status date|last updated|event date|date evenement|date d evenement|date mise a jour|mise a jour|derniere mise a jour|last update|event time|timestamp evenement|event at|date statut|date du statut|observed at',
   amount:'amount|montant|montant attendu|montant approuve|montant demande|montant du remboursement|montant a rembourser|montant initial|expected|expected amount|approved amount|refund amount|order amount|total|amount due|requested amount|valeur',
   paid:'amount paid|paid amount|paid|montant paye|montant rembourse|montant verse|verse|rembourse|actual amount|refunded amount|amount refunded|amount received|montant recu|montant execute|actual refund|payment amount',
-  duration:'delay|delai|delai h|delai heures|hours|age hours|wait hours|age h|duree|duree h|duree heures|resolution time hours|duration hours|duration|elapsed hours|elapsed h|duration h|temps de traitement h|delai en heures|duree en heures',
+  duration:'delay|delai|heures|delai h|delai heures|hours|age hours|wait hours|age h|duree|duree h|duree heures|resolution time hours|duration hours|duration|elapsed hours|elapsed h|duration h|temps de traitement h|delai en heures|duree en heures',
   paymentId:'transaction id|payment id|id paiement|id de paiement|id transaction|identifiant transaction|operation id'
 };
 export function guess(headers,secondary=false) {

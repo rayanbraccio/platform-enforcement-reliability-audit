@@ -8,7 +8,7 @@ export default {
   async fetch(request: Request, env: Cloudflare.Env) {
     const {pathname} = new URL(request.url);
     if (pathname.startsWith("/api/oauth/")) return handleOAuth(request,env);
-    if (pathname === "/api/me" || pathname === "/api/vault") return handleVault(request,env);
+    if (pathname === "/api/backup-options" || pathname === "/api/me" || pathname === "/api/vault") return handleVault(request,env);
     if ((pathname === "/" || pathname === "/index.html") && ["GET","HEAD"].includes(request.method)) {
       return new Response(request.method === "HEAD" ? null : index,{
         headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-cache","X-Content-Type-Options":"nosniff"}

@@ -1,19 +1,148 @@
-.startConnect #savedSources{margin:34px 0}
-#savedSources>h2{font-size:1.28rem;margin:0 0 15px}
-.storedSource{border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin:12px 0;background:var(--paper)}
-.storedTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.storedTop h3{margin:4px 0 0;font-size:1.15rem;letter-spacing:-.04em}
-.storedTop .projectBtns{gap:14px;flex-wrap:wrap}
-.storedSource .overline{font-size:.72rem}
-.sourceLinks:not(:empty),.pushBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.sourceLinks:not(:empty){margin-bottom:15px}
-#rememberPanel summary{color:var(--blue)}
-#rememberPanel p{color:var(--muted);font-size:.875rem}
-#rememberPanel label{display:grid;gap:7px;margin:10px 0}
-#oauthNotice:not(:empty){margin:25px 0;color:var(--blue)}
-.pushBar{background:var(--low);border-radius:12px;padding:8px 16px}
-.pushBar>span{margin-right:auto;line-height:1.5;font-size:.88rem}
-.runPush{font-size:.86rem;color:var(--muted)}
-.runPush .small{color:var(--blue);font-weight:600}
-.runPush [role=status]:not(:empty){display:block;margin:10px 0 0}
-@media(max-width:640px){.storedSource{padding:16px}.storedTop .projectBtns{justify-content:flex-start}.pushBar{gap:4px 15px;padding:12px}.pushBar>span{flex-basis:100%}}
+/* Data sources. Query available workspace width so the same grid fits with or without the sidebar. */
+.hub.startConnect{container:connect / inline-size}
+.hub.startConnect>h1{font-size:clamp(2rem,3.25vw,2.8rem);line-height:1.12;letter-spacing:-.055em;margin:0}
+.startConnect.hub .intro{font-size:1.0625rem;line-height:1.55;letter-spacing:-.02em;margin-top:12px;max-width:76ch;text-wrap:pretty}
+.startConnect .providerGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:32px 0 24px}
+.startConnect .providerGrid .sourceCard{padding:0;align-items:stretch;min-width:0;border:1px solid var(--line);border-radius:20px;box-shadow:0 3px 6px #1a174004;background:var(--paper);transition:border-color .2s,box-shadow .25s,transform .28s}
+.sourceCard.source-notion{--tint:#dbd6ff;--edge:#9285fb}
+.sourceCard.source-airtable{--tint:#ffe1bf;--edge:#ff985b}
+.sourceCard.source-sheets{--tint:#b4f1dc;--edge:#3dc49c}
+.sourceCard.source-trello{--tint:#cbdfff;--edge:#73a3ff}
+.sourceCard .sourceCover{position:relative;display:flex;align-items:center;justify-content:space-between;padding-inline:21px 10px;overflow:hidden;background:color-mix(in srgb,var(--tint) 75%,var(--paper));border-radius:19px 19px 0 0;height:88px}
+[data-theme=dark] .sourceCard .sourceCover{background:color-mix(in srgb,var(--edge) 34%,var(--paper))}
+.sourceIcon{flex:none;display:inline-grid;place-items:center;background:white;border-radius:14px;width:51px;height:51px;box-shadow:0 2px 6px #2423470a,0 6px 12px #24234708;line-height:0}
+.sourceIcon img{display:block;width:70%;height:70%;object-fit:contain}
+.sourceIcon img.logo-airtable{max-width:32px;max-height:32px}
+.sourceIcon img.logo-sheets,.sourceIcon img.logo-trello{width:85%;height:85%;border-radius:8px}
+.sourceCover .sourceMini{display:block;position:absolute;bottom:-1px;right:4px;width:min(61%,135px);height:auto;transform-origin:50% 100%}
+.sourceCard .srcBody{display:flex;flex-direction:column;flex:1;align-items:stretch;min-width:0;padding:21px 20px 19px}
+.startConnect .sourceCard h2{font-size:1.32rem;letter-spacing:-.036em;margin:0}
+.startConnect .sourceCard p{font-size:1rem;line-height:1.5;margin:8px 0 23px;text-wrap:pretty;letter-spacing:-.018em}
+.startConnect .providerGrid button,.sourceLinks a.light{flex-direction:row;margin:0;min-height:44px;text-align:center;padding:11px 9px;white-space:normal;line-height:1.3}
+.startConnect .srcBody>button.light{color:var(--ink);font-weight:600;letter-spacing:-.025em;font-size:.9rem;gap:6px;max-width:100%;margin-top:auto;background:var(--low);border-color:transparent}
+.startConnect .srcBody>button.light .icon{width:17px;height:17px;color:var(--blue)}
+.startConnect .srcBody>button.light:hover,.startConnect .srcBody>button.light:focus-visible{background:var(--pale);color:var(--blue);border-color:var(--soft)}
+.sourceLinks:not(:empty){display:flex;justify-content:center;align-items:center;flex-wrap:wrap;width:100%;margin:auto 0 10px;gap:0 10px}
+.sourceLinks:not(:empty)+button.light{margin-top:0}
+.sourceLinks>span{font-size:.875rem;color:var(--green)}
+.sourceLinks :is(.primary,.light){width:100%;border-radius:11px}
+.sourceLinks .light{display:inline-flex;align-items:center;justify-content:center;color:var(--blue);font-size:.925rem;background:var(--pale);border:0;font-weight:600}
+.sourceLinks .light:hover{color:var(--ink)}
+#oauthNotice:not(:empty){margin:24px 0 0;color:var(--blue);padding:14px 16px;border-radius:14px;background:var(--pale)}
+.startConnect .connNote{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;margin:0;align-items:center;background:var(--pale);padding:24px 26px;border-radius:18px}
+.startConnect .privateGlyph{width:42px;height:42px;display:grid;place-items:center;background:var(--paper);border-radius:12px;color:var(--blue)}
+.startConnect .privateGlyph .icon{width:22px;height:22px}
+.startConnect .connNote h2{font-size:1.125rem;line-height:1.25;letter-spacing:-.032em}
+.startConnect .connNote p{font-size:1rem;line-height:1.5;margin:4px 0 0;letter-spacing:-.02em;text-wrap:pretty}
+.startConnect .connNote button{color:var(--blue);font-weight:600;border-color:transparent}
+.startConnect .connNote button:hover{border-color:var(--soft);background:var(--paper)}
+.startConnect .sourceSafety{margin:12px 0 0;border:0;background:transparent;color:var(--muted)}
+.startConnect .sourceSafety summary{width:fit-content;padding:14px 0;font-weight:400;font-size:.9375rem}
+.startConnect .sourceSafety p{font-size:.9375rem;line-height:1.55;max-width:80ch;margin:0 0 7px}
+.startConnect #savedSources{margin:32px 0}
+#savedSources>h2{font-size:1.27rem;margin:0 0 15px}
+.storedSource{border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin:12px 0;background:var(--paper)}
+.storedTop,.storedMeta{display:flex;align-items:center;gap:14px;min-width:0}
+.storedTop{justify-content:space-between;flex-wrap:wrap}
+.storedMeta{flex:1 1 270px;line-height:1.3}
+.storedTop .sourceIcon,.formTip .sourceIcon{height:44px;width:44px;border-radius:12px}
+.storedMeta>div{min-width:0}
+.savedAccess{font-size:.875rem;color:var(--muted)}
+.storedTop h3{margin:4px 0 0;font-size:1.19rem;line-height:1.3;letter-spacing:-.035em}
+.storedTop .projectBtns{gap:16px;flex-wrap:wrap}
+.storedTop .small{min-height:42px;font-size:.9rem}
+.storedTop .small:hover{color:var(--danger)}
+/* Reader, import and saved-source panels */
+#linkForm{gap:18px;overflow-wrap:anywhere}
+#linkForm .formTip{display:flex;align-items:flex-start;gap:14px;min-width:0;padding:16px 18px;border-radius:16px;background:var(--low)}
+#linkForm .formTip p{color:var(--ink);line-height:1.52;font-size:1rem;letter-spacing:-.018em}
+#linkForm .keyField>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:7px 12px;margin:0 0 7px}
+#linkForm a{font-size:.9rem;text-underline-offset:3px}
+#linkForm input[type=file]{padding:10px;border:1px dashed var(--soft);background:var(--low);border-radius:12px;font-size:.9375rem}
+#linkForm input::file-selector-button{appearance:none;min-height:38px;border:0;border-radius:8px;padding:6px 10px;background:var(--pale);color:var(--blue);font:inherit;margin-inline-end:12px;max-width:100%;white-space:normal;cursor:pointer}
+#linkForm :is(input,select),.sourcePreview :is(input,select,textarea){border-radius:11px}
+#linkForm :is(#sources,.issue):empty,#rememberPanel [role=alert]:empty{display:none}
+#linkForm .issue,#rememberPanel [role=alert]:not(:empty){color:var(--danger);line-height:1.5}
+#linkForm:has([type=submit]:disabled) .issue{color:var(--blue)}
+#linkForm #tokenInfo{font-size:.875rem;line-height:1.55;margin-top:-5px}
+.sourcePreview .srcSummary{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:1rem;letter-spacing:-.018em}
+.sourcePreview .srcSummary .icon{color:var(--blue)}
+.sourcePreview .srcSummary strong{color:var(--ink)}
+.sourcePreview.studio .scroll{border:1px solid var(--line);border-radius:13px;max-height:44vh}
+.sourcePreview.studio .scroll table{margin:0;text-align:left;width:100%}
+.sourcePreview.studio .scroll :is(th,td){min-width:7rem}
+.sourcePreview.studio .scroll th{position:sticky;top:0;background:var(--low)}
+.sourcePreview.studio .scroll tr:last-child td{border-bottom:0}
+.sourcePreview details{padding:0 16px;border-radius:14px}
+.sourcePreview details[open]{padding-bottom:16px}
+.sourcePreview details summary{color:var(--blue);padding:15px 0}
+.sourcePreview details[open] summary{margin:0}
+.sourcePreview details p{color:var(--muted);font-size:.93rem}
+.sourcePreview details label{display:grid;gap:7px;margin:14px 0;font-size:.875rem}
+#rememberPanel [role=alert]:not(:empty){display:block;margin:10px 0 0}
+@container connect (985px <= width < 1110px){
+ .startConnect .srcBody>button.light .icon{display:none}
+ .startConnect .sourceCard .srcBody{padding-inline:16px}
+ .startConnect .srcBody>button.light{padding-inline:6px}
+}
+@container connect (width < 985px){
+ .startConnect .providerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .startConnect .srcBody>button.light{align-self:flex-start;padding-inline:16px}
+ .startConnect .sourceLinks:not(:empty){justify-content:flex-start}
+ .startConnect .sourceLinks :is(.primary,.light){width:auto;padding-inline:16px}
+ .startConnect .sourceCover .sourceMini{right:12px;width:min(56%,141px)}
+}
+@container connect (width < 675px){
+ .startConnect .providerGrid{gap:12px;margin:24px 0 18px}
+ .startConnect .sourceCard .srcBody{padding:18px 15px 15px}
+ .startConnect .srcBody>button.light{padding-inline:9px;align-self:stretch}
+ .startConnect .sourceCard .sourceCover{padding-inline:14px;height:74px}
+ .startConnect .sourceCover .sourceMini{right:3px;width:min(52%,116px)}
+ .startConnect .sourceCard .sourceIcon{height:46px;width:46px}
+ .startConnect .connNote{grid-template-columns:auto minmax(0,1fr);gap:14px 12px;padding:19px}
+ .startConnect .connNote button{grid-column:2;justify-self:start}
+ .storedSource{padding:18px}
+}
+@container connect (width < 530px){
+ .startConnect .providerGrid{grid-template-columns:minmax(0,1fr);gap:15px}
+ .startConnect .providerGrid .sourceCard{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:stretch}
+ .startConnect .sourceCard .sourceCover{border-radius:19px 0 0 19px;height:auto;align-items:flex-start;padding:18px 0;justify-content:center}
+ .startConnect .sourceCard .sourceMini{width:85px;right:0;opacity:.8}
+ .startConnect .sourceCard .srcBody{padding:17px 16px 16px}
+ .startConnect .sourceCard h2{font-size:1.2rem}
+ .startConnect .sourceCard p{margin:5px 0 14px;line-height:1.42}
+ .startConnect .srcBody>button.light{font-size:.9rem;align-self:flex-start}
+ .startConnect .sourceLinks :is(.primary,.light){padding-inline:9px}
+ .startConnect .connNote{display:flex;align-items:flex-start;gap:13px}
+ .startConnect .privateGlyph{display:none}
+ .startConnect .connNote .light{padding-inline:12px}
+ .startConnect .storedSource{padding:16px}
+ .storedTop .projectBtns{justify-content:flex-start}
+ .storedTop .projectBtns .primary{font-size:.9rem}
+}
+@container connect (width < 350px){
+ .startConnect .providerGrid .sourceCard{grid-template-columns:56px minmax(0,1fr)}
+ .startConnect .sourceCard .sourceIcon{width:38px;height:38px;border-radius:10px}
+ .startConnect .sourceCard .sourceMini{width:66px}
+ .startConnect .srcBody>button.light .icon{display:none}
+ .startConnect .srcBody>button.light{padding-inline:6px;font-size:.875rem}
+ .startConnect .sourceCard .srcBody{padding-inline:12px}
+}
+@media(max-width:540px){
+ #linkForm .formTip{padding:14px;gap:11px}
+ #linkForm .formTip .sourceIcon{height:33px;width:33px;border-radius:9px}
+ #linkForm .formTip p{font-size:.94rem}
+ #linkForm .keyField>div{align-items:flex-start}
+}
+@media(prefers-reduced-motion:no-preference){
+ .sourceCover .sourceIcon,.sourceCover .sourceMini{transition:transform .32s cubic-bezier(.15,.7,.25,1.15)}
+ .sourceCard:is(:focus-within,:hover) .sourceIcon{transform:translateY(-2px)}
+ .sourceCard:is(:focus-within,:hover) .sourceMini{transform:translateY(-3px) rotate(3deg)}
+ .sourceMini .srcWrite{stroke-dasharray:1;animation:sourceSketch .74s .26s ease-out backwards}
+ .sourceMini .srcRows,.sourceMini .srcCard{animation:sourceRows .65s .22s ease-out backwards}
+ @keyframes sourceSketch{from{stroke-dashoffset:1}}
+ @keyframes sourceRows{from{opacity:0;transform:translateY(12px)}}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .startConnect .providerGrid .sourceCard:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--edge) 70%,var(--line));box-shadow:0 8px 22px #151b540b}
+}

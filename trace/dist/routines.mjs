@@ -1,4 +1,6 @@
+import calendarIcon from './calendar-icon.mjs'
 import {listProjects,getProject,persist,localDay,validDay,metrics} from './project-data.mjs'
+import {reviewArt} from './sources-art.mjs'
 import {cohort,outcome} from './review.mjs'
 import {advance,calendar,dueNow,googleCalendar,localZone,nextReviewTime,reviewClock,scheduled,validTime,validZone,zonedClock} from './calendar.mjs'
 export {advance,calendar}
@@ -18,7 +20,7 @@ export function status(p,today=new Date(),getCounts=cohort){
 }
 
 export function routines(ctx){
- const {t,lang,esc,bt,opt,modal,note,show}=ctx
+ const {t,lang,esc,bt,opt,modal,note,show,ic}=ctx
  const $=s=>document.querySelector(s)
  const labels=()=>({off:t('Désactivé','Off'),daily:t('Chaque jour','Daily'),weekly:t('Chaque semaine','Weekly')})
  const date=s=>new Date(s+'T00:00:00Z').toLocaleDateString(lang(),{dateStyle:'medium',timeZone:'UTC'})
@@ -58,34 +60,76 @@ export function routines(ctx){
    notify(items)
   }catch{if(target)target.hidden=true}
  }
- const rateLabels=()=>({empty:t('Deux relevés avec des dossiers ouverts au départ sont nécessaires','Two snapshots with initially open cases needed'),ok:t('Seuil atteint','Target reached'),below:t('Sous le seuil','Below target'),uncertain:t('Statuts à confirmer','Check unknown statuses')})
+ const bell=`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5.5 9.5a6.5 6.5 0 0 1 13 0c0 3 .3 4.5 2 6.8q1 1.7-.8 1.7H4.3q-1.8 0-.8-1.7c1.7-2.3 2-3.8 2-6.8ZM9.7 21q2.3 1.7 4.6 0M12 1.5V3"/></svg>`
+ function resolution(r,s){
+  if(s.rate==='off')return ''
+  const c=s.counts
+  const target=Number(r.threshold).toLocaleString(lang(),{maximumFractionDigits:2})+t(' %','%')
+  const label=t('Objectif de clôture','Closure target')+' · '+target
+  if(!c?.total)return `<div class="runEmptyRate"><strong>${label}</strong> · ${t('Ajoutez deux relevés, avec des dossiers ouverts dans le premier, pour mesurer la progression.','Add two snapshots with open cases in the first to measure progress.')}</div>`
+  const result={ok:t('Objectif atteint','Target reached'),below:t('Sous le seuil','Below target'),uncertain:t('Statuts à confirmer','Check unknown statuses')}[s.rate]
+  const segments=[['closed',t('Clôturés','Closed')],['unknown',t('À confirmer','Unknown')],['open',t('Ouverts','Open')]]
+  return `<div class="runResolution rate-${s.rate}">
+    <div class="rateHead"><strong>${label}</strong><b>${result}</b></div>
+    <p>${t('Dossiers ouverts au premier relevé','Initially open cases')} · ${c.total.toLocaleString(lang())}</p>
+    <div class="rateChart" aria-hidden="true">
+     <div>${segments.map(([key])=>`<i class="segment-${key}" style="width:${100*c[key]/c.total}%"></i>`).join('')}</div>
+     <i class="rateTarget" style="left:${Number(r.threshold)}%"></i>
+    </div>
+    <div class="rateLegend">${segments.map(([key,name])=>`<span><i class="segment-${key}" aria-hidden="true"></i>${name} <strong>${c[key].toLocaleString(lang())}</strong></span>`).join('')}</div>
+   </div>`
+ }
  function card({p,s},i){
-  const r=p.review,scheduledNow=scheduled(r),c=s.counts
+  const r=p.review,scheduledNow=scheduled(r)
   const {time,zone}=reviewClock(r)
-  const lines=[
-   scheduledNow?labels()[r.cadence]+' · '+(s.due?t('Contrôle attendu le ','Review due '):t('Prochain contrôle le ','Next review '))+date(r.next)+' · '+esc(time)+' ('+esc(zone)+')':t('Aucun rappel programmé','No reminder scheduled'),
-   r?.source&&t('Source à vérifier','Source to check')+' · '+esc(r.source),
-   s.late?t('Actions en retard','Overdue tasks')+' · '+s.late:'',
-   s.rate!=='off'&&rateLabels()[s.rate]+' · '+r.threshold+' %'+(c?.total?t(` de clôture visés. ${c.closed}/${c.total} confirmés, ${c.unknown} inconnus.`,` closure target. ${c.closed}/${c.total} confirmed, ${c.unknown} unknown.`):'')
-  ].filter(Boolean)
-  return `<article class="runCard ${s.alert?'runDue':''}"><div><h2>${esc(p.data.name)}</h2>${lines.map(s=>'<p>'+s+'</p>').join('')}</div>
-  <div class="runControls">${bt('pj-open:'+p.id,t('Ouvrir le projet','Open project'),'folder','light')}
-  ${bt('run-setup:'+p.id,t('Régler le suivi','Edit review'),'edit','small')}
-  ${scheduledNow?bt('run-calendar:'+p.id,t('Ajouter au calendrier','Add to calendar'),'calendar','small'):''}
-  ${s.due?bt('run-done:'+p.id,t('Contrôle effectué','Review complete'),'check','primary'):''}</div>
-  ${scheduledNow?'<div class="runPush" id="runPush'+i+'"></div>':''}</article>`
+  const when=scheduledNow?`<span>${labels()[r.cadence]}</span><span class="runStamp">${s.due?t('Contrôle attendu le ','Review due '):t('Prochain contrôle le ','Next review ')}<strong>${date(r.next)} · ${esc(time)}</strong> <span>${esc(zone.replaceAll('_',' '))}</span></span>`:t('Aucun rappel programmé','No reminder scheduled')
+  return `<article class="runCard${s.alert?' runDue':''}">
+   <div class="runIdentity">
+    <div class="runName"><h2>${esc(p.data.name)}</h2>${s.alert?`<span class="runBadge">${t('À vérifier','Needs review')}</span>`:''}</div>
+    <div class="runTiming">${ic('calendar')}<div>${when}</div></div>
+    ${r?.source?`<p>${t('Source à vérifier','Source to check')} · ${esc(r.source)}</p>`:''}
+    ${s.late?`<p class="runLate">${t('Actions en retard','Overdue tasks')} · ${s.late}</p>`:''}
+   </div>
+   ${resolution(r,s)}
+   <div class="runControls">
+    ${s.due?bt('run-done:'+p.id,t('Contrôle effectué','Review complete'),'check','primary'):''}
+    ${bt('run-setup:'+p.id,t('Régler le suivi','Edit review'),'edit',s.due?'light':'primary')}
+    ${scheduledNow?bt('run-calendar:'+p.id,t('Ajouter au calendrier','Add to calendar'),'calendar','light'):''}
+    ${bt('pj-open:'+p.id,t('Ouvrir le projet','Open project'),'folder','small')}
+   </div>
+   ${scheduledNow?'<div class="runPush" id="runPush'+i+'"></div>':''}
+   </article>`
+ }
+ function firstReview(){
+  return `<div class="runFirst"><div>
+   <h2>${t('Votre premier rappel','Your first reminder')}</h2>
+   <p>${t('Créez un projet, puis revenez ici pour choisir le jour et l’heure du contrôle. Vous pourrez aussi l’ajouter à votre calendrier.','Create a project, then return here to choose a review date and time. You can also add the review to your calendar.')}</p>
+   ${bt('pj-new',t('Nouveau projet','New project'),'add','primary')}
+  </div>${reviewArt()}</div>`
+ }
+ function alerts(){
+  if(!('Notification' in window))return ''
+  const on=enabled()
+  return `<div class="runAlerts">
+    <span class="runBell">${bell}</span>
+    <div><h2>${t('Alertes de l’onglet','Tab alerts')}</h2>
+    <p>${t('Elles fonctionnent quand Trace est ouvert. Pour recevoir un rappel une fois l’onglet fermé, activez-le sur le projet ou utilisez votre calendrier.','These work while Trace is open. To get reminders with the tab closed, enable them for a project or use your calendar.')}</p></div>
+    ${bt('run-notify',on?t('Couper les alertes','Mute alerts'):t('Activer les alertes','Enable alerts'),'','light',`aria-pressed="${on}" aria-label="${on?t('Couper les alertes de l’onglet','Mute tab alerts'):t('Activer les alertes de l’onglet','Enable tab alerts')}"`)}
+   </div>`
  }
  async function render(){
-  $('#main').innerHTML=`<div class="wrap runView"><div class="runHead"><h1>${t('Contrôles récurrents','Recurring reviews')}</h1>${bt('pj-new',t('Nouveau projet','New project'),'add','light')}</div>
-   <p>${t('Planifiez chaque contrôle à l’heure de votre choix. Trace vérifie les échéances et le taux de résolution à partir des relevés du projet.','Schedule each review at your preferred time. Trace checks deadlines and the resolution rate using project snapshots.')}</p>
-   <div class="runControls">${'Notification' in window?bt('run-notify',enabled()?t('Couper les alertes de l’onglet','Mute tab alerts'):t('Activer les alertes de l’onglet','Enable tab alerts'),'','light'):''}
-   <small>${t('Les alertes de l’onglet fonctionnent lorsque Trace est ouvert. Pour un rappel après fermeture, activez les notifications en arrière-plan sur le projet ou ajoutez le contrôle à votre calendrier.','Tab alerts work while Trace is open. Enable background reminders for a project or add a calendar event for alerts when Trace is closed.')}</small></div>
+  $('#main').innerHTML=`<div class="hub runView"><div class="runHead"><h1>${t('Contrôles récurrents','Recurring reviews')}</h1></div>
+   <p class="intro">${t('Planifiez vos rappels et repérez les retards ou les objectifs de clôture à vérifier.','Schedule reminders and check overdue tasks or closure targets that need attention.')}</p>
    <section id="runList" aria-live="polite"></section></div>`
   const el=$('#runList')
   try{
    const items=(await collect()).sort((a,b)=>Number(b.s.alert)-Number(a.s.alert))
    if(!el.isConnected)return
-   el.innerHTML=items.map(card).join('')||'<p>'+t('Créez un projet pour planifier son premier contrôle.','Create a project to schedule its first review.')+'</p>'
+   if(items.length){
+    const count=items.filter(({s})=>s.alert).length
+    const action=`<div class="runSummary"><div><strong>${t('Projets à vérifier','Projects to review')}</strong> <b>${count}</b><span>${t('sur','of')} ${items.length}</span></div>${bt('pj-new',t('Nouveau projet','New project'),'add','light')}</div>`
+    el.innerHTML=action+items.map(card).join('')+alerts()
+   }else el.innerHTML=firstReview()+alerts()
    for(const [i,{p}] of items.entries()){
     const slot=el.querySelector('#runPush'+i)
     if(!slot)continue
@@ -94,7 +138,7 @@ export function routines(ctx){
     })
    }
    notify(items)
-  }catch(e){error(e)}
+  }catch(e){if(el.isConnected){el.textContent=t('Projets inaccessibles. Vérifiez le stockage du navigateur.','Projects unavailable. Check your browser storage.');error(e)}}
  }
  async function save(p,review){
   const saved=await persist({...p,review})
@@ -109,18 +153,22 @@ export function routines(ctx){
   const zones=new Set([localZone(),zone,'UTC',...(Intl.supportedValuesOf?.('timeZone')||['Europe/Paris','Europe/Lisbon','Europe/London','America/New_York','Asia/Tokyo'])])
   modal(t('Suivi de ','Review for ')+p.data.name,`<form id="runSetup">
    <label>${t('Fréquence','Frequency')}<select name="cadence">${Object.entries(labels()).map(([k,l])=>opt(k,l,r.cadence||'off')).join('')}</select></label>
-   <div class="runWhen"><label>${t('Prochain contrôle','Next review')}<input type="date" name="next" value="${esc(r.next||localDay())}" required></label>
+   <div id="runSchedule"><div class="runWhen"><label>${t('Prochain contrôle','Next review')}<input type="date" name="next" value="${esc(r.next||localDay())}" required></label>
    <label>${t('Heure du rappel','Reminder time')}<input type="time" name="time" step="60" required value="${esc(time)}"></label></div>
    <label>${t('Fuseau horaire','Time zone')}<select name="zone">${Array.from(zones,z=>opt(z,z.replaceAll('_',' '),zone)).join('')}</select></label>
-   <small id="runPreview" role="status"></small>
-   <label>${t('Clôture minimale en %, facultative','Minimum closure rate in %, optional')}<input type="number" step=".01" min="0" max="100" name="threshold" value="${esc(String(r.threshold||''))}"></label>
-   <small>${t('Le seuil compare les dossiers ouverts du premier relevé au plus récent. Un statut manquant reste inconnu. Videz le champ pour couper cette alerte.','The target checks initially open cases against the latest snapshot. Missing statuses stay unknown. Clear the field to turn off this alert.')}</small>
-   <label>${t('Libellé de la source, facultatif','Source label, optional')}<input name="source" value="${esc(r.source||'')}" maxlength="200" placeholder="${t('Ex. Suivi qualité','E.g. Quality log')}"></label>
-   <small>${t('Réglages propres à ce projet. Les actions en retard restent signalées.','Settings apply to this project. Overdue tasks will still be flagged.')}</small>
+   <small id="runPreview" role="status"></small></div>
+   <div class="runOptions">
+   <label>${t('Objectif de clôture en % (facultatif)','Closure target in % (optional)')}<input type="number" step=".01" min="0" max="100" name="threshold" aria-describedby="rateHint" value="${esc(String(r.threshold||''))}"></label>
+   <small id="rateHint">${t('Trace vérifie combien de dossiers ouverts au départ sont clôturés au dernier relevé. Les statuts manquants restent inconnus. Videz ce champ pour couper l’alerte.','Trace checks how many initially open cases have closed in the latest snapshot. Missing statuses stay unknown. Clear the field to turn off this alert.')}</small></div>
+   <div class="runOptions">
+   <label>${t('Nom de la source (facultatif)','Source name (optional)')}<input name="source" value="${esc(r.source||'')}" maxlength="200" placeholder="${t('Ex. Suivi qualité','e.g. Quality log')}" aria-describedby="sourceHint"></label>
+   <small id="sourceHint">${t('Utilisez un nom sans lien. Pour actualiser les données, associez une source dans Connexions.','Use a name without a URL. To refresh data, link a source under Connections.')}</small></div>
+   <small>${t('Ces réglages concernent ce projet. Trace signale toujours les actions en retard.','These settings apply to this project. Trace always flags overdue tasks.')}</small>
    <button type="submit" class="primary">${t('Enregistrer','Save')}</button></form>`)
   const form=$('#runSetup'),f=form.elements
   const sync=()=>{
    const off=f.cadence.value==='off'
+   form.querySelector('#runSchedule').hidden=off
    for(const input of [f.next,f.time,f.zone])input.disabled=off
    const ref={cadence:f.cadence.value,next:f.next.value,time:f.time.value.slice(0,5),zone:f.zone.value}
    const at=nextReviewTime(ref)
@@ -155,9 +203,9 @@ export function routines(ctx){
    ${from.day!==p.review.next?`<p>${t('Le calendrier commence à la prochaine occurrence. Le contrôle initial reste à vérifier dans Trace.','The calendar starts with the next occurrence. The original review remains in Trace.')}</p>`:''}</div>
    <label class="inline"><input id="runInclude" type="checkbox">${t('Inclure le nom du projet dans le titre','Include the project name in the title')}</label>
    <small>${t('Le titre, les horaires et le lien vers Trace figureront dans l’événement. Les dossiers, les participants et les sources sont exclus.','The event includes the title, schedule and Trace link. Cases, people and sources are excluded.')}</small>
-   <a id="runGoogle" class="primary" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${t('Préparer dans Google Agenda','Open in Google Calendar')} ↗</a>
+   <a id="runGoogle" class="primary" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><img class="brandInline" width="25" height="25" alt="" src="${calendarIcon}">${t('Préparer dans Google Agenda','Open in Google Calendar')}</a>
    <small>${t('Google reçoit ces informations à l’ouverture du lien. Vérifiez la répétition et la notification, puis enregistrez l’événement dans votre agenda.','Opening this link shares those details with Google. Check repetition and notifications, then save the event in your calendar.')}</small>
-   <button type="button" class="light" id="runDownload">${t('Télécharger le fichier .ics','Download .ics file')}</button>
+   <button type="button" class="light" id="runDownload">${ic('download')}${t('Télécharger le fichier .ics','Download .ics file')}</button>
    <small>${t('Ouvrez le fichier dans Apple Calendrier, Outlook ou un agenda compatible et confirmez l’import. Une alerte est prévue au début de chaque contrôle. Vérifiez que votre agenda la conserve.','Open the file in Apple Calendar, Outlook or a compatible calendar and confirm import. Each review includes an alert at its start. Check that your calendar retains it.')}</small>
    <small>${t('Choisissez une seule méthode pour éviter les doublons. Si vous modifiez ou arrêtez le suivi, mettez aussi à jour votre agenda.','Choose one method to avoid duplicates. Update your calendar separately if you change or stop this review.')}</small>
   </div>`)

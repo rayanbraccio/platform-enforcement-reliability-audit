@@ -68,10 +68,11 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
   }
   function modeText(){return deep?t('GPT-OSS 120B · texte · quota accru','GPT-OSS 120B · text · higher usage'):t('Gemma 4 · texte et images','Gemma 4 · text and images')}
   function composer(){
-    const ideas=[t('Répartir une charge de travail','Plan a team workload'),t('Mesurer une variation de ventes','Measure a change in sales'),t('Résumer des retards de livraison','Summarise shipping delays')]
+
     return `<section id="drop" class="composer">
+      ${!thread.length?`<div class="chatTop"><h2>${ic('aura')}${t('Assistant IA','AI assistant')}</h2>${bt('ideas',t('Exemples','Examples'),'lamp','seeIdeas')}</div>`:''}
       <label class="sr" for="prompt">${thread.length?t('Poursuivre l’analyse','Continue the analysis'):t('Votre question','Your question')}</label>
-      <textarea id="prompt" rows="3" maxlength="6000" placeholder="${thread.length?t('Posez une question de suivi…','Ask a follow-up question…'):t('Posez une question ou déposez un fichier ici…','Ask a question or drop a file here…')}">${esc(draft)}</textarea>
+      <textarea id="prompt" rows="3" maxlength="6000" placeholder="${thread.length?t('Posez une question de suivi…','Ask a follow-up question…'):t('Ex. Quels dossiers risquent de dépasser le délai cette semaine ?','Which cases could miss their deadline this week?')}">${esc(draft)}</textarea>
       <div id="attached">${cards()}</div>
       <div class="line attachrow">${bt('upload',t('Joindre','Attach'),'clip','attach',`title="PDF, Excel, CSV, TSV, PNG, JPG, WebP · 12 ${t('Mo','MB')}"`)}${bt('paste',t('Coller un tableau','Paste a table'),'table','small')}<span class="formats">PDF, Excel, CSV, TSV, PNG, JPG, WebP · 12 ${t('Mo','MB')}</span></div>
       ${thread.some(x=>x.online)?`<label class="inline context-check"><input id="useContext" type="checkbox" ${contextOn?'checked':''}>${t('Inclure les derniers échanges en ligne','Include recent online exchanges')}</label>`:''}
@@ -79,13 +80,13 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
       <div class="modeLine"><div class="modeSelect"><label class="inline"><input type="checkbox" id="deep" ${deep?'checked':''}>${t('Analyse approfondie','In-depth analysis')}</label><span id="modelInfo" class="hint">${modeText()}</span></div>
       <div class="line sendrow">${working?`<span role="status" class="inline"><i class="spin"></i> ${t('Analyse…','Analysing…')}</span>${bt('cancel-ai',t('Annuler','Cancel'),'close','light')}`:`${bt('local',t('En local','On device'),'lock','local-btn',busy()?'disabled':'')}${bt('send',t('Analyser avec l’IA','Analyse with AI'),'ai','primary',busy()?'disabled':'')}`}</div></div>
     </section>
-    ${journal.section()}
+    <div class="chatInfo">${journal.section()}
     ${hasTables()?bt('setup',t('Reprendre l’enquête sur mes tableaux','Resume my table investigation'),'search','link'):''}
-    ${bt('privacy',t('Vous validez chaque envoi à l’IA. Les fichiers sources restent sur votre appareil.','You confirm each AI request. Original files stay on your device.'),'lock','small safe')}`
+    ${bt('privacy',t('Vous validez chaque envoi à l’IA.','You approve each AI request.'),'lock','small safe')}</div>`
   }
   function home(){
     return thread.length?`<div class="wrap conversation"><div class="line"><h1>${t('Votre analyse','Your analysis')}</h1>${bt('log-new',t('Nouvelle analyse','New analysis'),'add','light')}</div>${thread.map(answer).join('')}${composer()}</div>`:
-    shell({t,bt,ic,heading:t('Espace de travail','Workspace'),actions:projectUI.actionsHeader(),composer:composer()})
+    shell({t,bt,ic,heading:t('Espace de travail','Workspace'),composer:composer()})
   }
   function status(msg){
     issue=msg
@@ -198,7 +199,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     addTurn({q,src,online:false,answer:msg})
   }
   function dispatch(a,x){
-    if(a==='ideas'){modal(t('Exemples de questions','Example questions'),`<div class="ideasList">${examples().map(([l,s],i)=>bt('example:'+i,`<b>${l}</b><span>${esc(s)}</span>`,'','starter')).join('')}</div>`);return true}
+    if(a==='ideas'){modal(t('Exemples de questions','Example questions'),`<div class="ideasList">${examples().map(([l,s],i)=>bt('example:'+i,`<b>${l}</b><span>${esc(s)}</span>`,'','starter')).join('')}</div><div class="prFoot">${bt('learn',t('Aide et exemples','Help and examples'),'info','text')}${bt('practice',t('Essayer sur 3 dossiers','Try it with 3 cases'),'table','light')}</div>`);return true}
     if(a==='savereply'){studio.saveChat([thread[+x]]);return true}
     if(a==='exportreply'){studio.chat([thread[+x]],false);return true}
     if(a==='exportchat'){studio.chat(thread,true);return true}

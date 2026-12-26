@@ -20,15 +20,35 @@
 <link rel="stylesheet" href="simulation.css">
 <link rel="stylesheet" href="documents.css">
 <link rel="stylesheet" href="vault.css">
-<link rel="stylesheet" href="routines.css">
+
 <link rel="stylesheet" href="design.css">
 <link rel="stylesheet" href="sync.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="routines.css">
 <link rel="stylesheet" href="connections.css">
-<script type="module" src="app.mjs"></script>
+<link rel="stylesheet" href="insights.css">
+<link rel="stylesheet" href="guides.css">
+<link rel="stylesheet" href="learning.css">
+<link rel="stylesheet" href="practice.css">
+<link rel="stylesheet" href="backup-login.css">
+<link rel="modulepreload" href="app.mjs">
+<script type="module">
+const main=document.getElementById('main')
+const fr=new URLSearchParams(location.search).get('lang')==='fr'||(!location.search.includes('lang=')&&navigator.language.startsWith('fr'))
+const delay=setTimeout(()=>{if(!main.childElementCount)main.textContent=fr?'Ouverture de Trace…':'Opening Trace…'},1100)
+try{await import('./app.mjs')}catch{
+ main.innerHTML='<div class="hub"><h1>Trace</h1><p role="alert"></p><button class="primary" type="button"></button></div>'
+ main.querySelector('p').textContent=(fr?'Le chargement a été interrompu. Vérifiez la connexion puis réessayez.':'Loading was interrupted. Check your connection and try again.')
+ const button=main.querySelector('button')
+ button.textContent=fr?'Réessayer':'Try again'
+ button.onclick=()=>location.reload()
+}finally{clearTimeout(delay)}
+</script>
 </head>
 <body>
+<a class="skipMain" href="#main">Aller au contenu / Skip to main content</a>
 <header><div class="wrap bar" id="bar"></div></header>
-<main id="main"></main>
+<main id="main" tabindex="-1"></main>
 
 <dialog id="dialog" aria-labelledby="modalTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>

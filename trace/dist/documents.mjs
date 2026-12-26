@@ -1,3 +1,4 @@
+import {documentCover} from './studio-art.mjs'
 import {make,action,chatReport} from './reports.mjs'
 import {listChats} from './archive.mjs'
 import {listProjects,getReport,toActions} from './project-data.mjs'
@@ -196,13 +197,13 @@ export function documents({t,lang,esc,bt,ic,sq,opt,modal,note,show,attach,output
   function cards(){
     const filters={all:t('Tous','All'),plan:t('Pilotage','Planning'),team:t('Équipe','Team'),quality:t('Qualité','Quality')}
     return `<div class="doc-row"><h2>${t('Modèles','Templates')}</h2><div class="doc-tabs">${Object.entries(filters).map(([k,v])=>bt('doc-group:'+k,v,'','',`aria-pressed="${group===k}"`)).join('')}</div></div>
-    <div class="doc-cards">${Object.entries(templates).filter(([,v])=>group==='all'||group===v[0]).map(([key,[,icon]])=>{
+    <div class="doc-cards">${Object.entries(templates).filter(([,v])=>group==='all'||group===v[0]).map(([key,[family]])=>{
       const s=spec(key,lang())
-      return button('new:'+key,`<span><b>${s.title}</b><small>${key==='blank'?t('Ajoutez vos propres rubriques','Add your own sections'):s.sections.slice(0,3).map(x=>x[0]).join(' · ')}</small></span>`,icon,'doc-card')
+      return button('new:'+key,`<i class="docCover ${family}">${documentCover(key)}</i><span><b>${s.title}</b><small>${key==='blank'?t('Ajoutez vos propres rubriques','Add your own sections'):s.sections.slice(0,3).map(x=>x[0]).join(' · ')}</small></span>`,'','doc-card')
     }).join('')}</div>`
   }
   async function gallery(root){
-    root.innerHTML=`<div class="doc-row"><div><h1>Documents</h1><p>${t('Transformez une réunion, un échange ou une analyse en document modifiable.','Turn a meeting, conversation or analysis into an editable document.')}</p></div>
+    root.innerHTML=`<div class="doc-row"><div><h1>Documents</h1><p class="intro">${t('Transformez une réunion, un échange ou une analyse en document modifiable.','Turn a meeting, conversation or analysis into an editable document.')}</p></div>
       <div class="doc-buttons">${button('sources',t('Reprendre un contenu','Use existing work'),'folder')}${button('new:blank',t('Document libre','Blank document'),'add','primary')}</div></div>
       <div id="doc-saved"></div><div id="doc-gallery">${cards()}</div>`
     const list=root.querySelector('#doc-saved')

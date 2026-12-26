@@ -1,3 +1,4 @@
+import {providerArt,providerMark} from './sources-art.mjs'
 import {listProjects,persist} from './project-data.mjs'
 import {parseFile} from './parse.mjs'
 import {asFile,listSources,requestSource,saveSource,removeSource,getConnection,oauthStatus,oauthRequest} from './source-store.mjs'
@@ -28,21 +29,32 @@ export function trelloTable(obj){
  return {headers:['Trello ID','Card','List','Due','Completed','Archived','Labels','Members','URL'],rows:obj.cards.map(c=>[c.id,c.name,lists.get(c.idList)||'',c.due||'',c.dueComplete===true?'yes':'no',c.closed?'yes':'no',(c.labels||[]).map(l=>l.name).join(', '),(c.idMembers||[]).map(id=>names.get(id)||id).join(', '),c.shortUrl||''])}
 }
 export function connections(ctx){
- const {t,esc,bt,modal,attach,loadTables,lang,note,sync,show}=ctx
+ const {t,esc,bt,modal,attach,loadTables,lang,note,sync,show,ic}=ctx
  let credentials=null
  const $=q=>document.querySelector(q)
  const providers=()=>[
-  ['notion','Notion',t('Analyser une page ou suivre les dossiers d’une base de données.','Analyse a page or track cases from a database.'),'N'],
-  ['airtable','Airtable',t('Contrôler les enregistrements d’une table et comparer les statuts.','Review records in a table and compare statuses.'),'A'],
-  ['sheets','Google Sheets',t('Lire une feuille déjà publiée sur le Web au format CSV.','Read a spreadsheet already published to the web as CSV.'),'G'],
-  ['trello','Trello',t('Ouvrir un export JSON local et retrouver cartes, listes et échéances.','Open a local JSON export to recover cards, lists and due dates.'),'T']]
+  ['notion','Notion',t('Résumez une page ou suivez les dossiers d’une base de données.','Summarise a page or track cases in a database.')],
+  ['airtable','Airtable',t('Comparez les statuts des dossiers d’une même table.','Compare the status of records in a table.')],
+  ['sheets','Google Sheets',t('Ouvrez une feuille déjà publiée sur le Web au format CSV.','Open a sheet already published on the web as a CSV.')],
+  ['trello','Trello',t('Retrouvez les cartes et les échéances d’un export JSON.','Review cards and due dates from a JSON export.')]]
  function render(){
-  $('#main').innerHTML=`<div class="hub startConnect"><div class="overline">${t('Sources de données','Data sources')}</div>
-  <h1>${t('Connexions','Connections')}</h1><p class="intro">${t('Vérifiez une source puis, si vous le souhaitez, associez-la à un projet pour suivre les changements.','Preview a source, then link it to a project to track changes over time.')}</p>
+  $('#main').innerHTML=`<div class="hub startConnect">
+  <h1>${t('Connexions','Connections')}</h1>
+  <p class="intro">${t('Prévisualisez vos données en lecture seule, puis choisissez ce que vous voulez analyser.','Preview your data in read-only mode, then choose what to analyse.')}</p>
   <section id="savedSources" hidden></section><div id="oauthNotice" role="status"></div>
-  <div class="providerGrid">${providers().map(([key,title,desc,letter])=>`<article><div class="line"><i class="provider provider-${key}">${letter}</i><span class="overline">${key==='trello'?t('Fichier local','Local file'):t('Lecture seule','Read only')}</span></div><h2>${title}</h2><p>${desc}</p><div class="sourceLinks" data-provider="${key}"></div>${bt('connect-source:'+key,key==='trello'?t('Choisir un fichier','Choose file'):t('Lire depuis ','Read from ')+title,'arrow','light')}</article>`).join('')}</div>
-  <div class="connNote">${bt('upload',t('Importer un fichier privé','Import a private file'),'upload','light')} ${t('Gardez vos données confidentielles hors du Web public. Les exports CSV et Excel fonctionnent aussi.','Keep confidential data off the public web. CSV and Excel exports work too.')}</div>
-  <p class="hint">${t('Les sources mémorisées restent sur cet appareil, hors des sauvegardes. Retirez-les ici puis révoquez l’accès chez le fournisseur. Les relevés existants restent dans vos projets.','Saved sources stay on this device and are excluded from backups. Remove them here and revoke access with the provider. Existing snapshots remain in projects.')}</p></div>`
+  <section class="providerGrid" aria-label="${t('Sources disponibles','Available sources')}">${providers().map(([key,title,desc])=>`<article class="sourceCard source-${key}">
+   ${providerArt(key)}
+   <div class="srcBody"><h2>${title}</h2><p>${desc}</p>
+   <div class="sourceLinks" data-provider="${key}"></div>
+   ${bt('connect-source:'+key,key==='trello'?t('Choisir un fichier JSON','Choose JSON file'):key==='sheets'?t('Coller un lien publié','Paste a published link'):t('Lire depuis ','Read from ')+title,key==='trello'?'folder':'plugs','light')}</div></article>`).join('')}</section>
+  <div class="connNote"><span class="privateGlyph">${ic('lock')}</span><div>
+   <h2>${t('Tableau confidentiel ?','Working with private data?')}</h2>
+   <p>${t('Analysez un fichier Excel ou CSV sur cet appareil sans le publier sur le Web.','Analyse an Excel or CSV file on this device without publishing it on the web.')}</p></div>
+   ${bt('upload',t('Importer un fichier privé','Import a private file'),'upload','light')}</div>
+  <details class="sourceSafety"><summary>${t('Où sont conservés mes accès ?','Where are my credentials stored?')}</summary>
+   <p>${t('Par défaut, un jeton de lecture est temporaire. Si vous mémorisez une source, Trace conserve sa référence et chiffre le jeton saisi dans ce navigateur. Ces accès sont exclus des sauvegardes.','Read tokens are temporary by default. If you save a source, Trace keeps its reference and encrypts the token you entered in this browser. Backups exclude these credentials.')}</p>
+   <p>${t('Évitez les profils partagés. Pour couper l’accès, retirez la source ici, puis révoquez l’autorisation chez le fournisseur. Les relevés déjà enregistrés restent dans vos projets.','Avoid shared browser profiles. To end access, remove the source here and revoke permission with your provider. Your existing snapshots stay in your projects.')}</p>
+  </details></div>`
   refreshSaved();providersUI()
  }
  async function providersUI(){
@@ -56,7 +68,7 @@ export function connections(ctx){
   }
   credentials=null
   const o=await oauthStatus().catch(()=>null)
-  if(!o||!main.isConnected)return
+  if(!o||!main?.isConnected)return
   credentials=o
   if(['notion','airtable'].includes(state))$('#oauthNotice').textContent=o[state]?.connected?t('Compte connecté. Choisissez maintenant une source.','Account connected. Choose a source now.'):t('Vérifiez le compte et recommencez.','Check account and try again.')
   for(const name of ['notion','airtable']){
@@ -83,7 +95,7 @@ export function connections(ctx){
   try{all=await listSources()}catch{return}
   if(!root.isConnected)return
   root.hidden=!all.length
-  root.innerHTML=`<h2>${t('Sur cet appareil','On this device')}</h2>${all.map((item,i)=>`<article class="storedSource"><div class="storedTop"><div><span class="overline">${sourceName(item.provider)} · ${item.auth==='oauth'?t('Compte connecté','Connected account'):item.auth==='local'?t('Accès local','Local access'):t('Feuille publique','Public sheet')}</span><h3>${esc(item.title)}</h3></div><div class="projectBtns">${bt('connect-read:'+item.id,t('Voir l’aperçu','Preview'),'reset','primary')}${bt('connect-remove:'+item.id,t('Retirer','Remove'),'','small')}</div></div><div id="syncArea${i}"></div></article>`).join('')}`
+  root.innerHTML=`<h2>${t('Sur cet appareil','On this device')}</h2>${all.map((item,i)=>`<article class="storedSource"><div class="storedTop"><div class="storedMeta">${providerMark(item.provider)}<div><span class="savedAccess">${sourceName(item.provider)} · ${item.auth==='oauth'?t('Compte connecté','Connected account'):item.auth==='local'?t('Accès local','Local access'):t('Feuille publique','Public sheet')}</span><h3>${esc(item.title)}</h3></div></div><div class="projectBtns">${bt('connect-read:'+item.id,t('Voir l’aperçu','Preview'),'reset','primary')}${bt('connect-remove:'+item.id,t('Retirer','Remove'),'','small')}</div></div><div id="syncArea${i}"></div></article>`).join('')}`
   all.forEach((item,i)=>{if(item.provider!=='page')Promise.resolve(sync.mount($('#syncArea'+i),item)).catch(()=>{})})
  }
  async function forget(id){
@@ -150,8 +162,8 @@ export function connections(ctx){
     const file=res.text?null:asFile(res,title)
     const sheet=file?(await parseFile(file,lang()))[0]:null
     if(!f.isConnected||!$('#dialog').open)return
-    modal(title+' · '+t('Aperçu','Preview'),`<div class="studio">${res.text?`<label>${t('Extrait modifiable pour l’assistant','Editable excerpt for the assistant')}<textarea id="excerpt" rows="12" maxlength="14000">${esc(res.text.slice(0,14000))}</textarea></label>`:
-     `<p>${sheet.rows.length} ${t('lignes','rows')} · ${sheet.headers.length} ${t('colonnes','columns')}</p><div class="scroll"><table>${[sheet.headers,...sheet.rows.slice(0,5)].map(row=>'<tr>'+row.map(v=>'<td>'+esc(v.slice(0,100))+'</td>').join('')+'</tr>').join('')}</table></div>`}
+    modal(title+' · '+t('Aperçu','Preview'),`<div class="studio sourcePreview">${res.text?`<label>${t('Extrait modifiable pour l’assistant','Editable excerpt for the assistant')}<textarea id="excerpt" rows="12" maxlength="14000">${esc(res.text.slice(0,14000))}</textarea></label>`:
+     `<p class="srcSummary">${ic('table')} <strong>${sheet.rows.length.toLocaleString(lang())} ${sheet.rows.length===1?t('ligne','row'):t('lignes','rows')}</strong> · ${sheet.headers.length} ${sheet.headers.length===1?t('colonne','column'):t('colonnes','columns')}${sheet.rows.length>5?' · '+t('Aperçu des 5 premières lignes','First 5 rows shown'):''}</p><div class="scroll" tabindex="0" role="region" aria-label="${t('Aperçu du tableau','Table preview')}"><table><thead><tr>${sheet.headers.map(v=>'<th scope="col">'+esc(v.slice(0,100))+'</th>').join('')}</tr></thead><tbody>${sheet.rows.slice(0,5).map(row=>'<tr>'+row.map(v=>'<td>'+esc(v.slice(0,100))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`}
      ${res.partial||res.incomplete||res.text?.length>14000?`<p role="alert">${t('Contenu partiel. Certains blocs, relations ou champs longs peuvent manquer. Vérifiez la source.','Partial content. Some blocks, relations or long fields may be missing. Check the source.')}</p>`:''}
      ${res.text?'<div id="saveProcedure"></div>':''}
      ${input?`<details class="actionPanel" id="rememberPanel"><summary>${t('Mémoriser cette source sur l’appareil','Remember this source on this device')}</summary><p>${input.token?t('Le jeton sera chiffré et conservé dans ce navigateur pour les prochaines lectures. Toute personne utilisant ce profil pourra accéder à la source. Évitez les appareils partagés.','The token will be encrypted and stored in this browser for later reads. Anyone using this profile can access this source. Avoid shared devices.'):t('Cette référence restera dans ce navigateur. Les prochains imports se feront en un clic.','This reference will stay in this browser. Refresh it in one click.')}</p>
@@ -185,10 +197,10 @@ export function connections(ctx){
   key==='airtable'?t('Créez un jeton limité à cette base avec data.records:read. Copiez le lien de la table. Toutes les lignes de la table seront lues, même si la vue est filtrée.','Create a data.records:read token limited to this base. Copy the table URL. All table records will be read, even if a view is filtered.'):
   local?t('Exportez votre tableau Trello en JSON. Le fichier sera traité sur cet appareil.','Export your Trello board as JSON. This file is processed on this device.'):
   t('Réservé aux données publiques. Utilisez le lien de publication de la feuille, avec /d/e/ et /pub. Pour les feuilles privées, importez un fichier Excel ou CSV.','Public data only. Use a published sheet URL with /d/e/ and /pub. For private sheets, import an Excel or CSV file.')
-  modal(title,`<form class="studio sourceForm" id="linkForm" autocomplete="off"><p>${hint}</p>${key==='notion'?bt('connect-source:markdown',t('Sans jeton · ouvrir un export Notion','No token · open a Notion export'),'upload','light'):''}
+  modal(title,`<form class="studio sourceForm" id="linkForm" autocomplete="off"><div class="formTip">${providerMark(key==='markdown'?'notion':key)}<p>${hint}</p></div>${key==='notion'?bt('connect-source:markdown',t('Ouvrir un export Notion sans jeton','Open a Notion export without a token'),'upload','light'):''}
    ${key==='notion'?`<label>${t('Contenu','Content')}<select id="kind"><option value="page">Page</option><option value="database">${t('Base de données','Database')}</option><option value="source">${t('Identifiant de source de données','Data source ID')}</option></select></label>`:''}
-   ${local?'<input type="file" id="board" accept="'+(key==='markdown'?'.md,.txt,.csv':'.json,application/json')+'" required>':`<label>${t('Lien de la source','Source URL')}<input id="address" maxlength="1800" autocomplete="off" placeholder="https://…" required></label>`}
-   ${secret&&!oauth?`<a href="${key==='notion'?'https://app.notion.com/developers/connections':'https://airtable.com/create/tokens'}" rel="noopener noreferrer" target="_blank">${t('Gérer les accès sur ','Manage access in ')+title} ↗</a><label>${t('Jeton de lecture','Read token')}<input id="access" type="password" maxlength="500" required autocomplete="off" spellcheck="false"></label><p class="hint">${t('Le service de connexion de Trace sur Cloudflare transmet ce jeton à ','Trace’s Cloudflare connector forwards this token to ')}${title}${t(' pour lire la source. Il reste temporaire sauf si vous mémorisez la source. Aucun envoi à l’IA. Limite de 1 000 lignes par import.',' to read the source. It stays temporary unless you choose to remember the source. No AI submission. Maximum 1,000 records per import.')}</p>`:''}
+   ${local?'<label>'+t('Fichier exporté','Exported file')+'<input type="file" id="board" accept="'+(key==='markdown'?'.md,.txt,.csv':'.json,application/json')+'" required></label>':`<label>${t('Lien de la source','Source URL')}<input id="address" maxlength="1800" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://…" required></label>`}
+   ${secret&&!oauth?`<div class="keyField"><div><label for="access">${t('Jeton de lecture','Read token')}</label><a href="${key==='notion'?'https://app.notion.com/developers/connections':'https://airtable.com/create/tokens'}" rel="noopener noreferrer" target="_blank">${t('Gérer les accès sur ','Manage access in ')+title}</a></div><input id="access" type="password" maxlength="500" required autocomplete="off" spellcheck="false" aria-describedby="tokenInfo"></div><p class="hint" id="tokenInfo">${t('Le service de connexion de Trace sur Cloudflare transmet ce jeton à ','Trace’s Cloudflare connector forwards this token to ')}${title}${t(' pour lire la source. Il reste temporaire sauf si vous mémorisez la source. Aucun envoi à l’IA. Limite de 1 000 lignes par import.',' to read the source. It stays temporary unless you choose to remember the source. No AI submission. Maximum 1,000 records per import.')}</p>`:''}
    <div id="sources"></div><span class="issue" role="alert"></span><button type="submit" class="primary">${t('Afficher l’aperçu','Show preview')}</button></form>`)
   const f=$('#linkForm'), d=$('#dialog'), abort=new AbortController()
   d.addEventListener('close',()=>{if(!d.open||!f.isConnected){abort.abort();f.reset()}},{once:true})

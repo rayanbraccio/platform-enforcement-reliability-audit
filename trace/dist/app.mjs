@@ -3,6 +3,7 @@ import {readSource} from './source-store.mjs'
 import {pushControls} from './push.mjs'
 import {mark as wordmark} from './surface.mjs'
 import {simulation} from './simulation.mjs'
+import {startBackupLogin} from './backup-login.mjs'
 import {vault} from './vault.mjs'
 import {connections} from './connections.mjs'
 import {documents} from './documents.mjs'
@@ -102,7 +103,7 @@ function links(){
   (files.length?bt('setup',t('Mes tableaux','My tables'),'other','navitem'): '')+
   (res?bt('results',t('Résultats','Results'),'compare','navitem'):'')
 }
-function footLinks(){return bt('method',t('Mode d’emploi','How it works'),'info','navitem')+bt('privacy',t('Confidentialité','Privacy'),'lock','navitem')+
+function footLinks(){return bt('reels',t('Tutoriels','Tutorials'),'scenes','navitem')+bt('method',t('Mode d’emploi','How it works'),'info','navitem')+bt('privacy',t('Confidentialité','Privacy'),'lock','navitem')+
   (files.length||assistant.has()||sim.has()?bt('clear',t('Fermer la session','End session'),'leave','navitem'):'')}
 function recent(){
  const c=$('#recentChats')
@@ -116,19 +117,73 @@ function recent(){
 }
 document.addEventListener('trace:history',recent)
 window.addEventListener('focus',recent)
+import {openGuide,guideInfo} from './guides.mjs'
+import {openLearning} from './learning.mjs'
+import {practice} from './practice.mjs'
+import {caseBreakdown} from './insights.mjs'
+Object.assign(paths,{
+ play9:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM10 8.5v7l5.5-3.5Z',
+ panel9:'M3 5.5Q3 4 4.5 4h15Q21 4 21 5.5v13q0 1.5-1.5 1.5h-15Q3 20 3 18.5ZM9 4v16',
+ aura:'M10 3C10 9 8 12 2 13Q10 14 10 22Q11 14 19 13Q10 12 10 3ZM18 1.5Q18 6 14 6Q18 6 18 10.5Q18 6 22 6Q18 6 18 1.5Z',
+ scenes:'M3 7q0-2 2-2h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2ZM10 9v6l5-3Z',
+ home:'M3.5 11 12 3.5l8.5 7.5v8a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19Z',
+ plugs:'M9 9 6 12a4.25 4.25 0 0 0 6 6l3-3ZM9 9l2.5-2.5m1.5 6L16 9m-3-4 6 6M16 8l5-5M6 18l-3 3',
+ paths9:'M6 3.5A3.5 3.5 0 1 1 6 10.5A3.5 3.5 0 0 1 6 3.5ZM18 13.5A3.5 3.5 0 1 1 18 20.5A3.5 3.5 0 0 1 18 13.5ZM10 7h5a3 3 0 0 1 3 3v3.5M14 17H9a3 3 0 0 1-3-3v-3.5',
+ grid9:'M4 3.5h5q.5 0 .5.5v5q0 .5-.5.5H4q-.5 0-.5-.5V4q0-.5.5-.5ZM14 3.5h5q.5 0 .5.5v5q0 .5-.5.5h-5q-.5 0-.5-.5V4q0-.5.5-.5ZM4 14h5q.5 0 .5.5v5q0 .5-.5.5H4q-.5 0-.5-.5v-5q0-.5.5-.5ZM14 14h5q.5 0 .5.5v5q0 .5-.5.5h-5q-.5 0-.5-.5v-5q0-.5.5-.5Z'
+})
+let compact=get('compact')==='yes'
+const films=['home','setup','results','projects','simulation','documents','connections','routines']
+const guideIcons=['chart','clock','shield','team','trend','notes','plugs','paths9']
+function guideList(){
+ const catalog=films.map((key,i)=>{
+  const {title,duration}=guideInfo(key,t)
+  return bt('film:'+key,`<span class="reelSymbol">${ic(guideIcons[i])}</span><b>${esc(title)}</b><small>0:${duration}</small>${ic('play9')}`,'','reelChoice')
+ }).join('')
+ modal(t('Tutoriels','Tutorials'),`<div class="reelGrid">${catalog}</div><div class="prFoot">${bt('learn',t('Aide et exemples','Help and examples'),'info','text')}${bt('practice',t('Essayer sur 3 dossiers','Try it with 3 cases'),'table','light')}</div>`,true)
+}
+const selectedPage=()=>['project','review'].includes(page)?'projects':page
+function sideLinks(drawer=false){
+ const current=selectedPage()
+ const item=(key,text,i,active=false,extra='')=>bt(key,`<span>${esc(text)}</span>${extra}`,i,'railItem',`${active?'aria-current="page"':''} aria-label="${esc(text)}" title="${esc(text)}"`)
+ const group=s=>`<div class="railCaption">${s}</div>`
+ return `<div class="railMain">
+ ${bt('pj-new','<span>'+t('Nouveau projet','New project')+'</span>','add','primary railCreate','aria-label="'+t('Nouveau projet','New project')+'" title="'+t('Nouveau projet','New project')+'"')}
+ ${group(t('Espace de travail','Workspace'))}
+ <nav aria-label="${t('Navigation principale','Main navigation')}">
+ ${spaces().map(([k,l,i])=>item(k,l,k==='routines'?'paths9':i,current===k)).join('')}
+ ${files.length?item('setup',t('Mes tableaux','My tables')+' · '+files.length,'sheet',current==='setup'):''}
+ ${res?item('results',t('Résultats','Results'),'chart',current==='results'):''}</nav>
+ ${group(t('Ressources','Resources'))}
+ ${item('log-open',t('Historique','History'),'history')}
+ ${item('reels',t('Tutoriels','Tutorials'),'scenes',false,'<small>'+films.length+'</small>')}
+ ${item('learn',t('Aide et exemples','Help and examples'),'info')}
+ ${item('menu',t('Tous les outils','All tools'),'grid9')}
+ </div><div class="railBase">
+ ${item('pj-join',t('Rejoindre un projet','Join project'),'join')}
+ ${item('privacy',t('Confidentialité','Privacy'),'shield')}
+ ${drawer?item('vault-open',t('Compte et sauvegardes','Account and backups'),'user',current==='vault')+item('lang',t('English','Français'),'globe')+item('theme',t('Changer de thème','Switch theme'),theme==='light'?'moon':'sun'):''}
+ </div>`
+}
 function nav(){
  document.documentElement.lang=lang;document.documentElement.dataset.theme=theme
  document.title='Trace · '+t('Espace de travail','Workspace')
+ const skip=$('.skipMain');if(skip)skip.textContent=t('Aller au contenu','Skip to main content')
  const isProject=['project','review'].includes(page)
- const current=isProject?'projects':page
+ const current=selectedPage()
  const path=spaces().find(([k])=>k===current)?.[1]||({vault:t('Sauvegardes','Backups'),setup:t('Mes tableaux','My tables'),results:t('Résultats','Results')})[page]||'Trace'
- const logo=`<a href="#" data-act="home" class="brand" aria-label="Trace">${wordmark}</a>`
- const tools=bt('lang',lang.toUpperCase(),'','language',`aria-label="${t('Switch to English','Passer en français')}"`)+sq('theme',theme==='light'?'moon':'sun',t('Changer de thème','Switch theme'))
- $('#bar').innerHTML=`<div class="barInner"><div class="navLeft">${sq('menu','menu','Menu')}<div class="navPath">${isProject?bt('projects',path)+'<i>/</i><span>'+esc(projectUI.current()?.data?.name)+'</span>':path}</div></div>
- ${logo}<div class="barActions">${isProject?'':tools}${bt('upload',t('Importer','Import'),'upload','navImport')}<i></i>${sq('vault-open','user',t('Compte et sauvegardes','Account and backups'))}</div></div>
- ${isProject?'':`<nav class="tabs7" aria-label="${t('Navigation','Navigation')}">${spaces().map(([k,l])=>bt(k,l,'','',current===k?'aria-current="page"':'')).join('')}${files.length?bt('setup',t('Tableaux','Tables')+' · '+files.length,'','',page==='setup'?'aria-current="page"':''):''}${bt('log-open',t('Historique','History'),'history','lastTab')}</nav>`}`
+ const logo=`<a href="#" data-act="home" class="brand9" aria-label="Trace">${wordmark}</a>`
+ const tools=bt('lang',lang.toUpperCase(),'','lang9',`aria-label="${t('Switch to English','Passer en français')}"`)+sq('theme',theme==='light'?'moon':'sun',t('Changer de thème','Switch theme'))
+ const guide=films.includes(current)&&current!=='home'?bt('film:'+current,`<span>${t('Tutoriel','Tutorial')}</span>`,'play9','watchFilm',`aria-label="${t('Voir le tutoriel','Watch tutorial')}"`):''
+ document.body.classList.toggle('foldNav',compact)
+ document.body.dataset.view=page
+ $('#bar').innerHTML=`<aside class="navRail"><div class="railLogo">${logo}</div>${sideLinks()}</aside>
+ <div class="deskBar">
+ <div class="crumb9">${sq('drawer','menu','Menu')}${sq('collapse','panel9',compact?t('Déployer le menu','Expand menu'):t('Réduire le menu','Collapse menu'))}<i></i>
+ ${isProject?bt('projects',path)+'<i>/</i><span>'+esc(projectUI.current()?.data?.name)+'</span>':`<span>${path}</span>`}</div>
+ ${logo}<div class="actions9">${guide}${bt('upload','<span>'+t('Importer','Import')+'</span>','upload','upload9','aria-label="'+t('Importer','Import')+'"')}<i></i>${tools}${sq('vault-open','user',t('Compte et sauvegardes','Account and backups'))}</div>
+ </div>`
 }
-function show(to,top=true){if(dia.open)dia.close();anim();anim=()=>{};page=to;nav();const selected=$('.tabs7 [aria-current]');if(selected)selected.closest('nav').scrollLeft=Math.max(0,selected.offsetLeft-selected.closest('nav').offsetLeft-38);({home,setup,results,project:projectUI.render,projects:projectUI.list,review:projectUI.review,simulation:sim.render,vault:safe.render,connections:linksUI.render,routines:runs.render,documents:docs.render})[to]();if(top)scrollTo(0,0)}
+function show(to,top=true){if(dia.open)dia.close();anim();anim=()=>{};page=to;nav();({home,setup,results,project:projectUI.render,projects:projectUI.list,review:projectUI.review,simulation:sim.render,vault:safe.render,connections:linksUI.render,routines:runs.render,documents:docs.render})[to]();if(top)scrollTo(0,0)}
 const pasteBtn=()=>bt('paste',t('Coller un tableau','Paste a table'),'copy','link')
 import {createAssistant} from './assistant.mjs'
 import {overview} from './context.mjs'
@@ -155,7 +210,8 @@ function information(a,m){
  if(a==='privacy')return modal(t('Vos données','Your data'),`<div class="explain"><h3>${t('Sur cet appareil','On this device')}</h3><p>${t('Les contrôles sur tableaux, la reconnaissance du texte des images et l’analyse locale se font dans cet onglet. Si vous laissez la sauvegarde cochée, les questions, calculs et réponses sont enregistrés dans ce navigateur et accessibles aux personnes utilisant le même profil. Les images, fichiers et transcriptions brutes ne sont pas archivés. Les réponses peuvent reprendre des données sensibles. Utilisez Historique pour les supprimer ou les sauvegarder ailleurs.','Spreadsheet checks, image text recognition and on-device analysis run in this tab. When saving is enabled, questions, calculations and answers are stored in this browser and visible to anyone using this profile. Images, original files and raw transcripts are excluded. Answers may repeat sensitive data. Use History to delete or back them up.')}</p>
  <h3>${t('Projets et partage','Projects and sharing')}</h3><p>${t('Les projets et leurs relevés restent dans ce navigateur. Si vous activez le partage, le nom, l’objectif, les actions, la synthèse et les commentaires sont synchronisés sous forme chiffrée via Cloudflare. Toute personne détenant un lien peut exercer les droits correspondants. Le partage expire après 30 jours sans modification. Les copies locales déjà enregistrées ne sont pas effacées à distance.','Projects and snapshots stay in this browser. If you enable sharing, the title, goal, tasks, brief and comments sync in encrypted form via Cloudflare. Anyone with a link can use its permissions. Sharing expires after 30 days without changes. Saved local copies are not erased remotely.')}</p>
  <h3>${t('Sur demande uniquement','Only on request')}</h3><p>${t('Avant chaque envoi à Gemma 4 ou GPT-OSS 120B sur Cloudflare, Trace vous montre ce qui sera transmis. Vérifiez la question, les extraits, le calcul et les échanges récents. Le classeur reste local. Une version réduite de l’image est envoyée uniquement si vous cochez cette option.','Before each request to Gemma 4 or GPT-OSS 120B on Cloudflare, Trace shows what will be sent. Review your question, excerpts, calculations and recent conversation. Workbooks stay local. A resized image is sent only if you select that option.')}</p>
- <p>${t('Masquez les informations sensibles, y compris dans les captures. Les sauvegardes de compte sont facultatives et chiffrées avant envoi. Les sources sont lues via Cloudflare. Si vous mémorisez une source, son jeton manuel est chiffré sur cet appareil. Les autorisations OAuth sont chiffrées sur le serveur. Les notifications en arrière-plan nécessitent l’enregistrement d’une adresse de notification et de vos horaires. Un compteur limite les appels. Vérifiez les conclusions avant de les utiliser.','Remove sensitive information, including in screenshots. Optional account backups are encrypted before upload. Sources are read via Cloudflare. Choosing to remember a source encrypts its manual token on this device. OAuth grants are encrypted on the server. Background notifications require a notification endpoint and schedule. A counter limits requests. Check conclusions before relying on them.')}</p></div>`)
+ <p>${t('Masquez les informations sensibles, y compris dans les captures. Les sauvegardes de compte sont facultatives et chiffrées avant envoi. Les sources sont lues via Cloudflare. Si vous mémorisez une source, son jeton manuel est chiffré sur cet appareil. Les autorisations OAuth sont chiffrées sur le serveur. Les notifications en arrière-plan nécessitent l’enregistrement d’une adresse de notification et de vos horaires. Un compteur limite les appels. Vérifiez les conclusions avant de les utiliser.','Remove sensitive information, including in screenshots. Optional account backups are encrypted before upload. Sources are read via Cloudflare. Choosing to remember a source encrypts its manual token on this device. OAuth grants are encrypted on the server. Background notifications require a notification endpoint and schedule. A counter limits requests. Check conclusions before relying on them.')}</p>
+ <div class="infoLinks"><a href="/privacy.html?lang=${lang}" target="_blank" rel="noopener">${t('Politique de confidentialité','Privacy policy')}</a><a href="/terms.html?lang=${lang}" target="_blank" rel="noopener">${t('Conditions d’utilisation','Terms of use')}</a></div></div>`)
  modal(t('Comment fonctionne Trace ?','How does Trace work?'),`<div class="explain">
  <h3>${t('Un projet suivi en équipe','Work together')}</h3><p>${t('Créez un projet, ajoutez des actions puis invitez vos collègues avec un lien de lecture ou de modification. Ajoutez un relevé daté chaque semaine pour retrouver les dossiers récurrents. Vous choisissez la synthèse visible par votre équipe.','Create a project, add tasks and invite others with a view or edit link. Add weekly snapshots to identify recurring cases. Choose which brief to share.')}</p>
  <h3>${t('Avec ou sans fichier','With or without a file')}</h3><p>${t('Décrivez votre situation et le résultat recherché. L’analyse locale reconnaît certaines comparaisons, proportions, charges de travail et tâches. Gemma 4 accepte les images. Pour le texte et les calculs complexes, le mode approfondi utilise GPT-OSS 120B. Les deux peuvent se tromper. Vérifiez les chiffres.','Describe the situation and what you need. Local analysis recognises some comparisons, proportions, workloads and tasks. Gemma 4 accepts images. In-depth analysis uses GPT-OSS 120B for text and complex calculations. Both can make mistakes. Check the figures.')}</p>
@@ -253,10 +309,10 @@ function custom(c,list){
  return hits.includes(false)?false:hits.includes(null)?null:true
 }
 function setup(){
- main.innerHTML=`<div class="wrap work">${brow(t('Sources et contrôle','Sources and checks'))}<h1>${t('Votre <em>enquête.</em>','Your <em>investigation.</em>')}</h1>
+ main.innerHTML=`<div class="wrap work">${brow(t('Sources et contrôle','Sources and checks'))}<h1>${t('Contrôler mes données','Check my data')}</h1>
  <div class="actions sheetTools">${bt('dashboard',t('Tableau de bord','Dashboard'),'compare','light')}${bt('compare-files',t('Comparer deux suivis','Compare snapshots'),'list','light')}</div>
  <div class="workspace"><aside><div class="line"><h2>${t('Données','Data')}</h2>${bt('upload',t('Ajouter','Add'),'add','text')}</div>${files.map(source).join('')}
- <p class="hint">${t('La source principale définit les dossiers. Les tables cochées sont reliées par identifiant exact.','The primary source defines the cases. Selected tables are joined by exact ID.')}</p>${pasteBtn()}<div>${bt('summary',t('Analyser les chiffres avec l’IA','Analyse figures with AI'),'ai','text')}</div></aside>
+ <p class="hint">${active().length>1?t('Trace part du tableau principal et cherche les mêmes références dans les autres tableaux cochés.','Trace starts with your main table and looks for matching IDs in the other selected tables.'):t('Vérifiez les premières lignes avec la loupe, puis choisissez ce que vous voulez contrôler.','Use the magnifying glass to check the first few rows, then pick what you want to check.')}</p>${pasteBtn()}<div>${bt('summary',t('Analyser les chiffres avec l’IA','Analyse figures with AI'),'ai','text')}</div></aside>
  <section class="builder"><h2><label for="question">${t('Que cherchez-vous ?','What are you looking for?')}</label></h2>
  <div class="ask"><textarea id="question" maxlength="1600" rows="3" placeholder="${t('Décrivez un incident ou choisissez directement un contrôle ci-dessous.','Describe an incident or select a check below.')}">${esc(question)}</textarea>
  <div class="line"><span>${ic('lock')}${t('IA locale','Local AI')}</span>${bt('interpret',t('Interpréter ma demande','Interpret request'),'ai','primary')}</div></div>
@@ -277,7 +333,7 @@ function configure(){
  $('#advice').innerHTML=!idea?'':`<p class="advice">${ic('ai')}${k?t('Contrôle proposé par le modèle. Vérifiez la règle et les colonnes avant de calculer.','Model suggestion. Check the rule and columns before running it.'):t('La demande est ambiguë ou hors périmètre. Sélectionnez un contrôle ou créez une règle.','The request is unclear or unsupported. Pick a check or define a rule.')}</p>`
  $('#settings').innerHTML=k?`<p>${desc()[k]}</p>${hasTime(k)?`<div class="pair"><label>${t('Seuil en heures','Threshold in hours')}<input id="hours" type="number" step="any" min="0" max="87600" value="${h}" required></label><label>${t('Date du contrôle (UTC)','Check date (UTC)')}<input id="asof" type="datetime-local" value="${asof}" required></label></div>`:''}
  ${k==='outlier'?numericChoices():k==='custom'?'<div id="conditions"></div>':''}
- <h3>${t('Associer les colonnes','Map columns')}</h3><p class="hint">${t('Vérifiez les correspondances suggérées à partir des en-têtes. Les dates sans fuseau sont lues en UTC.','Check suggested mappings based on column names. Dates without a time zone are read as UTC.')}</p>
+ <h3>${t('Associer les colonnes','Map columns')}</h3><p class="hint">${t('Pour chaque champ, choisissez la colonne correspondante de votre tableau. Le premier exemple apparaît sous votre choix. Les dates sans fuseau sont lues en UTC.','Choose the matching column for each field. A sample value appears below your choice. Dates without a time zone use UTC.')}</p>
  ${active().map(mapping).join('')}<div id="issues" role="alert"></div>
  <div class="line">${bt('method',t('Voir la méthode','View method'),'info','small')}<button class="primary" type="submit">${ic('search')}${t('Lancer l’analyse','Run analysis')}</button></div>`:''
  if(k==='custom')conditions()
@@ -335,7 +391,7 @@ function observation(){
 function charts(){
  const {segments,counts,reasons}=res,{k,h}=runInfo
  const bars=(items)=>{let max=Math.max(1,...items.map(x=>x[1]));return items.map(([name,n,total,a])=>{let body=`<span>${esc(name)}</span><i><u style="width:${100*n/max}%"></u></i><b>${num(n)}${total==null?'':' / '+num(total)}</b>`;return a?bt(a,body,'','barline'):`<div class="barline">${body}</div>`}).join('')}
- let left=segments.length>1?`<h3>${t('Alertes par groupe','Alerts by group')}</h3><p>${t('Alertes / dossiers évaluables. Sélectionnez un groupe pour voir ses lignes.','Flags / evaluated cases. Choose a group to view its records.')}</p>${bars(segments.slice(0,6).map((s,i)=>[s.label,s.flag,s.base,'segment:'+i]))}`:`<h3>${t('Répartition des dossiers','Case breakdown')}</h3><p>${t('Chaque dossier apparaît dans une seule catégorie.','Each case appears in a single category.')}</p>${bars(Object.entries(counts).map(([v,n])=>[cats()[v],n,null,'bucket:'+v]))}`
+ let left=segments.length>1?`<h3>${t('Alertes par groupe','Alerts by group')}</h3><p>${t('Alertes / dossiers évaluables. Sélectionnez un groupe pour voir ses lignes.','Flags / evaluated cases. Choose a group to view its records.')}</p>${bars(segments.slice(0,6).map((s,i)=>[s.label,s.flag,s.base,'segment:'+i]))}`:caseBreakdown(counts,{t,bt,lang,categories:cats()})
  let right
  if(hasTime(k)){const points=scenario(records,k,h),max=Math.max(1,...points.map(p=>p.n))
  right=`<h3>${t('Et si le délai changeait ?','What if the deadline changed?')}</h3><p>${t('Choisissez un seuil pour recalculer les alertes, tous groupes confondus.','Choose a threshold to recalculate flags for all groups.')}</p><div class="hist">${points.map(p=>bt('sim:'+p.time,`<b>${num(p.n)}</b><i style="height:${2+p.n/max*92}px"></i><span>${num(p.time)} h</span>`,'','col',`aria-pressed="${p.time===h}"`)).join('')}</div>`}
@@ -440,6 +496,12 @@ function selectFilter(v,g=''){
  offset=0;filter=v;group=g;search='';$('#bucket').value=v;$('#group').value=g;$('#lookup').value='';rows();$('#cases').scrollIntoView()
 }
 function act(a,x,y){
+ if(a==='film'&&films.includes(x))return openGuide(x,ctx)
+ if(a==='reels')return guideList()
+ if(a==='learn')return openLearning(ctx)
+ if(a==='practice')return practice(ctx)
+ if(a==='collapse'){compact=!compact;save('compact',compact?'yes':'no');nav();$('#bar [data-act="collapse"]').focus({preventScroll:true});return}
+ if(a==='drawer'){modal('Trace',`<div class="drawerLinks">${sideLinks(true)}</div>`);dia.classList.add('navDrawer');return}
  if(sim.dispatch(a,x)||docs.dispatch(a,x)||safe.dispatch(a,x)||linksUI.dispatch(a,x)||runs.dispatch(a,x)||projectUI.dispatch(a,x))return
  if(['simulation','documents','routines','connections','projects','review'].includes(a))return show(a)
  if(a==='home'&&assistant.inChat())return assistant.dispatch('log-new')
@@ -511,11 +573,23 @@ document.addEventListener('paste',e=>{
   if(v&&/[\n\r]/.test(v)&&/[;,\t]/.test(v)){e.preventDefault();pasteText(v)}
  }
 })
+await startBackupLogin()
 await Promise.race([reminders.refresh().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,750))])
 const firstPage=new URLSearchParams(location.search).get('view')
+const launchGuide=new URLSearchParams(location.search).get('guide')
 show(spaces().some(([k])=>k===firstPage)?firstPage:'home')
 projectUI.handleHash()
 if(new URLSearchParams(location.search).get('account')==='1'&&!dia.open)show('vault')
+if(launchGuide&&!dia.open&&!location.hash&&!new URLSearchParams(location.search).has('oauth')){
+ if(launchGuide==='all')guideList()
+ else if(launchGuide==='help')openLearning(ctx)
+ else if(launchGuide==='practice')practice(ctx)
+ else if(films.includes(launchGuide))openGuide(launchGuide,ctx)
+ if(dia.open){
+  const u=new URL(location.href);u.searchParams.delete('guide')
+  history.replaceState(null,'',u)
+ }
+}
 let checkingUpdates=false
 async function checkUpdates(){
  if(document.hidden||checkingUpdates)return

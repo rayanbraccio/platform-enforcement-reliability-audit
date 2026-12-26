@@ -1,0 +1,50 @@
+.brandInline{display:block;flex:none;object-fit:contain;background:#fff;border-radius:6px}
+.studio .fileType .brandInline,.pdfMark{margin-bottom:4px}
+.pdfMark{width:32px;height:32px;display:grid;place-items:center;background:#ffeded;color:#a52a35;font:700 12px var(--sans);border-radius:7px;flex:none}
+.workLearn,.prFoot,.prNext>div,.prThreshold,.prThreshold>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bannerCopy .tryIt{background:none;color:#3d35c1;min-height:36px;font-size:.87rem;font-weight:600;letter-spacing:-.02em;padding:6px}
+.bannerCopy .tryIt:hover{text-decoration:underline;text-underline-offset:4px}
+[data-theme=dark] .bannerCopy .tryIt{color:#f3f1ff}
+@media(max-width:1150px){.workLearn{gap:4px}.workLearn .watchFilm span{display:none}}
+@media(max-width:800px){.workLearn .tryIt{display:none}}
+.prFoot{justify-content:space-between;border-top:1px solid var(--line);margin-top:20px;padding-top:14px;gap:5px 12px}
+.prFoot .text{font-size:.875rem;min-height:38px;padding:4px 0}
+.prIntro{display:flex;align-items:flex-start;gap:13px;margin:17px 0 20px}
+.prIntro>span{display:grid;place-items:center;flex:none;background:var(--pale);color:var(--blue);border-radius:14px;width:44px;height:44px}
+.prIntro .icon{width:23px;height:23px}
+#dialog .practice p{font-size:.94rem;line-height:1.55;margin:5px 0 0;color:var(--muted)}
+.prRows{display:grid;gap:9px}
+#dialog .prRow{display:grid;grid-template-columns:42px minmax(0,1fr) 44px 70px;gap:10px;align-items:center;background:var(--low);border:1px solid transparent;text-align:left;padding:13px 15px;min-height:53px;font-size:.92rem;border-radius:13px;font-variant-numeric:tabular-nums}
+#dialog .prRow:not([data-mark]):hover{background:var(--pale);border-color:var(--soft)}
+.prRow[data-mark]{cursor:default}
+.prRow>span{background:var(--line);display:block;height:11px;border-radius:6px;position:relative}
+.prRow i{display:block;height:100%;border-radius:6px;background:#8072f6}
+.prRow[data-mark]>span:after{content:'';position:absolute;left:var(--pin);top:-5px;height:21px;border-left:2px solid var(--ink)}
+.prRow b{text-align:right;white-space:nowrap}
+.prRow em{font-size:.8rem;color:var(--blue);text-align:right;font-weight:600;font-style:normal}
+.prRow[data-mark=late] i{background:#ff935c}
+.prRow[data-mark=late] em{color:#b14317}
+[data-theme=dark] .prRow[data-mark=late] em{color:#ffb08d}
+.prRow[data-mark=ok] i{background:#16bb95}
+.prRow[data-mark=ok] em{color:var(--good)}
+.prLive:not(:empty){border-radius:12px;padding:12px 15px;background:var(--pale);color:var(--blue);margin-top:15px;font-size:.94rem;font-weight:600}
+.prThreshold{justify-content:space-between;margin:16px 0 18px;font-size:.93rem}
+.prThreshold>div{gap:4px;padding:4px;background:var(--low);border-radius:12px}
+#dialog .prThreshold button{font-size:.9rem;min-height:34px;padding:6px 12px;border-radius:9px}
+#dialog .prThreshold [aria-pressed=true]{background:var(--paper);color:var(--blue);box-shadow:0 1px 5px #26203a24}
+.prNext{border-top:1px solid var(--line);padding-top:17px}
+.prNext>div{margin-top:14px}
+.prNext button{font-size:.92rem}
+@media(prefers-reduced-motion:no-preference){.prRow i{animation:prReveal .5s ease both;transform-origin:left;transition:background .22s}.prRow:nth-child(2) i{animation-delay:.08s}.prRow:nth-child(3) i{animation-delay:.16s}.prRow>span:after{transition:left .28s ease}@keyframes prReveal{from{transform:scaleX(0)}}}
+@media(max-width:720px){
+ #dialog .studio .fileTypes{grid-template-columns:1fr}
+ #dialog .fileType .brandInline,.pdfMark{margin:0;width:28px;height:28px}
+ #dialog .studio .fileType{flex-direction:row;align-items:center;min-height:56px;padding:10px 12px}
+ #dialog .studio .fileType b{font-size:.92rem}
+ #dialog .studio .fileType span{font-size:.8rem;white-space:normal;margin-left:auto;text-align:right}
+}
+@media(max-width:500px){
+ #dialog .prRow{grid-template-columns:34px minmax(0,1fr) 37px 54px;font-size:.84rem;gap:6px;padding:9px 8px;min-height:47px}
+ .prRow em{font-size:.74rem}.prIntro>span{display:none}.prNext>div{gap:8px}.prNext button{width:100%}.prThreshold{gap:7px}
+ .prFoot .text{font-size:.825rem}
+}

@@ -1,3 +1,4 @@
+import {officeLogos} from './office-logos.mjs'
 import {make,comparison,dashboard,briefText,action,chatReport,defaultStatus,templateRequest,url} from './reports.mjs'
 import {guess} from './data.mjs'
 import {parseFile} from './parse.mjs'
@@ -65,7 +66,7 @@ export function tools({document:editDocument,saveReport,t,lang,esc,ic,bt,opt,mod
    <details class="actionPanel"><summary>${t('Plan d’action','Action plan')} <span id="actCount"></span></summary>
    <p class="hint">${t('Validez ou modifiez les propositions avant de les partager. Les changements restent dans cet export.','Review proposed actions before sharing. Changes apply to this export.')}</p>
    <div id="editActions"></div>${button('addTask',t('Ajouter une action','Add action'),'add','small')}</details>
-   <div class="fileTypes">${formats.map(([k,a,b])=>button(k,`<b>${a}</b><span>${b}</span>`,'download','fileType')).join('')}</div>
+   <div class="fileTypes">${formats.map(([k,a,b])=>button(k,(officeLogos[k]?'<img class="brandInline" width="32" height="32" src="'+officeLogos[k]+'" alt="">':'<i class="pdfMark" aria-hidden="true">PDF</i>')+`<b>${a}</b><span>${b}</span>`,'','fileType')).join('')}</div>
    <div class="line">${button('editDoc',t('Créer un document','Create document'),'edit','small')}${button('saveWork',t('Enregistrer dans un projet','Save to a project'),'folder','small')}${button('copyBrief',t('Copier le bilan','Copy update'),'copy','small')}${whole?bt('log-text',t('Texte brut .txt','Plain text .txt'),'','small'):''}${back?button('back',t('Retour','Back'),'','small'):''}</div>
    ${err()}<span role="status"></span><footer>${brand()}<span class="hint">${t('Lien inclus dans les quatre formats','Link included in all four formats')}</span></footer></div>`,true)
   const redraw=()=>{

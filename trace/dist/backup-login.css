@@ -1,0 +1,16 @@
+.backupLogin,.backupLogin .blForm,.backupLogin .blForm label{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;
+}
+.backupLogin{margin-top:5px}
+.backupLogin .blRule{color:var(--muted);font-size:.83rem;font-weight:600;display:flex;align-items:center;gap:12px}
+.backupLogin .blRule:after{content:"";flex:1;height:1px;background:var(--line)}
+.backupLogin button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:43px;white-space:normal;line-height:1.35;font-size:.9rem;border-radius:10px}
+.backupLogin button:disabled{opacity:.7;cursor:progress}
+.backupLogin button img{background:white;border-radius:4px;object-fit:contain}
+.backupLogin .blForm label{font-size:.9rem;font-weight:600;gap:6px}
+.backupLogin input{font-size:1rem;font-weight:400;padding:11px 12px;width:100%;min-width:0;border-radius:9px;border:1px solid var(--line);background:var(--paper)}
+.backupLogin p{font-size:.86rem;line-height:1.55;overflow-wrap:anywhere;margin:0}
+.backupLogin [role=alert]{color:var(--danger)}
+.backupLogin [role=alert]:empty{display:none}
+
+.vaultFAQ{margin:18px 0 0;font-size:.88rem}.vaultFAQ summary{font-weight:600;line-height:1.55}.vault-profile b{min-width:0;overflow-wrap:anywhere}

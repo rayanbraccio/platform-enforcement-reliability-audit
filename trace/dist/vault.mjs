@@ -1,3 +1,6 @@
+import googleIcon from './google-icon.mjs'
+import {getBackupToken,endBackupLogin,mountBackupLogin} from './backup-login.mjs'
+import chatIcon from './chatgpt-icon.mjs'
 import {validTime,validZone} from './calendar.mjs'
 import {cleanTeam,validDay,readVaultProjects,addVaultProjects} from './project-data.mjs'
 import {listChats,restoreText,importChats} from './archive.mjs'
@@ -172,6 +175,8 @@ export async function restoreBackup(raw){
 
 async function accountRequest(method='GET',account=null,bytes){
  const headers=new Headers()
+ const token=getBackupToken()
+ if(token)headers.set('x-trace-access',token)
  if(account){
   headers.set('X-Trace-Account',account.account)
   if(account.revision)headers.set('If-Match',account.revision)
@@ -230,8 +235,11 @@ export function vault(ctx){
  ].map(([n,label])=>'<div><dt>'+label+'</dt><dd>'+n.toLocaleString(lang())+'</dd></div>').join('')+'</dl>'
  function accountView(o){
   if(!o.signedIn)return `<p>${t('Connectez-vous pour déposer une copie chiffrée et la retrouver sur un autre appareil.','Sign in to store an encrypted copy and retrieve it on another device.')}</p>
-   <div class="vault-buttons"><a class="light" href="/signin-with-chatgpt?return_to=%2F%3Faccount%3D1" target="_top">${ic('person')}${t('Se connecter avec ChatGPT','Sign in with ChatGPT')}</a></div>`
-  return `<div class="vault-profile"><b>${esc(o.email)}</b><a href="/signout-with-chatgpt" target="_top">${t('Déconnexion','Sign out')}</a></div>
+   <div class="vault-buttons"><a class="light" href="/signin-with-chatgpt?return_to=%2F%3Faccount%3D1" target="_top"><img class="brandInline" width="24" height="24" alt="" src="${chatIcon}">${t('Se connecter avec ChatGPT','Sign in with ChatGPT')}</a></div>
+   <details class="vaultFAQ"><summary>${t('Puis-je utiliser mon compte Google ou mon e-mail ?','Can I use Google or email?')}</summary><p>${t('Choisissez « Se connecter avec ChatGPT » et utilisez votre méthode habituelle sur l’écran suivant, par exemple Google, Apple, Microsoft ou votre e-mail. Pour travailler sans compte, utilisez le fichier chiffré.','Choose “Sign in with ChatGPT” and use your usual method on the next screen, such as Google, Apple, Microsoft or email. To work without an account, use the encrypted file.')}</p></details>
+   <div id="backupMethods"></div>`
+  return `<div class="vault-profile"><b>${esc(o.email)}</b>${o.via==='supabase'?bt('vault-end',t('Déconnexion','Sign out'),'','text'):`<a href="/signout-with-chatgpt" target="_top">${t('Déconnexion','Sign out')}</a>`}</div>
+   ${o.via==='supabase'?'<p>'+t('Connexion temporaire pour les sauvegardes. Rechargez la page pour quitter cette session.','Temporary sign-in for backups. Reloading this tab ends the session.')+'</p>':''}
    <p>${o.size?esc(when(o.savedAt))+' · '+esc(size(o.size)):t('Aucune sauvegarde sur ce compte.','No backup on this account.')}</p>
    <div class="vault-buttons">${bt('vault-push',o.size?t('Remplacer','Replace'):t('Sauvegarder','Back up'),'upload','light')}${o.size?bt('vault-pull',t('Restaurer','Restore'),'download','light')+sq('vault-delete','delete',t('Supprimer la sauvegarde du compte','Delete account backup')):''}</div>`
  }
@@ -243,7 +251,9 @@ export function vault(ctx){
   try{
    const o=await accountRequest()
    if(!target.isConnected)return
+   if(!o.signedIn&&getBackupToken())void endBackupLogin()
    remote=o;target.innerHTML=accountView(o)
+   if(!o.signedIn)await mountBackupLogin(byId('backupMethods'),{t,esc,ic,googleIcon},refresh)
   }catch{target.innerHTML='<p>'+errorText(Error('offline'))+'</p>'+bt('vault-refresh',t('Réessayer','Retry'),'reset','small')}
  }
  function render(){
@@ -362,6 +372,7 @@ export function vault(ctx){
   if(!a.startsWith('vault-'))return false
   if(a==='vault-open')show('vault')
   else if(a==='vault-refresh')refresh()
+  else if(a==='vault-end'){remote=null;void endBackupLogin();refresh()}
   else if(['vault-push','vault-pull','vault-import','vault-export','vault-delete'].includes(a))operation(a.slice(6))
   return true
  }}

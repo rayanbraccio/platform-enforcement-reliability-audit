@@ -2,6 +2,33 @@
 
 The hosted app supports two optional OAuth clients. Each provider becomes available after registration and configuration. Until then, users can import files or authorize a read with their own restricted token. A personal ChatGPT connector does not configure an OAuth client for Trace visitors.
 
+## Terminer l’inscription de Trace
+
+Les deux espaces de travail peuvent rester vides. Créez une intégration dans chaque portail, avec un compte qui peut gérer les intégrations. Les accès servent à importer les données choisies par le visiteur. La connexion à Trace pour les sauvegardes se règle [séparément](backup-login.md).
+
+| Champ commun | Valeur |
+| --- | --- |
+| Nom public | Trace |
+| Site | https://trace.nurturingravioli64.chatgpt.site/ |
+| Adresse d’assistance | contact@clairwerk.eu |
+| Confidentialité | https://trace.nurturingravioli64.chatgpt.site/privacy.html |
+| Conditions d’utilisation | https://trace.nurturingravioli64.chatgpt.site/terms.html |
+| Description | Analysez des données en lecture seule, vérifiez les délais et partagez un plan d’action. |
+
+### Notion
+
+1. Dans le [portail développeur](https://app.notion.com/developers/connections), créez une connexion OAuth publique. Dans le champ de portée d’installation, sélectionnez **Any workspace** dès la création. [Notion indique que ce choix est définitif](https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview).
+2. Saisissez les champs communs et l’adresse de retour Notion du tableau ci-dessous. Renseignez les éventuelles informations légales demandées avec l’identité réelle du responsable du service.
+3. Pour les capacités, gardez seulement **Read content**. Enregistrez puis conservez le Client ID et le Client Secret dans le gestionnaire de secrets du site.
+
+### Airtable
+
+1. Dans [Builder Hub](https://airtable.com/create/oauth), ouvrez **OAuth integrations** et créez une intégration nommée **Trace**.
+2. Collez l’adresse de retour Airtable du tableau ci-dessous. Ne demandez que la lecture des enregistrements, `data.records:read`. Complétez **Support information** avec les trois coordonnées du tableau des champs communs.
+3. Enregistrez, créez le secret client pour l’application côté serveur et conservez-le avec le Client ID dans le gestionnaire de secrets. Vérifiez le mode de distribution avant de proposer l’accès à d’autres utilisateurs.
+
+Ne partagez aucun secret par message, sur GitHub ou dans une capture. Les clés des deux clients et la clé de chiffrement du service sont détaillées dans **Server configuration**. Avant l’ouverture au public, vérifiez les coordonnées, l’identité légale de l’éditeur et les informations de confidentialité. Testez chaque connexion sur une page ou une base d’essai, de l’autorisation à la révocation.
+
 ## Provider registration
 
 Register the providers independently. The following redirect URIs belong to the production site. A separate deployment must set its own trusted origin in `api/oauth.mjs` and register its corresponding callback URLs.

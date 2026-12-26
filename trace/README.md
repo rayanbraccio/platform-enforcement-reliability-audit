@@ -4,6 +4,14 @@
 
 Ask a work question, check a screenshot or investigate an export in English or French. Core analysis works without files or an account.
 
+## Trace 9 · Get started
+
+[Try three cases](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=practice) · [Search help](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=help) · [Watch the eight tutorials](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=all)
+
+Pick the late case, then move the deadline from 24 to 32 hours. The training exercise uses Trace’s own calculation code and stays separate from your work. The illustrated tutorials have four chapters, playback controls and transcripts. Search the bilingual help centre for terms like screenshot, Excel, Airtable or backup.
+
+The [backup settings](https://trace.nurturingravioli64.chatgpt.site/?lang=en&account=1) include encrypted file transfer without an account. [Optional managed sign-in](docs/backup-login.md) for Google, email and text messages requires provider configuration. Product icons are embedded locally, with source links in their modules. They identify compatible products and remain the property of their respective owners.
+
 ## Trace 8 · Check the outcome
 
 Use **Projects → Add snapshot** twice, starting with the oldest. Under **Review outcomes**, every uniquely identified case open on day one stays in scope. With 12 resolutions, four open cases and two missing out of 18, the defensible range is 66.67–77.78%. A 75% target remains uncertain. A completed task does not prove a resolution time. Click an ID to see the source rows across all snapshots. Follow-up drafts for open and uncertain cases remain separate. Trace never sends them.
@@ -133,6 +141,16 @@ The [notification Worker](api/reminders.mjs) and [time-zone helper](dist/calenda
 See [OCR credits](dist/vendor/ocr/NOTICE.txt). The [training notes](training/README.md) include instructions for rebuilding the classifier. The fonts are bundled with their [Inter](dist/fonts/inter-license.txt) and [Fraunces](dist/fonts/fraunces-license.txt) licences.
 
 ## En français
+
+### Trace 9 · Première utilisation
+
+[Essayer sur trois dossiers](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=practice) · [Aide et exemples](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=help) · [Huit tutoriels animés](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=all)
+
+Repérez le dossier en retard, puis changez le délai. L’exercice utilise le moteur de calcul de Trace et reste séparé de vos données. Les 26 fiches d’aide décrivent les gestes, les erreurs courantes et les mots à connaître. Vous pouvez lire la transcription de chaque tutoriel ou avancer par chapitre.
+
+Ouvrez [Compte et sauvegardes](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&account=1) pour transférer un fichier chiffré sans compte. Les accès supplémentaires aux sauvegardes par Google, e-mail et SMS nécessitent une [configuration côté fournisseur](docs/backup-login.md). Les boutons restent masqués avant activation.
+
+[Confidentialité](https://trace.nurturingravioli64.chatgpt.site/privacy.html) · [Conditions d’utilisation](https://trace.nurturingravioli64.chatgpt.site/terms.html)
 
 **Aucun fichier n’est obligatoire.** Décrivez la situation, puis choisissez le traitement adapté.
 

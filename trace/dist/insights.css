@@ -1,0 +1,147 @@
+/* Data colours are paired with labels. Figures use true proportions even for
+   small categories, with raw counts left in the accessible text. */
+.simView .siFigure,.work .figures,.work .kpis{
+ --siBase:var(--blue);--siFlag:#e76a32;--siUnknown:#9364d7;--siOk:#00836d;--siExcluded:#99a3bc;--siTrack:color-mix(in srgb,var(--line) 54%,var(--paper))
+}
+[data-theme=dark] :is(.simView .siFigure,.work .figures,.work .kpis){
+ --siFlag:#ffa574;--siUnknown:#c89efa;--siOk:#5fd6bb;--siExcluded:#8291ad
+}
+:is(.siFigure,.siBreakdown) .si-flag{--siSeries:var(--siFlag)}
+:is(.siFigure,.siBreakdown) .si-base{--siSeries:var(--siBase)}
+:is(.siFigure,.siBreakdown) .si-ok{--siSeries:var(--siOk)}
+:is(.siFigure,.siBreakdown) .si-unknown{--siSeries:var(--siUnknown)}
+:is(.siFigure,.siBreakdown) .si-excluded{--siSeries:var(--siExcluded)}
+:is(.siFigure,.siBreakdown) .siLegendItem{
+ display:grid;grid-template-columns:10px minmax(0,1fr) max-content;gap:10px;
+ align-items:center;text-align:left;min-height:40px;font-size:.93rem;line-height:1.35;
+ width:100%;padding:0;letter-spacing:-.018em;font-variant-numeric:tabular-nums
+}
+:is(.siFigure,.siBreakdown) .siLegendItem i{display:block;width:10px;height:10px;border-radius:4px;background:var(--siSeries)}
+:is(.siFigure,.siBreakdown) .siLegendItem b{letter-spacing:-.025em;white-space:nowrap}
+:is(.siFigure,.siBreakdown) .siLegendItem+.siLegendItem{border-top:1px solid var(--line);border-radius:0}
+.simView .siFigure{
+ min-width:0;margin:0;padding:clamp(16px,2.1vw,25px);background:var(--paper);border:1px solid var(--line);
+ border-radius:16px;box-shadow:0 7px 25px #20204a04;color:var(--ink);font-variant-numeric:tabular-nums
+}
+.simView .siFigure figcaption{font-size:1.12rem;font-weight:700;letter-spacing:-.035em;line-height:1.3;margin-bottom:23px}
+.simView .siFigure .siBarRow+.siBarRow{margin-top:22px}
+.simView .siFigure .siBarRow>div:first-child,.simView .siFigure .siTotal{
+ display:flex;align-items:baseline;justify-content:space-between;gap:5px 13px;
+ flex-wrap:wrap;font-size:.94rem;letter-spacing:-.018em;line-height:1.38
+}
+.simView .siFigure .siLegendItem{display:flex;flex-wrap:wrap;gap:3px 9px;padding-block:6px}
+.simView .siFigure .siLegendItem b{margin-left:auto}
+.simView .siFigure .siBarRow b,.simView .siFigure .siTotal b{font-size:1rem}
+.simView .siFigure .siBarRow small{display:block;font-size:.875rem;letter-spacing:-.01em;margin-top:3px}
+.simView .siFigure .siLine,.simView .siFigure .siStack{margin-top:9px;height:14px;border-radius:5px;background:var(--siTrack);overflow:hidden}
+.simView .siFigure .siLine i,.simView .siFigure .siStack i{display:block;height:100%;background:var(--siSeries)}
+.simView .siFigure .siLine i{border-radius:inherit}
+.simView .siFigure .siStack{display:flex;height:28px;border-radius:8px;margin:0 0 16px}
+.simView .siFigure .siGauge{position:relative}
+.simView .siFigure .siGauge>.siStack{margin:0}
+.simView .siFigure .siGauge>span{
+ position:absolute;display:block;top:-5px;bottom:-5px;transform:translateX(-50%);
+ width:3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 1.5px var(--paper)
+}
+.simView .siFigure .siAxis{display:flex;justify-content:space-between;margin:9px 0 12px;color:var(--muted);font-size:.875rem;gap:8px}
+.simView .siFigure .siTotal{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.simView .siFigure .siForecast{display:block;width:100%;height:118px;fill:none;stroke-width:1}
+.simView .siForecast path{vector-effect:non-scaling-stroke}
+.simView .siGridline{stroke:var(--line)}
+.simView .siForecast .siArea{fill:var(--siBase);fill-opacity:.09}
+.simView .siForecast .siTrend{stroke:var(--siBase);stroke-width:3;stroke-linejoin:round}
+
+/* File checks */
+.work .figures>section{
+ container:result/inline-size;border-radius:18px;padding:clamp(16px,2.2vw,26px);
+ min-width:0;overflow-wrap:anywhere;align-content:start
+}
+.work .figures h3{line-height:1.25;font-size:1.175rem;letter-spacing:-.038em}
+.work .figures p{margin:8px 0 18px;font-size:.925rem;letter-spacing:-.014em;line-height:1.48}
+.work .siBreakdown{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(16px,5cqi,30px);
+ align-items:center;margin-top:20px
+}
+.work .siRing{
+ display:grid;grid-template-areas:"ring";grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;
+ width:min(100%,180px);aspect-ratio:1;justify-self:center;line-height:1.2;
+ border-radius:50%;font-variant-numeric:tabular-nums
+}
+.work .siRing svg{grid-area:ring;display:block;width:100%;height:auto;fill:none;stroke-width:10;transform:rotate(-90deg)}
+.work .siRing circle{stroke:var(--siSeries);transition:stroke-width .22s}
+.work .siRing .siTrack{stroke:var(--siTrack)}
+.work .siRing span{grid-area:ring;color:var(--muted);font-size:.88rem}
+.work .siRing b{display:block;color:var(--ink);font-size:clamp(1rem,4.6cqi,1.5rem);letter-spacing:-.045em;line-height:1.25}
+.work .siRing:hover b,.work .siLegend button:is(:hover,:focus-visible){color:var(--blue)}
+.work .siBreakdown:has(button.si-flag:is(:hover,:focus-visible)) circle.si-flag,
+.work .siBreakdown:has(button.si-ok:is(:hover,:focus-visible)) circle.si-ok,
+.work .siBreakdown:has(button.si-unknown:is(:hover,:focus-visible)) circle.si-unknown,
+.work .siBreakdown:has(button.si-excluded:is(:hover,:focus-visible)) circle.si-excluded{stroke-width:13}
+.work .figures .barline{grid-template-columns:minmax(0,1.55fr) minmax(0,1.8fr) minmax(72px,auto);gap:12px;line-height:1.3;letter-spacing:-.02em;min-height:44px;font-size:.9275rem}
+.work .figures .barline b{font-variant-numeric:tabular-nums;font-size:.91rem;white-space:nowrap}
+.work .figures .barline span{padding-block:5px}
+.work .figures .barline :is(i,u){height:10px;border-radius:4px}
+.work .figures .barline i{background:var(--siTrack)}
+.work .figures .barline u{background:var(--siBase)}
+.work .figures .barline:is([aria-pressed=true],button:hover) u{background:var(--siOk)}
+.work .figures .hist{gap:8px;overscroll-behavior-inline:contain;scrollbar-width:thin;padding-bottom:5px}
+.work .figures .hist .col{gap:8px;font-variant-numeric:tabular-nums;min-width:max-content;font-size:.875rem}
+.work .figures .hist .col i{width:min(80%,42px);border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--siBase) 35%,var(--paper))}
+.work .figures .hist .col:is([aria-pressed=true],:hover) i{background:var(--siBase)}
+.work .figures .hist .col:focus-visible{outline-offset:-2px;border-radius:5px}
+.work .kpis{gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));border:0;padding:0;container:metrics/inline-size}
+.work .kpis .kpi{
+ --siSeries:var(--siBase);
+ background:color-mix(in srgb,var(--siSeries) 5%,var(--paper));
+ border:1px solid color-mix(in srgb,var(--siSeries) 16%,var(--line));border-radius:16px;min-width:0;
+ grid-template-columns:minmax(0,1fr);padding:clamp(14px,1.6vw,22px);color:var(--ink);overflow-wrap:anywhere
+}
+.work .kpis .kpi.flag{--siSeries:var(--siFlag)}
+.work .kpis .kpi.unknown{--siSeries:var(--siUnknown)}
+.work .kpis .kpi.excluded{--siSeries:var(--siExcluded)}
+.work .kpis .kpi:hover{border-color:var(--siSeries)}
+.work .kpis .kpi span{color:var(--ink);font-size:.94rem}
+.work .kpis .kpi span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;vertical-align:1px;margin-right:8px;background:var(--siSeries)}
+.work .kpis .kpi b{font-size:clamp(1.6rem,4cqi,2.45rem);font-variant-numeric:tabular-nums}
+.work .kpis .kpi small{font-size:.875rem;letter-spacing:-.015em}
+.work:has(>.kpis){container:check/inline-size}
+.work:has(>.kpis) .advice{border-radius:14px}
+.work:has(>.kpis) .advice p{color:var(--ink);letter-spacing:-.014em}
+.work #cases .filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr)}
+.work #cases .filters>*{min-width:0;max-width:100%;text-overflow:ellipsis}
+.work #cases .record{min-width:0}
+@container check (max-width:810px){
+ .work .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .work .figures{grid-template-columns:minmax(0,1fr)}
+ .work #cases .filters{grid-template-columns:minmax(0,1fr)}
+}
+@container check (max-width:540px){
+ .work .kpis{gap:10px}
+ .work .kpis .kpi{padding:14px}
+ .work .kpis .kpi span{font-size:.89rem}
+ .work #cases .record.head{display:none}
+ .work #cases .record{grid-template-columns:1fr 1fr 1fr;padding:16px 0}
+ .work #cases .record span:nth-child(3){text-align:right}
+ .work #cases .record span:nth-child(4){grid-column:span 2}
+}
+@container check (max-width:300px){
+ .work .kpis{grid-template-columns:minmax(0,1fr)}
+}
+@container result (max-width:400px){
+ .work .siBreakdown{grid-template-columns:minmax(0,1fr);gap:12px}
+ .work .siRing{width:148px}
+ .work .siRing b{font-size:1.1rem}
+ .work .figures .barline{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;border:0;padding:8px 0}
+ .work .figures .barline span{padding:0}
+ .work .figures .barline i{grid-row:2;grid-column:1/-1}
+}
+@media (prefers-reduced-motion:no-preference){
+ .simView .siFigure .siLine i,.simView .siFigure .siStack,.work .figures .barline u{
+  animation:siGrow .62s cubic-bezier(.14,.8,.24,1) both;transform-origin:left
+ }
+ .simView .siForecast .siTrend{stroke-dasharray:1;animation:siSweep .78s cubic-bezier(.16,.72,.3,1)}
+ .work .figures .hist .col i{animation:siRise .52s cubic-bezier(.16,.72,.3,1) both;transform-origin:bottom}
+ .work .siRing svg{animation:siReveal .66s cubic-bezier(.16,.72,.3,1)}
+}
+@keyframes siGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes siReveal{from{transform:rotate(-132deg) scale(.9);opacity:0}to{transform:rotate(-90deg) scale(1);opacity:1}}

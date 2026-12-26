@@ -1,40 +1,135 @@
-.runView.wrap{width:min(88%,1060px);padding:48px 0 90px}
-.runView .runHead,.runView .runCard,.runView .runControls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.runView h1{font:700 clamp(2.4rem,4vw,3.8rem)/1.07 Inter,Arial,sans-serif;letter-spacing:-.06em;margin:8px 0}
-.runView>p{max-width:76ch;color:var(--muted)}
-.runView>.runControls{background:var(--pale);padding:20px;border-radius:16px;margin:26px 0 36px}
-.runView small,#runSetup small{color:var(--muted);font-size:.875rem;line-height:1.55}
-.runView small{flex:1 1 300px}
-.runView .runCard{padding:24px 0;border-top:1px solid var(--line);background:none;overflow-wrap:anywhere}
-.runView .runDue h2:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blue);margin:0 10px 2px 0}
-.runView h2{font-size:1.4rem;letter-spacing:-.04em;margin:0 0 10px}
-.runView .runCard p{margin:4px 0;font-size:.92rem;color:var(--muted)}
-.runView .runControls{justify-content:flex-start}
-#runSetup,#runSetup label{display:grid;gap:12px}
-#runSetup label{gap:6px;min-width:0}
-#runSetup input,#runSetup select{width:100%;min-width:0;border:1px solid var(--line);padding:10px 12px;border-radius:9px;color:var(--ink);background:var(--paper)}
-#runSetup input:disabled{opacity:.5}
-#dueReviews[hidden]{display:none}
+/* Scheduled reviews */
+.hub.runView{container:reviews / inline-size;--runWarn:#a24410;--runTint:#ffead9;--runGood:#00725c;--runCloud:#dcdafe}
+[data-theme=dark] .hub.runView{--runWarn:#ffc196;--runTint:#442a21;--runGood:#7be8c7;--runCloud:#393974}
+.runView .runHead h1{font-size:clamp(2rem,3.25vw,2.8rem);line-height:1.12;letter-spacing:-.055em;margin:0;text-wrap:balance}
+.hub.runView>.intro{font-size:1.0625rem;line-height:1.55;letter-spacing:-.02em;margin-top:12px;max-width:76ch;text-wrap:pretty}
+#runList{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin:32px 0 0}
+.runView :is(.runSummary,.runSummary>div,.runName,.runTiming,.runControls,.rateHead,.rateLegend,.rateLegend span,.pushBar){display:flex;align-items:center;flex-wrap:wrap;gap:12px;min-width:0}
+.runView .runSummary,.runView .rateHead{justify-content:space-between}
+.runSummary>div{color:var(--muted)}
+.runView .runSummary strong{font-size:1.18rem;letter-spacing:-.035em;color:var(--ink)}
+.runSummary b{background:var(--pale);color:var(--blue);font-size:1rem;padding:3px 9px;border-radius:9px;font-variant-numeric:tabular-nums}
+.runFirst{display:grid;grid-template-columns:1.32fr 1fr;gap:32px;align-items:center;background:var(--pale);padding:clamp(26px,4cqw,52px);border-radius:22px}
+.runView .runFirst h2{display:block;font-size:clamp(1.65rem,3cqw,2.1rem);letter-spacing:-.045em;line-height:1.18;margin:0 0 12px;text-wrap:balance}
+.runView .runFirst p{max-width:46ch;font-size:1.025rem;line-height:1.6;letter-spacing:-.018em;text-wrap:pretty}
+.runFirst .primary{margin-top:24px}
+.reviewArt{display:block;max-width:100%;height:auto;justify-self:center;overflow:visible}
+.runAlerts{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;padding:24px 26px;background:var(--paper);border:1px solid var(--line);border-radius:18px}
+.runView .runAlerts h2{font-size:1.125rem;line-height:1.3;margin:0 0 5px;letter-spacing:-.03em}
+.runAlerts p{font-size:1rem;line-height:1.5;letter-spacing:-.02em;max-width:75ch;text-wrap:pretty}
+.runBell{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:var(--runTint);color:var(--runWarn)}
+.runBell .icon{width:23px;height:23px}
+.runAlerts button[aria-pressed=true]:not(:hover){background:var(--pale);color:var(--blue);border-color:transparent}
+.runView .runCard{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:20px;min-width:0;overflow-wrap:anywhere;border-radius:20px;border:1px solid var(--line);background:var(--paper);padding:25px}
+.runCard:has(.runResolution,.runEmptyRate){grid-template-columns:1fr minmax(0,46%)}
+.runView .runIdentity{min-width:0}
+.runView .runName{margin-bottom:13px;gap:10px 12px}
+.runView .runName h2{display:block;font-size:1.4rem;line-height:1.25;letter-spacing:-.038em;overflow-wrap:anywhere}
+.runView .runBadge{color:var(--runWarn);background:var(--runTint);padding:4px 10px;border-radius:8px;font-size:.875rem;line-height:1.4;font-weight:600;letter-spacing:-.018em}
+.runView .runTiming{align-items:flex-start;flex-wrap:nowrap;gap:9px;color:var(--muted);font-size:1rem;line-height:1.5}
+.runTiming .icon{color:var(--blue);margin-top:2px}
+.runTiming .runStamp{display:block;margin-top:5px}
+.runStamp strong{color:var(--ink);font-weight:600}
+.runStamp span{font-size:.875rem;display:inline-block}
+.runIdentity p{font-size:.9375rem;color:var(--muted);margin:7px 0 0 28px}
+.runIdentity .runLate{color:var(--runWarn)}
+.runView .runControls{grid-column:1/-1;gap:10px}
+.runView .runControls button{white-space:normal;max-width:100%;text-align:center;min-height:44px}
+.runView .runControls .small{color:var(--muted);padding:8px 10px;font-size:.9375rem;line-height:1.35;gap:8px;margin-left:auto;border-radius:10px}
+.runView .runControls .small:hover{color:var(--blue);background:var(--pale)}
+.runView .runControls .small .icon{width:18px;height:18px}
+.runView .runPush{grid-column:1/-1;min-width:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+.runView .runPush:empty,#runSetup [hidden],#dueReviews[hidden]{display:none}
+.runView .pushBar{background:var(--low);border-radius:13px;padding:8px 16px;gap:3px 9px}
+.runView .pushBar>span{margin-right:auto;line-height:1.5;padding:6px 0}
+.runView .pushBar .small{padding:9px 5px;color:var(--blue);font-size:.9rem;font-weight:600}
+.runView .pushBar .small:hover{text-decoration:underline;text-underline-offset:4px}
+.runView .pushBar [data-push=off]{color:var(--muted)}
+.runView .runPush [role=status]:not(:empty){display:block;margin:10px 0 0}
 #dueReviews:not([hidden]){margin:16px 0}
 #dueReviews .light{color:var(--blue);background:var(--pale);border-color:transparent}
-.runView .runPush{flex:1 1 100%;min-width:0}
-.runView .runPush:empty,#runSetup [hidden]{display:none}
-.runView .runControls button,#runSetup button,.runCalendar .light,.runCalendar .primary{border-radius:10px}
-.runView .runControls button.small{color:var(--blue)}
-.runView .runCard .runControls{gap:9px 16px}
-.runView .runCard>div:first-child{min-width:0;max-width:100%}
-.runWhen{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
-#runSetup select:disabled{opacity:.5}
-#runSetup input,#runSetup select{max-width:100%;height:auto;min-height:44px}
-#runSetup{grid-template-columns:minmax(0,1fr)}
-#runPreview{display:block;color:var(--blue);background:var(--pale);border-radius:10px;padding:12px 14px}
-.runCalendar{display:grid;gap:13px;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
-.runCalendar h3{margin:0 0 4px;font-size:1.1rem}
-.runCalendar p{margin:4px 0;color:var(--muted);font-size:.92rem}
-.runCalendar .primary{display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:11px 16px;font-weight:700;min-height:44px;font-size:.93rem}
-.runCalendar .primary:hover{color:white;background:#2838df}
-.runCalendar small{color:var(--muted);line-height:1.48;font-size:.86rem}
-.runCalendar .inline{font-size:.93rem;align-items:flex-start}
-.runCalendar .inline input{flex:none;min-height:auto;width:17px;height:17px;margin:2px 0}
-@media(max-width:650px){.runView.wrap{width:90%;padding-top:25px}.runView h1{font-size:clamp(1.95rem,7.9vw,2.7rem)}.runView .runControls .small{min-height:38px}.runView .runCard{padding:20px 0}.runView>.runControls{margin:18px 0;padding:16px}.runView .runCard .runControls{gap:5px 12px}.runWhen{gap:7px;grid-template-columns:1.1fr 1fr}#runSetup input,#runSetup select{font-size:1rem;padding-inline:8px}}
-@media(max-width:395px){.runWhen{grid-template-columns:minmax(0,1fr)}}
+/* The middle segment represents the cases that might move a project across the target. */
+.runResolution,.runEmptyRate{align-self:stretch;background:var(--low);padding:17px 18px;font-size:.9rem;border-radius:15px;line-height:1.5;min-width:0;letter-spacing:-.015em}
+.runEmptyRate{color:var(--muted);align-self:center}
+.runEmptyRate strong{color:var(--ink)}
+.runResolution .rateHead{gap:4px 15px}
+.runResolution .rateHead strong{color:var(--ink);font-size:.95rem;letter-spacing:-.025em}
+.runResolution .rateHead b{color:var(--runGood);font-size:.875rem}
+.runResolution:is(.rate-below,.rate-uncertain) .rateHead b{color:var(--runWarn)}
+.runResolution p{margin:4px 0;line-height:1.45;font-size:.875rem}
+.rateChart{position:relative;margin:16px 0 12px}
+.rateChart>div{display:flex;width:100%;overflow:hidden;border-radius:5px}
+.rateChart>div i{height:11px}
+.rateChart .rateTarget{position:absolute;display:block;top:-4px;bottom:-4px;width:3px;transform:translateX(-1.5px);border-radius:3px;background:var(--ink);box-shadow:0 0 0 1.5px var(--low)}
+.runResolution .segment-closed{background:#15a184}
+.runResolution .segment-open{background:#8b8dee}
+.runResolution .segment-unknown{background:repeating-linear-gradient(120deg,#ff9e59 0 3px,#ffd4a6 3px 5px)}
+.runResolution .rateLegend{gap:4px 13px;color:var(--muted);font-size:.875rem}
+.runResolution .rateLegend span{gap:5px}
+.rateLegend strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.rateLegend i{width:10px;height:10px;display:inline-block;border-radius:3px}
+/* Schedule settings and calendar handoff */
+#runSetup,#runSetup label,#runSchedule,#runSetup .runOptions,.runCalendar{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+#runSetup label,#runSetup .runOptions{gap:7px;min-width:0;font-size:.9rem;line-height:1.4}
+#runSetup small,.runCalendar small{color:var(--muted);font-size:.875rem;line-height:1.5;letter-spacing:-.015em}
+#runSetup label{color:var(--ink)}
+#runSetup input,#runSetup select{display:block;font-weight:400;font-size:1rem;line-height:1.35;width:100%;min-width:0;max-width:100%;height:auto;min-height:44px;border:1px solid var(--line);padding:10px 12px;border-radius:11px;color:var(--ink);background-color:var(--paper)}
+#runSetup select{padding-inline-end:35px;text-overflow:ellipsis}
+.runWhen{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+#runSchedule{gap:15px}
+#runSchedule #runPreview{display:block;color:var(--blue);background:var(--pale);border-radius:12px;padding:13px 15px}
+#runSetup #runSchedule[hidden],#runSchedule #runPreview[hidden]{display:none}
+#runSetup button[type=submit]{margin-top:3px}
+.runCalendar{gap:14px;overflow-wrap:anywhere}
+.runCalendar>div{padding:16px 18px;background:var(--low);border-radius:14px}
+.runCalendar h3{margin:0 0 5px;font-size:1.15rem;line-height:1.3}
+.runCalendar p{margin:4px 0;color:var(--muted);font-size:.94rem}
+.runCalendar :is(.primary,.light){display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:11px 16px;min-height:44px;font-size:.94rem;line-height:1.35;gap:8px;border-radius:11px}
+.runCalendar .primary{font-weight:700}
+.runCalendar .primary:hover{color:white;background:#3230c6}
+.runCalendar .inline{font-size:.95rem;align-items:flex-start}
+.runCalendar .inline input{flex:none;min-height:auto;width:17px;height:17px;margin:3px 0}
+@container reviews (width < 790px){
+ .runView .runCard:has(.runResolution,.runEmptyRate){grid-template-columns:minmax(0,1fr);gap:18px}
+ .runView .runControls .small{margin-left:0}
+ .runView .runAlerts{grid-template-columns:auto minmax(0,1fr);align-items:start;gap:14px}
+ .runView .runAlerts>button{grid-column:2;justify-self:start}
+}
+@container reviews (width < 640px){
+ .runView #runList{margin-top:24px;gap:15px}
+ .runView .runFirst{grid-template-columns:minmax(0,1fr);gap:19px;padding:23px}
+ .runView .reviewArt{grid-row:1;width:min(78%,218px)}
+ .runView .runFirst h2{font-size:1.5rem;margin-bottom:8px}
+ .runView .runFirst p{font-size:1rem;line-height:1.5}
+ .runView .runFirst .primary{margin-top:20px}
+ .runView .runAlerts,.runView .runCard{padding:19px;gap:15px}
+ .runView .runCard{border-radius:18px}
+ .runView .runName h2{font-size:1.25rem}
+ .runView .pushBar{padding:10px 14px;gap:0 12px}
+ .runView .pushBar>span{flex-basis:100%}
+ .runView .pushBar button{padding-inline:0;min-height:42px}
+ .runView .runResolution,.runView .runEmptyRate{padding:15px}
+}
+@container reviews (width < 470px){
+ .runView .runAlerts{display:flex;flex-direction:column;align-items:stretch}
+ .runView .runAlerts .runBell{display:none}
+ .runView .runControls{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+ .runView .runControls .small{justify-self:center}
+ .runView .runTiming{font-size:.95rem}
+ .runView .runFirst .primary{width:100%}
+ .runView .rateLegend{gap:5px 12px}
+ .runView .runSummary>div{gap:7px}
+}
+@media(max-width:440px){.runWhen{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){
+ .reviewArt .rHand{animation:reviewMinute 1.9s .18s cubic-bezier(.27,.1,.24,1) backwards;transform-origin:0 0}
+ .reviewArt .rDay{transform-origin:center;transform-box:fill-box;animation:reviewTick .46s calc(.28s + var(--beat)*.29s) cubic-bezier(.2,.6,.35,1.4) backwards}
+ .reviewArt .rBell{transform-origin:0 -29px;animation:reviewBell .95s 1.46s ease-in-out}
+ .runResolution .rateChart>div{animation:reviewFill .63s cubic-bezier(.3,.4,.25,1) backwards}
+ #runSchedule:not([hidden]){animation:reviewLift .23s ease-out}
+ @keyframes reviewMinute{from{transform:rotate(-360deg)}}
+ @keyframes reviewTick{from{opacity:0;transform:scale(.6)}}
+ @keyframes reviewBell{0%,100%{transform:rotate(0)}22%{transform:rotate(-20deg)}45%{transform:rotate(17deg)}66%{transform:rotate(-11deg)}80%{transform:rotate(7deg)}}
+ @keyframes reviewFill{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+ @keyframes reviewLift{from{opacity:.3;transform:translateY(-5px)}}
+}

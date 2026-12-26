@@ -1,3 +1,4 @@
+import {projectArt} from './studio-art.mjs'
 import {mountGuests} from './guests.mjs'
 import {reviewUI} from './review.mjs'
 import {cleanTeam,states,metrics,localDay,plan,toActions,newData,newRecord,reportBrief,appendReport,listProjects,getProject,getReport,persist} from './project-data.mjs'
@@ -87,12 +88,12 @@ export function projects(ctx){
    if(!el.isConnected)return
    if(compact&&!all.length){el.innerHTML='';return}
    el.innerHTML=`${compact?`<div class="sectionTop"><h2>${t('Projets récents','Recent projects')}</h2>${bt('pj-list',t('Tous les projets','All projects'),'','text')}</div>`:''}
-    ${all.length?`<div class="projectGrid">${(compact?all.slice(0,3):all).map(card).join('')}</div>`:`<div class="emptyProjects"><span>${ic('folder')}</span><h2>${t('Votre premier suivi','Your first project')}</h2><p>${t('Ajoutez un relevé chaque semaine, repérez les dossiers récurrents et répartissez les actions avec votre équipe.','Add weekly snapshots, spot recurring cases and assign actions with your team.')}</p>${bt('pj-new',t('Créer un projet','Create a project'),'add','primary')}</div>`}`
+    ${all.length?`<div class="projectGrid">${(compact?all.slice(0,3):all).map(card).join('')}</div>`:`<div class="emptyProjects">${projectArt()}<h2>${t('Votre premier suivi','Your first project')}</h2><p>${t('Ajoutez un relevé chaque semaine, repérez les dossiers récurrents et répartissez les actions avec votre équipe.','Add weekly snapshots, spot recurring cases and assign actions with your team.')}</p>${bt('pj-new',t('Créer un projet','Create a project'),'add','primary')}</div>`}`
   }catch{el.textContent=errorText()}
  }
  function list(){
   $('#main').innerHTML=`<div class="hub pHub"><div class="sectionTop"><h1>${t('Mes projets','My projects')}</h1>${actionsHeader()}</div>
-    <p class="hint">${t('Les projets sont enregistrés dans ce navigateur. Seul un partage explicite permet de travailler à plusieurs.','Projects are saved in this browser. You choose which projects to share.')}</p><div id="projectCards" aria-live="polite"></div></div>`
+    <p class="intro">${t('Les projets sont enregistrés dans ce navigateur. Seul un partage explicite permet de travailler à plusieurs.','Projects are saved in this browser. You choose which projects to share.')}</p><div id="projectCards" aria-live="polite"></div></div>`
   recent(byId('projectCards'),false)
  }
  function create(seed='',report=null){
