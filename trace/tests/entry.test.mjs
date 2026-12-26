@@ -15,14 +15,14 @@ test('One composer and three inline sample questions in each language, with a fu
   assert.equal(home.match(/<h1 /g).length,1)
   assert.doesNotMatch(home,/quiz|miniPop|data-action="practice"/i)
   const shortcuts=Array.from(home.matchAll(/data-action="([^"]+)" class="example13/g),m=>m[1])
-  assert.deepEqual(shortcuts,['example:0','example:2','example:4'])
+  assert.deepEqual(shortcuts,['example:1','example:2','example:4'])
   assert.doesNotMatch(home,/caseArt11|<dialog|class="shortcut11/)
   const actions=catalogue(t).flatMap(([,items])=>items.map(([a])=>a))
   assert.equal(new Set(actions).size,actions.length)
   for(const a of ['compare-files','dashboard','sim-tab:capacity','decision','paste','upload'])assert.ok(actions.includes(a))
  }
- assert.match(entry(fr),/Vos résultats/)
- assert.match(entry(en),/Are your results/)
+ assert.match(entry(fr),/Quelle décision/)
+ assert.match(entry(en),/next decision/)
 })
 
 test('The purpose and three examples are visible without secondary windows',()=>{
@@ -32,7 +32,7 @@ test('The purpose and three examples are visible without secondary windows',()=>
  ]){
   const home=entry(t),lead=home.split('<textarea>')[0]
   assert.ok(lead.includes(problem))
-  assert.match(lead,/trace-glass.webp/)
+  assert.match(lead,/canvas id="signal15"/)
   assert.match(lead,/data-action="impact"/)
   assert.match(lead,/data-action="impact-sample"/)
   assert.ok(home.includes(outcome))

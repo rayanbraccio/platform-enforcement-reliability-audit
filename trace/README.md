@@ -4,16 +4,34 @@
 
 Trace helps teams check their figures, test a decision and share an action plan. Bring a question, a screenshot or a table. The on-device tools work without an account.
 
-## Trace 14 · Track progress
+## Trace 15 · Review a decision
+
+**Find an action.** Open **Explore** with the magnifying glass, Ctrl+K or ⌘K. Search for a task or connection such as “staffing”, “Excel” or “Notion”. Use the up and down keys to select a result, Enter to open it and Escape to close the search. On a phone, the bottom bar gives direct access to Home, Progress, Tools and the AI guide.
+
+**Try it without a file.** On Home, choose **Review quality**, select **On device**, then **Analyse**. You can also paste your own figures using this pattern.
+
+```text
+Is quality improving?
+Simple cases: 38/40 then 135/150
+Complex cases: 42/60 then 30/50
+```
+
+Use 2–20 disjoint groups, one per line. Give each group a name, the count and total before, then the count and total after. State whether you count successes or errors. For a general quality question, Trace assumes the numerator counts compliant cases. Check this assumption before using the result.
+
+**Test the mix.** In this example, moving the slider shifts the share of simple cases from 40% to 75%. Their success rate stays at 90% and the rate for complex cases stays at 60%. The displayed overall result changes from 72% to 82.5%. The slider appears for two comparable groups with changing shares. Moving it sends nothing to either model and leaves the original report unchanged.
+
+**Get a second opinion.** In a new analysis, select **Double read** and choose **Analyse**. Review the text and calculation, then choose **Run both reads**. Gemma 4 writes a first answer. GPT-OSS 120B receives the same inputs, that answer and a review instruction. It checks unsupported claims and proposes a next step. Trace shows the second assessment above the first, or explains why only the first is available. The models can agree and still be wrong.
+
+### Track progress
 
 [See the quality review](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=impact&example=1) · [Compare your own figures](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=impact)
 
-Did quality improve, or did the work get easier? In this example, overall success rose from 80% to 82.5% even though both groups performed worse. At the original mix the second period scores 72%. Changes within the groups account for −8 percentage points, changes in the share of cases account for +10.5 points.
+Did quality improve, or did the work get easier? In this example, overall success rose from 80% to 82.5% even though both groups performed worse. At the original mix the second period scores 72%. Changes within the groups account for −8 percentage points. Changes in group shares account for +10.5 points.
 
-1. Choose successes or errors. Enter counts for disjoint groups and keep the definition of a case consistent. Type, paste or import a table with **Group, Count before, Total before, Count after, Total after**. Excel needs a single worksheet with headers. CSV and TSV also accept data in this order without headers.
+1. Open **Compare my results** and choose successes or errors. Enter counts for disjoint groups and keep the definition of a case consistent. Type, paste or import a table with **Group, Count before, Total before, Count after, Total after**. Excel needs a single worksheet with headers. CSV and TSV also accept data in this order without headers.
 2. Review the observed rates and the second period recalculated with first-period weights. Trace identifies the largest adverse contribution, estimates the number of cases needed to regain that group’s previous rate and checks how many classifications could change the conclusion. These are arithmetic checks. They do not prove causation or statistical significance. If any group has no observations for one period, Trace withholds the adjusted comparison.
 3. You can export the result, add it to a project, or review the figures before requesting a second opinion from GPT-OSS 120B. The optional AI review sends the question and grouped figures with labels replaced by G1, G2, etc. Group names, tracker name, action and raw file stay out of that request. An unusual count can still be sensitive.
-4. Save the snapshot on this device to reuse the latest period as a baseline. To continue, choose **New snapshot** and enter **Group, Count after, Total after**. Local snapshots belong to this browser. Export before clearing site data. To work on another device, import an Excel review created by Trace 14 into a fresh comparison. The app reads the group names, metric direction and counts, then recomputes the rates. Actions and AI replies are not imported.
+4. Save the snapshot on this device to reuse the latest period as a baseline. To continue, choose **New snapshot** and enter **Group, Count after, Total after**. Local snapshots belong to this browser. Export before clearing site data. To work on another device, import a compatible Trace Excel review into a fresh comparison. The app reads the group names, metric direction and counts, then recomputes the rates. Actions and AI replies are not imported.
 
 **Simulations** can also read a deadline in a sentence. Try the four-case example and change the maximum number of alerts to find the shortest acceptable response time for those cases.
 
@@ -21,17 +39,17 @@ Did quality improve, or did the work get easier? In this example, overall succes
 
 [Check a resolution target](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=decision) · [Search help](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=help) · [Watch the eight tutorials](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=all)
 
-Choose **Simulate** under the question box, then **Analyse**. With 120 pending tickets, 20 new tickets and 30 handled each day, 70 would remain after five days. Increase the pace to 45 in the answer and check the new daily buffer. The forecast assumes steady daily flows. **Use these figures** prepares a new question. It does not change the original report.
+Choose **Plan workload** under the question box, select **On device**, then **Analyse**. With 120 pending tickets, 20 new tickets and 30 handled each day, 70 would remain after five days. Increase the pace to 45 in the answer and check the new daily buffer. The forecast assumes steady daily flows. **Use these figures** prepares a new question. It does not change the original report.
 
-**AI guide** at the bottom right can help you choose from 14 paths. Try “I want to optimise a process”, then **Open tool**. You can refine the task to focus on errors or deadlines. The guide recognises when a supported screen, input or result is present. It only marks a problem solved when you say so. The tab remembers the tool and step. **Guide me** works locally. **Ask AI** sends the typed guide question and step instructions to Gemma 4 via Cloudflare, excluding other field values, files and chat history.
+The **AI guide** at the bottom right can help you choose from 14 paths. Try “I want to optimise a process”, then **Open tool**. You can refine the task to focus on errors or deadlines. The guide recognises when a supported screen, input or result is present. It only marks a problem solved when you say so. The tab remembers the tool and step. **Guide me** works locally. **Ask AI** sends the typed guide question and step instructions to Gemma 4 via Cloudflare, excluding other field values, files and chat history.
 
 **Decision review** asks GPT-OSS 120B to test assumptions, raise an objection and say what evidence would change a recommendation. For recognised workload deadlines, Trace computes the last feasible and first infeasible pace. The AI selects a risk to investigate and can supply a qualitative question. If the risk selection is unusable, Trace labels the fallback advice. Review the content before sending. Download an answer directly as PDF, Excel, Word or PowerPoint, or open **Export answer** to customise the report.
 
-For your own analysis, start with a question or attach a source. Choose **Standard AI**, **In-depth AI**, **Decision review** or **On device**, then **Analyse**. Find the full catalogue in [All tools](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=toolbox).
+For your own analysis, start with a question or attach a source. The default **Auto AI** mode chooses a model on your device. Check the preview before sending, or select a specific [analysis mode](#choose-an-analysis). Find the full catalogue in [All tools](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=toolbox).
 
 **Can we confirm 80% of cases were resolved?** The example starts with 100 open cases. A later report shows 78 resolutions among 95 records. Five cases are missing. The confirmed rate is 78%, and the upper bound is 83%. Try marking two of the missing cases as resolved and watch the verdict change. These assumptions stay separate from your work.
 
-For your own data, choose **All tools → Compare snapshots** and paste or import the two tables, oldest first. Check how the statuses are mapped. Set a target and open the uncertain cases to see which IDs need follow-up. The report includes the target and the verdict. The dashboard also accepts pasted tables. Import from the home page to check for blank cells, repeated rows and ambiguous headers. The local check shows its coverage when a large table is only partially inspected.
+For your own data, open **Tools**, choose **Compare snapshots** and paste or import the two tables, oldest first. Check how the statuses are mapped. Set a target and open the uncertain cases to see which IDs need follow-up. The report includes the target and the verdict. The dashboard also accepts pasted tables. Import from the home page to check for blank cells, repeated rows and ambiguous headers. The local check shows its coverage when a large table is only partially inspected.
 
 In the comparison, set a target. Trace shows how many cases would need to be confirmed as resolved or still open to settle the question. Moving the slider changes only the simulation. The observed result, AI summary and exports keep the actual counts.
 
@@ -39,11 +57,11 @@ Eight short videos use real screen captures of the French app. Follow along in e
 
 The [backup settings](https://trace.nurturingravioli64.chatgpt.site/?lang=en&account=1) include encrypted file transfer without an account. [Optional managed sign-in](docs/backup-login.md) for Google, email and text messages requires provider configuration. [Connections](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=connections) shows which methods are ready. Product icons are embedded locally, with source links in their modules. They identify compatible products and remain the property of their respective owners.
 
-## Trace 8 · Check the outcome
+## Check the outcome
 
-Use **Projects → Add snapshot** twice, starting with the oldest. Under **Review outcomes**, every uniquely identified case open on day one stays in scope. With 12 resolutions, four open cases and two missing out of 18, the defensible range is 66.67–77.78%. A 75% target remains uncertain. A completed task does not prove a resolution time. Click an ID to see the source rows across all snapshots. Follow-up drafts for open and uncertain cases remain separate. Trace never sends them.
+Open a project under **Projects** and choose **Add snapshot** twice, starting with the oldest. Under **Review outcomes**, every uniquely identified case open on day one stays in scope. With 12 resolutions, four open cases and two missing out of 18, the defensible range is 66.67–77.78%. A 75% target remains uncertain. A completed task does not prove a resolution time. Click an ID to see the source rows across all snapshots. Follow-up drafts for open and uncertain cases remain separate. Trace never sends them.
 
-- **Intelligence** tests a change in deadlines, compares weighted indicators at a constant mix, checks a target with missing outcomes or estimates staffing needs. The assistant can mask some identifiers before submission. Inspect the preview for anything missed.
+- In **Simulations**, test a new deadline, compare weighted indicators at a constant mix, check a target with missing outcomes or estimate staffing needs.
 - **Documents** provides 14 editable templates with local drafts, Word files and Markdown for Notion. From a report, Word includes up to 50 rows and five columns. Keep Excel for the complete selection. Converting a report into an editable narrative omits the original data table.
 - **Automations** offers a review time and time zone, daily or weekly reminders, threshold checks and calendar export. Confirm a Google Calendar event or import the ICS file. Calendar events are independent copies. A supported browser can also receive generic push notifications with Trace closed after you explicitly enable them for a project.
 - **Account and backups** offers an encrypted file or an optional 10 MiB encrypted cloud snapshot for a signed-in visitor. Save and restore explicitly. Keep the passphrase safe. Restoring creates independent project copies and excludes sharing credentials.
@@ -70,7 +88,7 @@ Open the selected source and review it before adding it. Notion also accepts an 
 
 ## Run a recurring review with a team
 
-Choose **New project** to start with a goal or a task, even without a file. To track cases over time, attach a table, open your project, and add dated snapshots in order. Map the stable case ID, status and optional deadline. Check the meaning of each status before saving. Trace keeps the mapped fields and source references in your browser. Open a report to inspect the rows behind a result. **Use in project brief** lets you review the text and choose suggested actions.
+In **Explore**, choose **New project** to start with a goal or a task, even without a file. To track cases over time, attach a table, open your project, and add dated snapshots in order. Map the stable case ID, status and optional deadline. Check the meaning of each status before saving. Trace keeps the mapped fields and source references in your browser. Open a report to inspect the rows behind a result. **Use in project brief** lets you review the text and choose suggested actions.
 
 **Share** previews the project name, goal, brief, tasks and comments. Enabling sharing synchronises these fields and their future edits. Files, private reports, detailed snapshots and chat history stay outside the shared space. Check the brief and tasks for sensitive material first.
 
@@ -104,7 +122,9 @@ IDs retain leading zeroes when stored as text. Matching is case-sensitive and tr
 
 | Mode | Best for | Processing |
 | --- | --- | --- |
-| On-device analysis | Supported calculations, deadlines and workload | Your browser |
+| Auto AI | A new chat with automatic model selection | Gemma 4 for included images or simple prompts. GPT-OSS 120B for detected calculations, constraints, longer texts or included conversation history |
+| Double read | A second assessment of the first reply | Up to two text requests on Cloudflare. Gemma 4 first, then GPT-OSS 120B |
+| On device | Supported calculations, deadlines, group comparisons and workload | Your browser |
 | Standard AI | Open questions, summaries, actions and visual interpretation | Gemma 4 on Cloudflare Workers AI |
 | In-depth AI | A closer review of text, figures or corrected transcripts | GPT-OSS 120B on the same Cloudflare account, text only, higher quota usage |
 | Decision review | Challenge assumptions and find evidence that would change the decision | GPT-OSS 120B, text only |
@@ -114,7 +134,7 @@ IDs retain leading zeroes when stored as text. Matching is case-sensitive and tr
 - “Team A had 2 errors out of 10. Team B had 3 errors out of 90. What is the overall error rate?” For distinct groups using the same definition, the [combined rate](dist/brief.mjs) is 5 errors in 100 cases, or **5%**.
 - “Our team of 5 must process 800 cases by Friday. We receive 100 new requests per day. 4 working days, including new requests.” The [required pace](dist/capacity.mjs) is **60 cases per person per day**. This assumes all five people are available each day. Specify working days and whether new arrivals count.
 
-**Read a screenshot.** Attach, drop or paste up to four PNG, JPEG or WebP images. [Tesseract.js](dist/ocr.mjs) reads French and English locally. Correct any errors, especially numbers and column boundaries. Select **Create a table** to inspect the proposed columns. For a chart, choose **Also send the visual to AI** to include one resized image with Gemma 4. In-depth mode accepts the transcript alone.
+**Read a screenshot.** Attach, drop or paste up to four PNG, JPEG or WebP images. [Tesseract.js](dist/ocr.mjs) reads French and English locally. Correct any errors, especially numbers and column boundaries. Select **Create a table** to inspect the proposed columns. For a chart, choose **Also send the visual to AI** to include one resized image with Gemma 4. Auto AI routes included images to Gemma 4. In-depth AI, Decision review and Double read accept text only. Check the transcript before sending it.
 
 **Investigate an export.** Import an XLSX, CSV or TSV file or paste a table with headers. Choose the primary table and match related tables by ID. Ask “Which accounts are still blocked 48 hours after a successful appeal?” Confirm the rule, deadline and column mappings. Inspect the source rows, then export the filtered CSV or save the full report as HTML or PDF.
 
@@ -137,12 +157,12 @@ The [rule engine](dist/engine.mjs) runs locally. A [bilingual classifier](traini
 ## History and privacy
 
 - **Saved on this device.** By default, Trace saves questions, calculations and replies in this browser’s IndexedDB. Uncheck **Keep this chat on this device** before starting a temporary conversation. The archive excludes original files, raw OCR transcripts and drafts. Saved answers may still include sensitive details.
-- **History** lets you search, reopen, rename or delete conversations. Export one conversation as PDF, XLSX, PPTX or TXT or choose **Back up all** to save a JSON archive. **Restore** skips existing IDs. Chat history stays in the current browser. Back up before clearing browser data or moving to a different address.
-- **Online analysis** asks for confirmation before every request. Review the question, excerpts, calculations and optional recent context. You can turn off context, which includes parts of up to two previous online exchanges. Workbooks stay local. The AI Worker maintains a usage counter and does not store conversations. Both models share request limits and a daily budget. Protect backups and redact sensitive content before sending.
+- **History** lets you search, reopen, rename or delete conversations. Export one conversation as PDF, Word, XLSX, PPTX or TXT or choose **Back up all** to save a JSON archive. **Restore** skips existing IDs. Chat history stays in the current browser. Back up before clearing browser data or moving to a different address.
+- **Online chat** asks for confirmation before sending. In Double read, one confirmation authorises both text requests. Review the question, excerpts, calculations and optional recent context. You can turn off context, which includes parts of up to two previous online exchanges. The local group calculation uses G1, G2 and so on. Group names in the original question or excerpts can still be sent. Workbooks stay local. The AI Worker maintains a usage counter and does not store conversations. Both models share request limits and a daily budget. Masking is partial. Protect backups and check for sensitive content before sending.
 
 ## Reproduce the checks
 
-The [20 bilingual synthetic cases](tests/analyst-eval.mjs) cover local arithmetic and clarification behaviour. They do not measure language model quality, live performance or competitors.
+The [20 bilingual synthetic cases](tests/analyst-eval.mjs) cover local arithmetic and clarification behaviour. Additional tests cover [grouped comparisons](tests/cohort-proof.test.mjs), [model selection](tests/second-read.test.mjs) and [second-read fallbacks](tests/reading.test.mjs). These checks do not measure language model quality, live performance or competitors.
 
 From the `trace/` directory, use Node.js 20+, curl and Python 3. Run the four fetch commands once to retrieve verified dependencies. The hosted app already includes them. Use a virtual environment for the font and document validation tools.
 
@@ -173,16 +193,36 @@ See [OCR credits](dist/vendor/ocr/NOTICE.txt). The [training notes](training/REA
 
 ## En français
 
-### Trace 14 · Mesurer les progrès
+### Trace 15 · Préparer une décision
+
+Trace aide les équipes à vérifier leurs chiffres, à tester une décision et à partager un plan d’action. Les outils locaux fonctionnent sans compte.
+
+**Trouver une action.** Ouvrez **Explorer** avec la loupe, Ctrl+K ou ⌘K. Recherchez une tâche ou une connexion, par exemple « effectif », « Excel » ou « Notion ». Au clavier, utilisez les flèches haut et bas pour choisir, Entrée pour ouvrir et Échap pour fermer. Sur téléphone, la barre du bas donne accès à Accueil, Progrès, Outils et Guide IA.
+
+**Essayer sans fichier.** Sur l’accueil, choisissez **Mesurer la qualité**, puis **En local** et **Analyser**. Vous pouvez aussi coller vos propres chiffres sur ce modèle.
+
+```text
+La qualité progresse-t-elle ?
+Dossiers simples : 38/40 puis 135/150
+Dossiers complexes : 42/60 puis 30/50
+```
+
+Prévoyez 2 à 20 groupes distincts, un par ligne. Pour chaque groupe, indiquez son nom et le nombre de cas sur le total avant, puis après. Précisez si vous comptez les réussites ou les erreurs. Pour une question générale sur la qualité, Trace suppose que le premier nombre indique les dossiers conformes. Vérifiez cette hypothèse.
+
+**Testez la répartition.** Dans cet exemple, déplacez le curseur pour faire passer la part des dossiers simples de 40 % à 75 %. Les taux de réussite restent à 90 % pour les dossiers simples et à 60 % pour les complexes. Le taux simulé passe de 72 % à 82,5 %. Le curseur apparaît pour deux groupes comparables dont les proportions ont changé. Il fonctionne sur l’appareil, sans envoi à l’IA, et le bilan initial reste intact.
+
+**Demander un second avis.** Dans une nouvelle analyse, choisissez **Double lecture**, puis **Analyser**. Vérifiez le texte et le calcul, puis cliquez sur **Lancer les deux lectures**. Gemma 4 rédige une première réponse. GPT-OSS 120B reçoit les mêmes éléments, cette réponse et une consigne de vérification. Il examine les affirmations sans preuve et propose une prochaine action. Trace affiche le second avis au-dessus du premier ou explique pourquoi il ne peut afficher que le premier. Même si les modèles s’accordent, ils peuvent se tromper.
+
+### Mesurer les progrès
 
 [Explorer le bilan qualité](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=impact&example=1) · [Utiliser vos chiffres](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=impact)
 
 La qualité a-t-elle progressé ou a-t-on traité davantage de dossiers simples ? Dans l’exemple, le taux de réussite global passe de 80 % à 82,5 % alors qu’il recule dans les deux groupes. Avec la répartition initiale, il serait de 72 %. Le recul au sein des groupes représente −8 points et la variation de leur poids représente +10,5 points.
 
-1. Choisissez les réussites ou les erreurs. Chaque dossier doit appartenir à un seul groupe et les critères doivent rester stables. Saisissez, collez ou importez les colonnes **Groupe, Cas avant, Total avant, Cas après, Total après**. Pour Excel, prévoyez une seule feuille avec ces titres. Le CSV et le TSV acceptent aussi les données sans titres dans cet ordre.
+1. Ouvrez **Comparer mes résultats** puis choisissez les réussites ou les erreurs. Chaque dossier doit appartenir à un seul groupe et les critères doivent rester stables. Saisissez, collez ou importez les colonnes **Groupe, Cas avant, Total avant, Cas après, Total après**. Pour Excel, prévoyez une seule feuille avec ces titres. Le CSV et le TSV acceptent aussi les données sans titres dans cet ordre.
 2. Vérifiez les taux observés et le taux ajusté à la répartition initiale. Trace identifie le groupe qui pèse le plus sur la dégradation, calcule combien de dossiers permettraient de retrouver son taux initial et vérifie combien de reclassements pourraient changer la conclusion. Cette comparaison ne prouve ni causalité ni significativité statistique. Si un groupe manque sur l’une des périodes, le calcul ajusté est suspendu.
 3. Exportez le bilan, ajoutez-le à un projet ou examinez les chiffres avant de demander une contre-analyse à GPT-OSS 120B. Seuls la question et les chiffres regroupés sous des codes G1, G2, etc. sont envoyés pour cette analyse facultative. Les noms des groupes, le nom du suivi, l’action et le fichier initial restent exclus. Un effectif rare peut rester sensible.
-4. Enregistrez le relevé sur cet appareil. Au prochain bilan, choisissez **Nouveau relevé** et indiquez **Groupe, Cas après, Total après**. Le résultat précédent sert de référence. Les relevés restent dans ce navigateur. Exportez-les avant d’effacer les données du site. Pour reprendre sur un autre appareil, importez le bilan Excel créé par Trace 14 dans une nouvelle comparaison. Trace reconnaît l’indicateur, reprend les noms des groupes et les chiffres, puis recalcule les taux. Les actions et les réponses IA ne sont pas importées.
+4. Enregistrez le relevé sur cet appareil. Au prochain bilan, choisissez **Nouveau relevé** et indiquez **Groupe, Cas après, Total après**. Le résultat précédent sert de référence. Les relevés restent dans ce navigateur. Exportez-les avant d’effacer les données du site. Pour reprendre sur un autre appareil, importez un bilan Excel compatible de Trace dans une nouvelle comparaison. Trace reconnaît l’indicateur, reprend les noms des groupes et les chiffres, puis recalcule les taux. Les actions et les réponses IA ne sont pas importées.
 
 Dans **Simulations**, collez une phrase contenant un délai. Essayez l’exemple à quatre dossiers puis faites varier le maximum d’alertes pour trouver le délai le plus court compatible avec ce plafond.
 
@@ -190,19 +230,19 @@ Dans **Simulations**, collez une phrase contenant un délai. Essayez l’exemple
 
 [Vérifier un objectif de résolution](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=decision) · [Aide et exemples](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=help) · [Huit tutoriels vidéo](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=all)
 
-Trace aide les équipes à vérifier leurs chiffres, à tester une décision et à partager un plan d’action. Commencez par une question, un tableau ou une capture. Les outils locaux fonctionnent sans compte.
-
-Choisissez **Simuler** dans les exemples de l’accueil, puis **Analyser**. Sur 120 tickets en attente, avec 20 arrivées et 30 traitements par jour, il en resterait 70 après cinq jours. Passez à 45 traitements par jour sous la réponse pour tester la marge. Le calcul suppose des rythmes constants. **Reprendre ces chiffres** prépare une nouvelle question sans modifier le résultat initial.
+Sur l’accueil, choisissez **Planifier la charge**, puis **En local** et **Analyser**. Sur 120 tickets en attente, avec 20 arrivées et 30 traitements par jour, il en resterait 70 après cinq jours. Passez à 45 traitements par jour sous la réponse pour tester la marge. Le calcul suppose des rythmes constants. **Reprendre ces chiffres** prépare une nouvelle question sans modifier le résultat initial.
 
 Le **Guide IA**, en bas à droite, accompagne 14 parcours. Essayez « Je veux optimiser un processus », puis choisissez **Ouvrir l’outil**. Vous pouvez aussi préciser que vous voulez réduire les erreurs ou revoir les délais. Le guide repère les étapes visibles dans Trace. Vous seul confirmez que le problème est résolu. L’onglet retient l’outil et le numéro d’étape. **Me guider** fonctionne en local. **Demander à l’IA** transmet la question du guide et l’étape à Gemma 4 sur Cloudflare, sans les autres champs, les fichiers ni l’historique.
 
 **Contre-analyse** demande à GPT-OSS 120B d’identifier les hypothèses, une objection et la preuve qui pourrait faire changer la décision. Quand Trace reconnaît les volumes et le délai, le calcul local distingue le seuil acceptable de la première cadence insuffisante. L’IA choisit un risque à examiner et peut proposer une question qualitative. Si ce choix est inutilisable, Trace signale le recours au conseil local. Vérifiez le contenu avant envoi. Sous la réponse, téléchargez directement le PDF, le classeur Excel, le document Word ou la présentation PowerPoint. **Exporter la réponse** donne accès aux réglages avancés.
 
-Pour analyser votre situation, posez une question ou joignez un fichier. Choisissez **IA standard**, **IA approfondie**, **Contre-analyse** ou **En local**, puis **Analyser**. Retrouvez les autres fonctions dans [Tous les outils](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=toolbox).
+Pour votre propre analyse, posez une question ou joignez un fichier. Par défaut, **IA auto** choisit un modèle sur votre appareil. Vérifiez l’aperçu avant l’envoi ou choisissez vous-même le [mode d’analyse](#choisir-le-mode-danalyse). Retrouvez les autres fonctions dans [Tous les outils](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=toolbox).
 
 **Peut-on confirmer que 80 % des dossiers ont été résolus ?** Sur 100 dossiers ouverts au départ, 95 figurent dans le dernier relevé et 78 sont résolus. Il en manque cinq. Le taux de résolution est donc compris entre 78 % et 83 %. Dans l’exemple fictif, marquez deux des dossiers absents comme résolus pour voir le verdict changer. Vos propres données restent séparées.
 
-Pour vos fichiers, choisissez **Tous les outils → Comparer deux suivis**. Collez ou importez les deux tableaux du plus ancien au plus récent, puis vérifiez le sens des statuts. Modifiez l’objectif et affichez les dossiers à vérifier. L’objectif et le verdict sont repris dans le rapport. Le tableau de bord accepte aussi les données collées. Depuis l’accueil, l’import signale les cellules vides, les lignes répétées et les titres ambigus. Pour les gros tableaux, le nombre de lignes vérifiées est indiqué si le contrôle est partiel.
+Pour vos fichiers, ouvrez **Outils** et choisissez **Comparer deux suivis**. Collez ou importez les deux tableaux du plus ancien au plus récent, puis vérifiez le sens des statuts. Modifiez l’objectif et affichez les dossiers à vérifier. L’objectif et le verdict sont repris dans le rapport. Le tableau de bord accepte aussi les données collées. Depuis l’accueil, l’import signale les cellules vides, les lignes répétées et les titres ambigus. Pour les gros tableaux, le nombre de lignes vérifiées est indiqué si le contrôle est partiel.
+
+La comparaison précise combien de dossiers doivent être confirmés résolus ou encore ouverts pour trancher. Le curseur modifie uniquement le scénario. Les exports et la synthèse IA conservent les chiffres observés.
 
 Les fiches d’aide expliquent chaque geste. Les huit vidéos utilisent des captures de la vraie interface en français. Cliquez sur une étape pour revoir le passage ou suivez les consignes écrites sans lancer la vidéo. Les écrans de travail gardent le menu à portée de main. Le thème sombre utilise un fond noir.
 
@@ -210,15 +250,11 @@ Ouvrez [Compte et sauvegardes](https://trace.nurturingravioli64.chatgpt.site/?la
 
 [Confidentialité](https://trace.nurturingravioli64.chatgpt.site/privacy.html) · [Conditions d’utilisation](https://trace.nurturingravioli64.chatgpt.site/terms.html)
 
-**Aucun fichier n’est obligatoire.** Décrivez la situation, puis choisissez le traitement adapté.
-
-La comparaison précise combien de dossiers doivent être confirmés résolus ou encore ouverts pour trancher. Le curseur modifie uniquement le scénario. Les exports et la synthèse IA conservent les chiffres observés.
-
 ### Vérifier le résultat d’une action
 
 Dans **Projets**, ajoutez deux relevés datés puis choisissez **Contrôler les résultats**. Trace conserve les identifiants uniques ouverts au départ, même après plusieurs absences. Cliquez sur un dossier pour retrouver ses lignes sources. Si 12 dossiers sur 18 sont résolus, quatre restent ouverts et deux sont absents, le taux de résolution se situe entre 66,67 % et 77,78 %. Impossible de confirmer un objectif de 75 %. Deux brouillons séparent les relances des demandes de vérification. Aucun message ne part automatiquement.
 
-- **Intelligence** permet de tester un changement de délai, de comparer un indicateur à répartition constante, de mesurer un objectif ou d’estimer une charge de travail. Le masquage avant envoi est partiel. Relisez le contenu.
+- Dans **Simulations**, testez un changement de délai, comparez un indicateur à répartition constante, vérifiez un objectif ou estimez une charge de travail.
 - **Documents** propose 14 modèles modifiables et des brouillons locaux. L’export Word d’un bilan présente jusqu’à 50 lignes et cinq colonnes. Excel conserve la sélection complète. La transformation en document modifiable reprend le texte sans le tableau source. Markdown facilite la reprise dans Notion.
 - **Automatisations** permet de choisir une heure et un fuseau horaire. Ajoutez le rendez-vous à Google Agenda ou importez le fichier ICS dans un calendrier compatible. Ces copies restent indépendantes de Trace.
 - **Compte et sauvegardes** permet d’enregistrer un fichier chiffré ou une copie chiffrée de 10 Mo maximum sur le compte connecté. Conservez votre phrase secrète. La restauration crée des copies indépendantes des projets sans transférer les droits de partage.
@@ -238,13 +274,17 @@ Pour Google Sheets, utilisez un lien de publication CSV existant. Gardez les feu
 
 Les boutons de connexion OAuth dépendent de l’enregistrement de Trace auprès de chaque fournisseur. Les [instructions de configuration](docs/oauth.md) indiquent les adresses de retour et les secrets à renseigner sur le serveur.
 
+### Choisir le mode d’analyse
+
+- Le mode **IA auto** sélectionne Gemma 4 pour une image explicitement incluse ou une demande simple. Il privilégie GPT-OSS 120B pour les calculs et contraintes détectés, les textes longs ou les échanges précédents inclus.
+- **Double lecture** sollicite Gemma 4, puis GPT-OSS 120B pour vérifier sa réponse. Ce mode accepte uniquement du texte et peut consommer deux requêtes sur le quota partagé.
 - **En local** effectue certains calculs dans le navigateur. Essayez « Équipe A, 2 erreurs sur 10. Équipe B, 3 erreurs sur 90. Quel est le taux global ? » Si les groupes sont distincts et les critères identiques, le taux pondéré est de **5 %**, soit 5 erreurs sur 100 dossiers.
 - Pour **planifier la charge**, indiquez le nombre de jours travaillés et précisez si les nouvelles demandes sont incluses. Avec 800 dossiers et 100 arrivées par jour pendant 4 jours ouvrés, 5 personnes doivent traiter en moyenne **60 dossiers chacune par jour**, nouvelles demandes incluses.
-- **Analyser avec l’IA** utilise Gemma 4 pour les questions ouvertes, les bilans et les images. **Analyse approfondie** utilise GPT-OSS 120B pour le texte et les transcriptions. Les deux modèles passent par le même compte Cloudflare et partagent le quota quotidien. L’analyse approfondie en consomme davantage.
+- **IA standard** utilise Gemma 4 pour les questions ouvertes, les bilans et les images. **IA approfondie** utilise GPT-OSS 120B pour le texte et les transcriptions. **Contre-analyse** demande à GPT-OSS 120B de tester les hypothèses d’une décision. Les deux modèles passent par le même compte Cloudflare et partagent le quota quotidien. L’analyse approfondie en consomme davantage.
 
 ### Organiser le suivi en équipe
 
-Ouvrez **Nouveau projet** et ajoutez une première action, avec ou sans fichier. Pour suivre des dossiers dans le temps, joignez un tableau puis choisissez **Ajouter un relevé**. Commencez par le plus ancien. Vérifiez la date, les colonnes d’identifiant et de statut, l’échéance éventuelle et le sens des statuts. Le détail reste dans ce navigateur. Dans un bilan, **Utiliser dans la synthèse** permet de relire le texte et de sélectionner les actions à reprendre.
+Dans **Explorer**, choisissez **Nouveau projet** et ajoutez une première action, avec ou sans fichier. Pour suivre des dossiers dans le temps, joignez un tableau puis choisissez **Ajouter un relevé**. Commencez par le plus ancien. Vérifiez la date, les colonnes d’identifiant et de statut, l’échéance éventuelle et le sens des statuts. Le détail reste dans ce navigateur. Dans un bilan, **Utiliser dans la synthèse** permet de relire le texte et de sélectionner les actions à reprendre.
 
 **Partager** affiche les éléments à vérifier avant d’activer la synchronisation du nom, de l’objectif, de la synthèse, des actions et des commentaires. Les fichiers, les relevés détaillés, les bilans privés et l’historique des conversations restent hors du partage. Vérifiez les informations reprises dans le texte et les actions.
 
@@ -270,7 +310,7 @@ Joignez un PDF de 12 Mo maximum. Sélectionnez de 1 à 8 pages par extrait. Reli
 
 ### Captures et tableaux
 
-Joignez ou collez une capture PNG, JPEG ou WebP. Vérifiez le texte reconnu sur votre appareil, puis choisissez **Créer un tableau** pour contrôler les colonnes. Pour interpréter un graphique, cochez **Joindre aussi le visuel à l’IA**. Gemma 4 recevra une copie redimensionnée d’une seule image après confirmation.
+Joignez ou collez une capture PNG, JPEG ou WebP. Vérifiez le texte reconnu sur votre appareil, puis choisissez **Créer un tableau** pour contrôler les colonnes. Pour interpréter un graphique, cochez **Joindre aussi le visuel à l’IA**. En mode **IA auto** ou **IA standard**, Gemma 4 recevra une copie redimensionnée d’une seule image après confirmation. Les autres modes utilisent le texte de la capture.
 
 Importez un classeur XLSX ou un tableau CSV ou TSV. Demandez « Quels comptes sont encore bloqués 48 heures après un recours accepté ? » Vérifiez les colonnes et ouvrez chaque alerte pour retrouver les lignes sources. Exportez la sélection en CSV ou le rapport complet en HTML ou en PDF.
 
@@ -280,4 +320,4 @@ Par défaut, ce navigateur conserve les questions, les calculs et les réponses.
 
 Dans **Historique**, recherchez, reprenez, renommez ou supprimez un échange. Exportez une conversation en PDF, Word, Excel, PowerPoint ou TXT ou choisissez **Sauvegarder tout** pour conserver une copie JSON avant de changer d’appareil ou d’adresse du site. **Restaurer** ignore les conversations déjà présentes. Effacer les données du navigateur supprime l’historique local.
 
-Avant chaque envoi à l’IA, vérifiez les extraits et désactivez au besoin le contexte des deux derniers échanges en ligne. Le classeur reste local. Masquez les informations sensibles et protégez vos sauvegardes. Pour une installation locale, suivez les commandes ci-dessus depuis `trace/`. Le service d’IA en ligne est déployé séparément.
+Dans le chat, une seule confirmation autorise les deux envois de la double lecture. Dans les données envoyées pour la comparaison, le calcul local numérote les groupes G1, G2, etc. Les noms figurant dans la question ou les extraits peuvent toutefois être transmis. Relisez ces éléments et désactivez au besoin le contexte des deux derniers échanges en ligne. Le classeur reste local. Le masquage automatique est partiel. Retirez les informations sensibles et protégez vos sauvegardes. Pour une installation locale, suivez les commandes ci-dessus depuis `trace/`. Le service d’IA en ligne est déployé séparément.

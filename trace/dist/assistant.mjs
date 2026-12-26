@@ -1,26 +1,27 @@
-import {checkedReply} from './decision-guard.mjs'
+import {chooseModel,reviewInstruction} from './second-read.mjs'
+import {mixView,changeMix} from './mix-view.mjs'
+import {runReading} from './reading.mjs'
 import {shell} from './surface.mjs'
 import {historyUI} from './history.mjs'
 import {recognize} from './ocr.mjs'
 import {analyseTurn,prepareReview,estimate,trialResult,trialText} from './guidance.mjs'
 import {asTable,picture} from './context.mjs'
 import {brief} from './brief.mjs'
-const endpoint='https://trace-analysis.rayanbraccio.workers.dev/analyse'
 const $=q=>document.querySelector(q)
 
 export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal,note,refresh,visible=()=>true,paste,toTable,hasTables,controls}){
   let draft='',attachments=[],thread=[],working=null,contextOn=true,issue='',ocr=null,live=null
-  let deep=false,masked=false,offline=false,review=false,deferred=false
+  let auto=true,dual=false,second=false,deep=false,masked=false,offline=false,review=false,deferred=false
   const journal=historyUI({t,lang,esc,bt,ic,sq,modal,note,clear:reset,current:()=>thread,blocked:busy,unfinished:()=>!!draft.trim()||!!attachments.length,
     open:items=>{
-      thread=items;contextOn=true;review=!!items.at(-1)?.review;deep=!!items.at(-1)?.deep;offline=items.at(-1)?.online===false
+      thread=items;contextOn=true;dual=!!items.at(-1)?.dual;auto=!items.length;review=!dual&&!!items.at(-1)?.review;deep=!dual&&!!items.at(-1)?.deep;offline=items.at(-1)?.online===false
       refresh()
       if(items.length)$('#turn-'+(items.length-1)).scrollIntoView({block:'start'})
       else $('#prompt').focus()
     }})
   const examples=()=>[
     [t('Objectif atteint malgré des données manquantes ?','Did we reach our target with missing data?'),t('18 comptes au total. 12 actifs, 4 bloqués et 2 absents du fichier. Notre objectif est de 75 % de comptes actifs. Peut-on conclure ?','18 accounts in total. 12 active, 4 blocked and 2 missing. Our target is 75% active accounts. Can we conclude?')],
-    [t('La qualité a-t-elle progressé ?','Did quality improve?'),t('Semaine 1. Dossiers simples 98 conformes sur 100, dossiers complexes 90 conformes sur 100. Semaine 2. Dossiers simples 388 conformes sur 400, dossiers complexes 89 conformes sur 100. La qualité progresse-t-elle ?','Week 1. Simple cases 98 compliant out of 100, complex cases 90 compliant out of 100. Week 2. Simple cases 388 compliant out of 400, complex cases 89 compliant out of 100. Did quality improve?')],
+    [t('La qualité a-t-elle progressé ?','Did quality improve?'),t('La qualité progresse-t-elle ?\nDossiers simples : 38/40 puis 135/150\nDossiers complexes : 42/60 puis 30/50','Is quality improving?\nSimple cases: 38/40 then 135/150\nComplex cases: 42/60 then 30/50')],
     [t('Quand les 120 tickets seront-ils traités ?','When will we clear 120 tickets?'),t('Nous avons 120 tickets en attente. L’équipe en traite 30 par jour et en reçoit 20. Peut-on tout finir en 5 jours ?','We have 120 tickets pending. We handle 30 and receive 20 per day. Can we finish in 5 days?')],
     [t('Pourquoi les ventes ont-elles baissé ?','Why did sales fall?'),t('Notre chiffre d’affaires est passé de 120 000 € à 96 000 €. Comment expliquer cette baisse sans tirer de conclusion hâtive ?','Revenue fell from €120,000 to €96,000. What should I check before drawing conclusions?')],
     [t('Résumer les retards de livraison','Summarise late deliveries'),t('Sur 200 commandes, 18 sont en retard. Rédige un point pour mon équipe et propose deux actions pour demain.','Of 200 orders, 18 are late. Write a team update and suggest two actions for tomorrow.')]
@@ -32,7 +33,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     attachments=attachments.filter(x=>x!==a)
   }
   function reset(){
-    journal.reset();offline=false;deep=false;review=false;working?.abort();working=null
+    journal.reset();auto=true;dual=second=false;offline=false;deep=false;review=false;working?.abort();working=null
     attachments.slice().forEach(remove);draft='';issue='';thread=[];live=null;contextOn=true
   }
   const sources=()=>attachments.map(x=>x.text.trim()).filter(Boolean).join('\n\n')
@@ -69,7 +70,8 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     <div class="asked">${esc(x.q||t('Analyser les éléments joints','Analyse the attachments'))}
     ${x.src?`<section class="dataReview"><h3>${t('Sources utilisées','Sources used')}</h3><p>${esc(x.src)}</p></section>`:''}
     ${x.restored?`<small>${t('Échange restauré · sans les pièces jointes','Restored chat · attachments excluded')}</small>`:''}${x.picture&&!x.restored?`<small>${t('Image incluse','Image included')}</small>`:''}</div>
-    <div class="line">${brow(x.online?(x.review?t('Contre-analyse','Decision review')+' · GPT-OSS 120B':x.deep?'GPT-OSS 120B':'Gemma 4'):t('Analyse locale','On-device analysis'))}<time class="hint">${esc(new Date(x.at).toLocaleString(lang(),{dateStyle:'short',timeStyle:'short'}))}</time>${bt('copyreply:'+i,t('Copier','Copy'),'copy','small')}</div>
+    <div class="line">${brow(x.online?(x.dual?t('Double lecture','Double read'):x.review?t('Contre-analyse','Decision review')+' · GPT-OSS 120B':x.deep?'GPT-OSS 120B':'Gemma 4'):t('Analyse locale','On-device analysis'))}<time class="hint">${esc(new Date(x.at).toLocaleString(lang(),{dateStyle:'short',timeStyle:'short'}))}</time>${bt('copyreply:'+i,t('Copier','Copy'),'copy','small')}</div>
+    ${mixView(x,i,lang(),esc)}
     ${x.proof?`<aside class="proof"><strong>${t('Calcul local','Local calculation')}</strong><p>${esc(x.proof)}</p></aside>`:''}
     <div class="prose">${renderContent(x.answer)}</div>
     ${x.truncated?`<p class="issue">${t('Réponse écourtée. Demandez une version plus courte.','Shortened response. Request a more concise version.')}</p>`:''}
@@ -79,8 +81,8 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     </article>`
   }
   function composer(){
-    const mode=offline?'local':review?'review':deep?'deep':'ai'
-    const choices=[['ai',t('IA standard','Standard AI')],['deep',t('IA approfondie','In-depth AI')],['review',t('Contre-analyse','Decision review')],['local',t('En local','On device')]]
+    const mode=offline?'local':auto?'auto':dual?'dual':review?'review':deep?'deep':'ai'
+    const choices=[['auto',t('IA auto','Auto AI')],['dual',t('Double lecture','Double read')],['ai',t('IA standard','Standard AI')],['deep',t('IA approfondie','In-depth AI')],['review',t('Contre-analyse','Decision review')],['local',t('En local','On device')]]
     return `<section id="drop" class="composer prompt11">
       <label class="sr" for="prompt">${thread.length?t('Poursuivre l’analyse','Continue the analysis'):t('Votre question','Your question')}</label>
       <textarea id="prompt" rows="2" maxlength="6000" placeholder="${thread.length?t('Posez une question de suivi…','Ask a follow-up question…'):t('Ex. On a 120 tickets en attente. On en traite 30 et on en reçoit 20 par jour. Peut-on finir en 5 jours ?','E.g. We have 120 tickets pending. We handle 30 and receive 20 per day. Can we finish in 5 days?')}">${esc(draft)}</textarea>
@@ -90,7 +92,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
       <div id="assistIssue" class="issue" role="alert">${esc(issue)}</div>
       <div class="entryBar11">
       <div class="inputs11">${bt('upload',t('Joindre','Attach'),'clip','attach11',`title="PDF, Excel, CSV, TSV, PNG, JPG, WebP · 12 ${t('Mo','MB')}"`)}${bt('paste',t('Coller un tableau','Paste a table'),'table','paste11')}</div>
-      <div class="submit11">${working?`<span role="status" class="inline"><i class="spin"></i> ${t('Analyse…','Analysing…')}</span>${bt('cancel-ai',t('Annuler','Cancel'),'close','light')}`:`<select aria-label="${t('Mode d’analyse','Analysis mode')}" id="mode11" aria-describedby="modeHint11">${choices.map(([value,label])=>`<option value="${value}"${value===mode?' selected':''}>${label}</option>`).join('')}</select>${bt('analyse11',t('Analyser','Analyse'),'ai','primary',busy()?'disabled':'')}`}</div></div>
+      <div class="submit11">${working?`<span role="status" class="inline"><i class="spin"></i> ${dual?(second?t('2/2 · Vérification','2/2 · Reviewing'):t('1/2 · Analyse','1/2 · Analysing')):t('Analyse…','Analysing…')}</span>${bt('cancel-ai',t('Annuler','Cancel'),'close','light')}`:`<select aria-label="${t('Mode d’analyse','Analysis mode')}" id="mode11" aria-describedby="modeHint11">${choices.map(([value,label])=>`<option value="${value}"${value===mode?' selected':''}>${label}</option>`).join('')}</select>${bt('analyse11',t('Analyser','Analyse'),'ai','primary',busy()?'disabled':'')}`}</div></div>
     <section class="review13" id="review13" hidden aria-labelledby="reviewTitle13"></section>
     </section>
     <div class="chatInfo minor11">${journal.section()}
@@ -98,15 +100,17 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     ${hasTables()?bt('setup',t('Reprendre le contrôle de mes tableaux','Resume my table check'),'sheet','resume11'):''}`
   }
   function modeHint(){
+   if(auto)return t('Choix du modèle et données visibles avant envoi.','Review the model and data before sending.')
+   if(dual)return t('Gemma 4 répond, GPT-OSS 120B vérifie. Deux envois de texte après accord.','Gemma 4 answers, GPT-OSS 120B reviews. Two text requests on approval.')
    if(review)return t('L’IA cherche ce qui pourrait changer votre décision. Texte seul.','AI checks what could change your decision. Text only.')
    if(offline)return t('Calculs simples sur cet appareil, sans envoi.','Basic calculations on this device. No upload.')
    return deep?t('Texte seul. Vous confirmez avant l’envoi à l’IA.','Text only. You confirm before sending to AI.'):t('Vous confirmez avant tout envoi à l’IA.','You confirm before anything is sent to AI.')
   }
   function switchMode(value){
    const el=$('#mode11')
-   clearReview();offline=value==='local';review=value==='review';deep=review||value==='deep'
+   clearReview();auto=value==='auto';dual=value==='dual';offline=value==='local';review=value==='review';deep=review||value==='deep'
    if(el)el.value=value
-   if((deep||offline)&&attachments.some(a=>a.visual)){
+   if((deep||offline||dual)&&attachments.some(a=>a.visual)){
     attachments.forEach(a=>a.visual=false);redraw()
     note(t('Seul le texte de la capture sera analysé.','Only the screenshot text will be analysed.'))
    }
@@ -132,6 +136,12 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
   function status(msg){
     issue=msg
     if($('#assistIssue'))$('#assistIssue').textContent=msg
+  }
+  function resizePrompt(){
+    const el=$('#prompt')
+    if(!el)return
+    el.style.height='auto'
+    el.style.height=Math.min(el.scrollHeight+3,210)+'px'
   }
   function redraw(){
     clearReview()
@@ -182,25 +192,32 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     const q=draft.trim(),src=sources(),pic=!masked&&attachments.find(a=>a.visual)
     if(!q&&!src&&!pic&&!attachments.some(a=>a.visual)){status(t('Écrivez votre question ou ajoutez une source lisible.','Enter a question or a readable source.'));$('#prompt').focus();return}
     const previous=contextOn&&thread.at(-1)?.online?thread.at(-1):null
-    if(deep&&pic){status(t('Pour joindre le visuel, choisissez « IA standard ».','Select Standard AI to include the image.'));return}
+    if((deep||dual)&&pic){status(t('Pour joindre le visuel, choisissez « IA standard ».','Select Standard AI to include the image.'));return}
     const request=prepareReview({q,src,lang:lang(),deep,review,history:history(),masked,previous})
     const {data,question,instruction}=request
+    const route=auto?chooseModel({q:data.question,src:data.transcript,history:data.history,hasImage:!!pic,proof:data.proof}):null
+    if(route)data.deep=route.deep
+    const why=route?.reason==='complex'?t('Analyse approfondie pour les chiffres ou les contraintes.','In-depth analysis for numbers or constraints.'):route?.reason==='image'?t('Modèle avec lecture d’image.','Image-capable model.'):''
+    if(dual&&new TextEncoder().encode(JSON.stringify(data)).length>12800){
+      status(t('Pour une double lecture, réduisez le texte ou désactivez les derniers échanges.','For a double read, shorten the text or remove recent exchanges.'));return
+    }
     if(new TextEncoder().encode(JSON.stringify(data)).length>17300){
       status(t('Texte trop long pour l’IA. Réduisez le texte ou désactivez les derniers échanges.','Too much text. Shorten it or turn off conversation history.'));return
     }
     const area=$('#review13')
     if(!area||!visible())return
-    live={...request,pic,area}
+    live={...request,pic,area,dual}
     const block=(name,body)=>body?`<section class="dataReview"><h3>${name}</h3><p>${esc(body)}</p></section>`:''
     area.innerHTML=`<h2 tabindex="-1" id="reviewTitle13">${t('Avant l’envoi','Before sending')}</h2>
-      <p>${deep?'GPT-OSS 120B':'Gemma 4'} ${t('sur Cloudflare recevra votre demande et les éléments indiqués ici. Retirez les informations confidentielles.','on Cloudflare will receive your request and the items shown here. Remove confidential information.')}</p>
+      <p>${dual?t('Deux envois sur Cloudflare après votre accord. Gemma 4 analyse votre demande. GPT-OSS 120B reçoit ensuite les mêmes éléments et la première réponse pour la vérifier.','After approval, two requests go to Cloudflare. Gemma 4 analyses the request. GPT-OSS 120B then receives the same inputs and the first answer for review.'):(why?why+' ':'')+(data.deep?'GPT-OSS 120B':'Gemma 4')+t(' sur Cloudflare recevra votre demande et les éléments ci-dessous.',' on Cloudflare will receive your request and the items below.')} ${t('Retirez les informations confidentielles.','Remove confidential information.')}</p>
       <label class="inline"><input type="checkbox" id="mask-request" ${masked?'checked':''}>${t('Masquer les coordonnées et identifiants détectés','Mask detected contact details and IDs')}</label>
       ${masked?`<p class="hint">${t('Image retirée. Vérifiez le masquage, notamment les noms et les chiffres.','Image excluded. Check masking, especially names and numbers.')}</p>`:''}
       ${masked?block(t('Question masquée','Masked question'),question):''}
       ${block(t('Texte joint','Attached text'),data.transcript)}${block(t('Calcul local','Local calculation'),data.proof)}${block(t('Contexte récent','Recent context'),data.history)}
-      ${block(t('Consigne de contre-analyse','Review instruction'),instruction)}
+      ${block(t('Consigne d’analyse','Analysis instruction'),instruction)}
+      ${dual?block(t('Consigne de vérification','Second review instruction'),reviewInstruction(data.lang)):''}
       ${pic?`<p>${t('Visuel inclus','Visual included')}</p><img src="${pic.url}" alt="${esc(pic.name)}">`:''}
-      <div class="end">${bt('edit13',t('Modifier','Edit'),'edit','light')}${bt('confirm-ai',t('Envoyer et analyser','Send and analyse'),'ai','primary',!question&&!data.transcript&&!pic?'disabled':'')}</div>`
+      <div class="end">${bt('edit13',t('Modifier','Edit'),'edit','light')}${bt('confirm-ai',dual?t('Lancer les deux lectures','Run both reads'):t('Envoyer et analyser','Send and analyse'),'ai','primary',!question&&!data.transcript&&!pic?'disabled':'')}</div>`
     area.hidden=false
     $('#reviewTitle13').focus({preventScroll:true})
     area.scrollIntoView({block:'nearest'})
@@ -220,26 +237,27 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
   }
   async function send(){
     if(!live||working||!visible()||live.area!==$('#review13')||live.area.hidden)return
-    const {pic,data,question,scenario,guarded,review:isReview}=live
+    const {pic,data,question,scenario,guarded,review:isReview,dual:pair}=live
+    second=false
     clearReview()
     const controller=new AbortController()
     working=controller
     issue='';refresh();$('#drop').scrollIntoView({block:'center'})
-    const timeout=setTimeout(()=>controller.abort(),data.deep?75000:55000)
     let err
     try{
       if(pic){
         try{data.image=await picture(pic.file)}catch{throw Error('pic')}
       }
-      const result=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:controller.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error'})
-      const json=await result.json()
-      if(!result.ok)throw Error(json.error||String(result.status))
-      if(!json.answer||typeof json.answer!=='string')throw Error('empty')
-      if(controller===working)addTurn({online:true,deep:data.deep,review:isReview,scenario,q:question,src:data.transcript,picture:!!pic,proof:data.proof,answer:checkedReply(json.answer,{guarded,review:isReview,lang:data.lang}),truncated:json.truncated})
+      const response=await runReading({data,review:isReview,guarded,dual:pair},controller.signal,()=>{
+        if(controller!==working)return
+        second=true
+        const caption=$('#drop .submit11 [role=status]')
+        if(caption)caption.textContent=t('2/2 · Vérification','2/2 · Reviewing')
+      })
+      if(controller===working)addTurn({online:true,...response,review:isReview,scenario,q:question,src:data.transcript,picture:!!pic,proof:data.proof})
     }catch(e){
       err=({day:t('Quota quotidien atteint.','Daily quota reached.'),minute:t('Trop de demandes. Réessayez dans une minute.','Too many requests. Retry in a minute.'),pic:t('Image illisible. Recadrez-la.','Cannot read image. Try cropping it.'),'422':t('Réduisez le texte ou la taille de l’image.','Shorten the text or reduce the image size.')})[e.message]||t('IA en ligne indisponible. Réessayez ou choisissez l’analyse locale.','Online AI unavailable. Retry or use on-device analysis.')
     }finally{
-      clearTimeout(timeout)
       if(working===controller){working=null;issue=err||'';if(!visible()){deferred=true;return}refresh();$('#drop').scrollIntoView({block:'center'})}
     }
   }
@@ -286,8 +304,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
         if(busy())break
         clearReview()
         if(draft.trim()&&!examples().some(([,s])=>s===draft)){note(t('Videz le texte pour essayer un exemple.','Clear your text to try an example.'));break}
-        if(!attachments.length)switchMode(+x===4?'ai':'local')
-        $('#offer13')?.remove();draft=examples()[+x][1];$('#prompt').value=draft;$('#prompt').focus();status('');break
+        $('#offer13')?.remove();draft=examples()[+x][1];$('#prompt').value=draft;$('#prompt').focus();resizePrompt();status('');break
       case 'copyreply':{
         const r=thread[+x],v=[r.proof,r.answer].filter(Boolean).join('\n\n').replace(/^#{1,4} /gm,'').replaceAll('**','')
         ;(async()=>{try{await navigator.clipboard.writeText(v);note(t('Réponse copiée','Answer copied'))}catch{modal(t('Copier le texte','Copy text'),`<div class="paste"><textarea readonly rows="10">${esc(v)}</textarea></div>`);$('#dialog textarea').select()}})()
@@ -306,16 +323,17 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
       return
     }
     if(f.matches('#prompt,[data-content],#useContext,#mode11,[data-visual]'))clearReview()
+    if(f.matches('input[data-split15]'))changeMix(f,lang())
     if(f.id==='rate13'){
       $('#result13').textContent=trialResult(thread.at(-1)?.scenario,f.valueAsNumber,t)
       $('[data-act=trial13]').disabled=!estimate(thread.at(-1)?.scenario,f.valueAsNumber)
     }
-    if(f.id==='prompt'){delete f.dataset.trial;draft=f.value;status('')}
+    if(f.id==='prompt'){delete f.dataset.trial;draft=f.value;resizePrompt();status('')}
     if(f.dataset.content!=null){attachments[+f.dataset.content].text=f.value;status('')}
     if(f.id==='useContext')contextOn=f.checked
     if(f.id==='mode11')switchMode(f.value)
     if(f.dataset.visual!=null){
-      if(f.checked&&(deep||offline)){switchMode('ai');note(t('Image jointe. Gemma 4 lira le visuel.','Image attached. Gemma 4 will read it.'))}
+      if(f.checked&&(deep||offline||dual)){switchMode('ai');note(t('Image jointe. Gemma 4 lira le visuel.','Image attached. Gemma 4 will read it.'))}
       attachments.forEach((v,i)=>v.visual=(i===+f.dataset.visual&&f.checked))
       document.querySelectorAll('[data-visual]').forEach(x=>x.checked=attachments[+x.dataset.visual].visual)
       if(f.checked&&attachments.filter(a=>a.file).length>1)note(t('Un seul visuel à la fois. Le texte des autres images reste inclus.','One visual at a time. Text from other images stays included.'))
@@ -324,7 +342,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&live&&visible()){clearReview();$('#prompt').focus()};if(e.target.id==='prompt'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();submit()}})
   function lock(){
     journal.status()
-    if(!working)return
+    if(!working){if(draft)resizePrompt();return}
     document.querySelectorAll('#drop button:not([data-act=cancel-ai]), #drop textarea,#drop input,#drop select').forEach(x=>x.disabled=true)
   }
   return {home,lock,dispatch,attach,reset,clearReview,deferred:()=>deferred,inChat:()=>!!thread.length,draft:()=>draft,has:()=>!!(thread.length||attachments.length||draft),pending:()=>!!working}

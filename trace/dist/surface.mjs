@@ -1,4 +1,4 @@
-export const mark=`<svg viewBox="0 0 362 92" fill="currentColor" role="img" aria-label="Trace" xmlns="http://www.w3.org/2000/svg"><path d="M0 22H14V0H37V22H79V33Q88 16 117 21L109 44Q82 37 81 62V90H58V42H37V62Q37 76 54 69V89Q14 99 14 67V42H0Z"/><path fill-rule="evenodd" d="M174 22H197V90H174V83Q167 92 152 92C107 92 108 20 152 20Q166 20 174 29ZM158 40C137 40 137 72 158 72C180 72 180 40 158 40Z"/><path d="M277 33L262 47C250 33 229 39 229 56C229 73 249 79 262 65L277 79C256 104 206 92 206 56C206 19 255 8 277 33Z"/><path fill-rule="evenodd" d="M361 62H309Q315 80 341 69L355 82C335 102 285 92 285 56C285 7 367 7 361 62ZM309 49H338C334 32 313 32 309 49Z"/></svg>`
+export const mark=`<svg viewBox="0 0 202 49" role="img" aria-label="Trace" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5 2h10v9h17l-5 8H15v13q0 7 7 7h7v8H18Q5 47 5 34V19H0v-8h5ZM34 11h10v6q4-6 13-6h5l-5 9h-4q-9 0-9 10v17H34Z"/><path fill-rule="evenodd" d="M91 11h10v36H91v-4q-4 5-12 5c-11 0-19-8-19-19 0-11 8-19 19-19q8 0 12 5ZM70 29c0 6 4 11 11 11 6 0 10.5-5 10.5-11S87 18 81 18c-7 0-11 5-11 11Z"/><path d="M147 24h-10q-2.7-6-10-6c-6 0-10 5-10 11s4 11 10 11q7 0 10-6h10q-3 14-20 14c-12 0-20.5-8-20.5-19S115 10 127 10q16 0 20 14Z"/><path fill-rule="evenodd" d="M191 32h-30c1 5 5 8.5 11 8.5 4 0 7-1.6 9-4.5h10q-4 12-19 12c-12 0-21-7.5-21-19 0-11 8-19 20.5-19S192 19 191 32Zm-30-7h20q-1.5-7.5-10-7.5t-10 7.5Z"/><path d="M195 39h7v8h-11Z" fill="var(--violet14,currentColor)"/></svg>`
 import {toolArt} from './vivid.mjs'
 
 // A single, fictional case. Its graphic uses the same counts as the review.
@@ -25,23 +25,23 @@ export function previewCase(t,bt,ic){
 export function shell({t,bt,composer}){
  const sample=(id,art,name,detail)=>bt('example:'+id,`${toolArt(art)}<span><b>${name}</b><small>${detail}</small></span>`,'','example13')
  return `<div class="hub startHub desk11 focus13 home14">
- <div class="welcome14">
-   <div class="cover14"><h1 id="startTitle11">${t('Vos résultats <span>progressent-ils</span> <em>vraiment ?</em>','Are your results <span>really</span> <em>improving?</em>')}</h1>
-   <div class="heroArt14" aria-hidden="true"><img src="trace-glass.webp" width="920" height="613" alt="" fetchpriority="high"></div></div>
-   <p>${t('Comparez deux périodes et découvrez ce que la moyenne cache. Trace vous montre où agir et quoi vérifier au prochain bilan.','Compare two periods to see what the average hides. Trace shows you where to act and what to check next time.')}</p>
-   <div class="heroActions14">${bt('impact',t('Comparer mes résultats','Compare my results'),'','primary')}${bt('impact-sample',t('Voir un exemple','See an example'),'','light')}</div>
- </div>
+ <section class="lead15" aria-labelledby="startTitle11">
+ <div class="leadText15"><h1 id="startTitle11">${t('Quelle décision<br><em>préparez-vous ?</em>','What’s your<br><em>next decision?</em>')}</h1>
+ <p>${t('Comparez deux périodes, simulez la charge de travail ou sollicitez deux IA.','Compare two periods, forecast team workload or ask for a second AI opinion.')}</p>
+ <div class="leadActions15">${bt('impact',t('<span>Comparer<span class="labelLong15"> mes résultats</span></span>','<span>Compare<span class="labelLong15"> my results</span></span>'),'impact','leadLink15')}${bt('impact-sample',t('Voir un exemple','See an example'),'','sampleLink15')}</div></div>
+ <div class="field15" aria-hidden="true"><canvas id="signal15"></canvas></div>
+ </section>
  <div id="dueReviews" hidden></div>
- <div id="saved14"></div>
  <section class="entry11" aria-labelledby="ask14">
- <h2 id="ask14">${t('Posez une question à Trace','Ask Trace a question')}</h2>
+ <h2 id="ask14" class="sr">${t('Posez une question à Trace','Ask Trace a question')}</h2>
  <div class="startChatBox">${composer}</div></section>
  <section class="try13" aria-labelledby="tryTitle13">
- <h2 id="tryTitle13">${t('Questions à essayer','Questions to try')}</h2>
- <div>${sample(0,'dashboard',t('Analyser','Analyse'),t('Objectif atteint ?','Did we hit our target?'))}
- ${sample(2,'sim-tab:capacity',t('Simuler','Simulate'),t('Peut-on finir à temps ?','Can we finish on time?'))}
+ <h2 id="tryTitle13">${t('Essayer avec un exemple','Start with an example')}</h2>
+ <div>${sample(1,'impact',t('Mesurer la qualité','Review quality'),t('Que cache la moyenne ?','What does the average hide?'))}
+ ${sample(2,'sim-tab:capacity',t('Planifier la charge','Plan workload'),t('Peut-on finir à temps ?','Can we finish on time?'))}
  ${sample(4,'documents',t('Préparer un bilan','Draft an update'),t('Que dire à l’équipe ?','What should I tell the team?'))}</div>
  </section>
+ <div id="saved14"></div>
  <section id="recentProjects"></section>
  <section id="recentArea" hidden><div class="sectionTop"><h2>${t('Analyses récentes','Recent analyses')}</h2>${bt('log-open',t('Historique','History'),'history','small')}</div><div id="recentChats"></div></section>
  </div>`

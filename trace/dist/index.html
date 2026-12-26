@@ -9,7 +9,7 @@
 <script>try{const theme=localStorage.getItem('trace.theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=theme;document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#000000':'#ffffff'}catch{}</script>
 <link rel="manifest" href="trace.webmanifest">
 <title>Trace · Analyse de données et aide à la décision</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.svg?v=151" type="image/svg+xml">
 <link rel="preload" href="fonts/inter-bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="fonts/inter.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -33,46 +33,58 @@
 <link rel="stylesheet" href="practice.css">
 <link rel="stylesheet" href="backup-login.css">
 <link rel="stylesheet" href="flow.css">
-<link rel="stylesheet" href="black.css?v=14.1">
+<link rel="stylesheet" href="black.css?v=151">
 <link rel="stylesheet" href="quality.css">
 <link rel="stylesheet" href="reconcile.css">
 <link rel="stylesheet" href="decision.css">
 <link rel="stylesheet" href="workspace11.css">
 <link rel="stylesheet" href="focus.css">
-<link rel="stylesheet" href="vivid.css?v=14.1">
-<link rel="stylesheet" href="sim14.css?v=14.1">
-<link rel="stylesheet" href="identity.css?v=14.1">
-<link rel="stylesheet" href="impact.css?v=14.1">
+<link rel="stylesheet" href="vivid.css?v=151">
+<link rel="stylesheet" href="sim14.css?v=151">
+<link rel="stylesheet" href="identity.css?v=151">
+<link rel="stylesheet" href="impact.css?v=151">
+<link rel="stylesheet" href="studio15.css?v=151">
 <script type="importmap">
 {
   "imports": {
-    "./app.mjs": "./app.mjs?v=14.1",
-    "./coach-progress.mjs": "./coach-progress.mjs?v=14.1",
-    "./coach-routes.mjs": "./coach-routes.mjs?v=14.1",
-    "./coach.mjs": "./coach.mjs?v=14.1",
-    "./impact-data.mjs": "./impact-data.mjs?v=14.1",
-    "./impact-desk.mjs": "./impact-desk.mjs?v=14.1",
-    "./impact.mjs": "./impact.mjs?v=14.1",
-    "./learning.mjs": "./learning.mjs?v=14.1",
-    "./simulation.mjs": "./simulation.mjs?v=14.1",
-    "./surface.mjs": "./surface.mjs?v=14.1",
-    "./toolbox.mjs": "./toolbox.mjs?v=14.1",
-    "./tools.mjs": "./tools.mjs?v=14.1",
-    "./vivid.mjs": "./vivid.mjs?v=14.1"
+    "./app.mjs": "./app.mjs?v=151",
+    "./coach-progress.mjs": "./coach-progress.mjs?v=151",
+    "./coach-routes.mjs": "./coach-routes.mjs?v=151",
+    "./coach.mjs": "./coach.mjs?v=151",
+    "./impact-data.mjs": "./impact-data.mjs?v=151",
+    "./impact-desk.mjs": "./impact-desk.mjs?v=151",
+    "./impact.mjs": "./impact.mjs?v=151",
+    "./learning.mjs": "./learning.mjs?v=151",
+    "./simulation.mjs": "./simulation.mjs?v=151",
+    "./surface.mjs": "./surface.mjs?v=151",
+    "./toolbox.mjs": "./toolbox.mjs?v=151",
+    "./tools.mjs": "./tools.mjs?v=151",
+    "./vivid.mjs": "./vivid.mjs?v=151",
+    "./context.mjs": "./context.mjs?v=151",
+    "./assistant.mjs": "./assistant.mjs?v=151",
+    "./archive.mjs": "./archive.mjs?v=151",
+    "./lessons.mjs": "./lessons.mjs?v=151",
+    "./launcher.mjs": "./launcher.mjs?v=151",
+    "./signal.mjs": "./signal.mjs?v=151",
+    "./reading.mjs": "./reading.mjs?v=151",
+    "./second-read.mjs": "./second-read.mjs?v=151",
+    "./guidance.mjs": "./guidance.mjs?v=151",
+    "./mix-view.mjs": "./mix-view.mjs?v=151",
+    "./cohort-proof.mjs": "./cohort-proof.mjs?v=151"
   }
 }
 </script>
-<link rel="modulepreload" href="app.mjs?v=14.1">
+<link rel="modulepreload" href="app.mjs?v=151">
 <script type="module">
 const main=document.getElementById('main')
 const fr=new URLSearchParams(location.search).get('lang')==='fr'||(!location.search.includes('lang=')&&navigator.language.startsWith('fr'))
 const delay=setTimeout(()=>{if(!main.childElementCount)main.textContent=fr?'Ouverture de Trace…':'Opening Trace…'},1100)
-try{await import('./app.mjs?v=14.1')}catch(error){
+try{await import('./app.mjs?v=151')}catch(error){
  // A deployment can reach the browser during the initial module download.
  // Retry a failed network import once, before the user has entered anything.
  if(!main.childElementCount&&error instanceof TypeError&&/fetch|import|module|network/i.test(String(error.message))){
    try{
-     const flag='trace.retry.14.1'
+     const flag='trace.retry.151'
      if(!sessionStorage.getItem(flag)){
        sessionStorage.setItem(flag,'1')
        location.reload()

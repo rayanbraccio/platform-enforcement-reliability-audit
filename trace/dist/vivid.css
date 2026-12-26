@@ -1,26 +1,31 @@
-/* Directional lighting and pigment live inside the SVG. Reset inherited stroke
-   so line icons and solid illustrated icons can share the same buttons. */
-body svg.vivid14,body svg.art14{display:block;flex:none;stroke:none;pointer-events:none;overflow:visible}
+/* The paths own their paint. Each mark follows the surrounding text colour
+   so the dark, light and keyboard-focus states stay in sync. */
+body svg.vivid14,body svg.art14{display:block;flex:none;fill:none;stroke:none;pointer-events:none;overflow:visible}
 body .icon.vivid14{stroke:none;fill:none}
-body svg.art14{filter:drop-shadow(0 3px 4px #36236712)}
-#bar .railItem>.vivid14,#dialog.navDrawer .railItem>.vivid14{width:23px;height:23px;flex-shrink:0}
-#bar .railBase .railItem>.vivid14{width:21px;height:21px}
-#bar .actions9 [data-act="vault-open"]{padding:0;background:transparent;border:0;border-radius:50%;box-shadow:none}
-#bar .actions9 [data-act="vault-open"] .vivid14{width:35px;height:35px}
-#bar .actions9 [data-act="theme"] .vivid14{width:22px;height:22px}
+body svg.art14{color:var(--ink);--draftAccent:var(--violet14,currentColor)}
+body svg.draft15-mint{--draftAccent:var(--tone14,currentColor)}
+body svg.draft15-coral{--draftAccent:var(--coral14,currentColor)}
+.art14 .accent15{color:var(--draftAccent)}
+.vivid14 .accent15{color:var(--violet14,currentColor)}
+.primary .vivid14 .accent15{color:inherit}
+#bar .railItem>.vivid14,#dialog.navDrawer .railItem>.vivid14{width:21px;height:21px;flex-shrink:0}
+#bar .railBase .railItem>.vivid14{width:20px;height:20px}
+#bar .actions9 [data-act="vault-open"]{padding:0;background:transparent;border:0;border-radius:50%;box-shadow:none;color:var(--ink)}
+#bar .actions9 [data-act="vault-open"] .vivid14{width:26px;height:26px}
+#bar .actions9 [data-act="theme"] .vivid14{width:21px;height:21px}
 #bar .deskBar .actions9 .watchFilm{border-color:transparent;box-shadow:none}
 #bar .actions9 .watchFilm .vivid14{width:22px;height:22px}
-#coach13 .v14-coach{width:27px;height:27px}
-button.primary .v14-ai path:first-of-type,button.primary .v14-ai path:nth-of-type(3){fill:white}
+#coach13 .v14-coach{width:22px;height:22px}
+body button:not(:is(.lessonPrev,.lessonNext,.learnPrev,.learnNext)) .v14-arrow{display:none}
 @media(max-width:835px){
  #bar .deskBar .actions9 .watchFilm{padding:4px;justify-content:center}
- #bar .actions9 .watchFilm .vivid14{width:29px;height:29px}
- #bar .actions9 [data-act="vault-open"] .vivid14{width:33px;height:33px}
+ #bar .actions9 .watchFilm .vivid14{width:23px;height:23px}
+ #bar .actions9 [data-act="vault-open"] .vivid14{width:26px;height:26px}
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .railItem .vivid14,.actions9 .vivid14,.tool11 .art14{transition:transform .22s cubic-bezier(.27,.75,.22,1)}
- .railItem:hover .vivid14,.actions9 button:hover .vivid14{transform:translateY(-1px) scale(1.075)}
- .tool11:hover .art14{transform:translateY(-2px) rotate(-4deg)}
+ .railItem .vivid14,.actions9 .vivid14,.tool11 .art14{transition:color .18s ease,transform .28s cubic-bezier(.27,.75,.22,1)}
+ .railItem:hover .vivid14,.actions9 button:hover .vivid14{color:var(--violet14)}
+ .tool11:hover .art14{transform:translateY(-2px)}
 }
 
 /* A single end-aligned, nonverbal disclosure affordance. Native details and
@@ -68,5 +73,5 @@ body details>summary:focus-visible{outline:2px solid var(--blue);outline-offset:
  body select:not([multiple]){appearance:auto;background-image:none!important;padding-right:8px!important}
  body details>summary::after{content:"+";display:grid;place-items:center}
  body details[open]>summary::after{content:"−"}
- body .vivid14{forced-color-adjust:none}
+ body svg.vivid14 .accent15,body svg.art14 .accent15{color:inherit}
 }

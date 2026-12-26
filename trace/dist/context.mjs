@@ -1,3 +1,4 @@
+import {cohortProof} from './cohort-proof.mjs'
 import {audit} from './assurance.mjs'
 import {brief} from './brief.mjs'
 import {workload,clarifyDaily} from './workload-followup.mjs'
@@ -6,6 +7,8 @@ import {numeric,normalize} from './data.mjs'
 // Only a single, explicit target change can inherit a previous cohort.
 // No answer from a generative model is ever parsed as source evidence.
 export function calc(text,lang='fr',previous=''){
+  const grouped=cohortProof(text,lang)
+  if(grouped)return grouped
   const flow=workload(text,lang,previous)
   if(flow)return flow
   let b

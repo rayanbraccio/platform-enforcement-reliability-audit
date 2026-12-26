@@ -1,203 +1,126 @@
-// Trace's two illustration scales. Navigation symbols are drawn at 24 units.
-// Larger objects keep their own depth, highlights and surfaces at 96 units.
-const pigments={
-  iris:'c7c0ff 8770ff 583be9', grape:'9e82ff 633bf0 352085',
-  tide:'b1fff2 43e2cc 0aa5a0', sea:'47e2df 0bb7bf 1168a6',
-  poppy:'ffb682 ff755d f63c67', peach:'ffe2a4 ffa962 fa644d',
-  lemon:'fff8c4 ffd25c ff9d33', sky:'aae9ff 6ea5ff 3564f6',
-  night:'5e5eab 333368 171242', pearl:'ffffff f7f5ff c8c7fb',
-  ice:'e3feff a0f9f8 50b5ff', lilac:'ffd6f2 d096ff 9856ff',
-  leaf:'b9ffe2 42daa1 00a377', pine:'37cfaf 06a181 046057',
-  gold:'c47239 f68629 ffbd3b', rose:'ed4f99 ac4784 8f335f',
-  plum:'806ae3 6840d3 3c2892', paper:'ffffff ffffff e0e1fc'
-}
-let serial=0
-function draw(size,name,paint){
- const prefix='tr14'+(++serial)+'-'
- const defs=new Map()
- function ink(tone){
-  if(!Object.hasOwn(pigments,tone))return tone
-  if(!defs.has(tone)){
-   const stops=pigments[tone].split(' ').map((color,i)=>`<stop offset="${i/2}" stop-color="#${color}"/>`).join('')
-   defs.set(tone,`<linearGradient id="${prefix+tone}" x1=".25" y1="0" x2=".68" y2="1">${stops}</linearGradient>`)
-  }
-  return 'url(#'+prefix+tone+')'
- }
- const p=(d,tone,opacity=1)=>`<path fill="${ink(tone)}" opacity="${opacity}" d="${d}"/>`
- const r=(x,y,w,h,rx,tone,opacity=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${ink(tone)}" opacity="${opacity}"/>`
- const c=(x,y,rad,tone,opacity=1)=>`<circle cx="${x}" cy="${y}" r="${rad}" fill="${ink(tone)}" opacity="${opacity}"/>`
- const l=(d,tone,width,opacity=1)=>`<path fill="none" stroke="${ink(tone)}" stroke-width="${width}" opacity="${opacity}" d="${d}"/>`
- const g=(transform,...items)=>`<g transform="${transform}">${items.join('')}</g>`
- const art=paint({p,r,c,l,g}),small=size===24,px=small?24:64
- const classes=small?'icon vivid14 v14-'+name:'art14'
- return `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="${classes}" viewBox="0 0 ${size} ${size}" width="${px}" height="${px}" stroke="none" stroke-linecap="round" stroke-linejoin="round">${defs.size?'<defs>'+[...defs.values()].join('')+'</defs>':''}${art}</svg>`
-}
+// Fixed, decorative SVG assets. All paths are app-owned, and no user content
+// is interpolated into the returned SVG. Each host button names its action.
+const trace='M3.3 3.5H23L21.5 6.5H1.8ZM1 8.5H12L9 21H5.7L8 11.5H.25ZM14.25 8.5H20.5L19 11.5H16.8L14.5 21H11.25Z'
+const path=(d,attr='')=>`<path d="${d}"${attr}/>`
+const solid=(d,opacity=1)=>path(d,` fill="currentColor" stroke="none" opacity="${opacity}"`)
+const dot=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="currentColor" stroke="none"/>`
+const ring=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}"/>`
+const colour=content=>`<g class="accent15">${content}</g>`
+const rounded=(x,y,w,h,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`
+const repeat=(n,part)=>Array.from({length:n},(_,i)=>part(i)).join('')
+const svg=(classes,size,px,content)=>`<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="${classes}" viewBox="0 0 ${size} ${size}" width="${px}" height="${px}"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="${size===24?1.65:2.7}">${content}</g></svg>`
 
-function spark(p,x,y,s,tone){
- return p(`M${x} ${y-s}q${s*.14} ${s*.86} ${s} ${s}q-${s*.86} ${s*.14} -${s} ${s}q-${s*.14} -${s*.86} -${s} -${s}q${s*.86} -${s*.14} ${s} -${s}Z`,tone)
-}
-function links({g,l}){
- const left='M9.8 7.4H5.9a4.6 4.6 0 0 0 0 9.2h3.9'
- const right='M14.2 7.4h3.9a4.6 4.6 0 0 1 0 9.2h-3.9'
- return g('rotate(-45 12 12)',l(left,'sea',3.3),l(right,'iris',3.3),l('M7.8 12h8.4','#a17dff',3.2))
-}
+// The small set is built on a 24-unit grid. Open contours and separated
+// terminals distinguish related destinations even at menu size.
+const weave=solid(trace)
+const link=path('M10 7.3 13 4.3A4.74 4.74 0 0 1 19.7 11l-3 3M14 16.7l-3 3A4.74 4.74 0 0 1 4.3 13l3-3M8.7 15.3l6.6-6.6')
+const layer=path('m2.5 7.6 9.5-5 9.5 5-9.5 5zM2.5 12l9.5 5 9.5-5M2.5 16.4l9.5 5 9.5-5')
+const clock=ring(12,12,9.3)+path('M12 6.5V12l4 2.4')
+const profile=ring(12,8.4,3.8)+path('M4.6 20a7.85 6 0 0 1 14.8 0')
+const account=ring(12,12,9.7)+ring(12,9.3,3.1)+path('M5.7 19.2C6.5 16.3 8.9 15 12 15s5.5 1.3 6.3 4.2')
+const panel=rounded(2.5,4,19,16,2.4)+path('M9 4v16')+solid('M5 7h1.6v3H5z')
+const table=rounded(2.5,4,19,16,2.3)+path('M2.5 9.5h19M9.5 9.5V20M2.5 14.8h19')
+const copy=rounded(8,8,13,13,2.2)+path('M4 15.5q-1-.3-1-2V5.2Q3 3 5.2 3h8.3q1.7 0 2 1')
+const shield=path('M12 2.5c2.6 1.6 5.3 2.7 8.3 3.2v5.1c0 5.3-3.1 8.7-8.3 11-5.2-2.3-8.3-5.7-8.3-11V5.7c3-.5 5.7-1.6 8.3-3.2Z')+path('m8.6 12 2.3 2.3 4.7-5')
+const launch=solid('M9.5 6.9v10.2l8.4-5.1Z')
+const file=path('M5 4.5q0-2 2-2h7l5 5v12q0 2-2 2H7q-2 0-2-2ZM14 2.5V8h5')
+const settings=path('M3 6h3m5 0h10M3 12h10m5 0h3M3 18h5m5 0h8')+ring(8.5,6,2.1)+ring(15.5,12,2.1)+ring(10.5,18,2.1)
 const icons={
- home:({p,r})=>p('M2.4 9.7 10 3a3 3 0 0 1 4 0l7.5 6.7a2 2 0 0 1-.9 3.5v5.1a3 3 0 0 1-3 3H6.4a3 3 0 0 1-3-3v-5.1a2 2 0 0 1-1-3.5Z','iris')+r(9.4,13.4,5.2,8.1,2.4,'pearl'),
- history:({l,c})=>l('M3.3 9A9 9 0 1 1 5 17','sky',3)+l('M12 7v5l3.5 2','#6e92fa',2.2)+c(3,13,1.7,'peach'),
- folder:({p,r})=>p('M1.6 7a3 3 0 0 1 3-3h4.5q1 0 1.8.8l1.8 1.8h6.6a2.6 2.6 0 0 1 2.6 2.6V18q0 2.4-2.6 2.4H5A3.4 3.4 0 0 1 1.6 17Z','poppy')+r(4.5,8,15.4,8,1.8,'#fff5ce')+p('M2 11Q2 9.6 4 9.6h16.4q2.5 0 2 2.5l-.9 5.7q-.4 2.7-3 2.7H5.4q-2.5 0-2.7-2.6Z','lemon'),
- sheet:({l,r})=>r(3.2,2,17.6,20,3.8,'pine')+l('M7 7h10M7 11.6h10M7 16h10M11.5 7v9','#e8fff8',1.8),
- chart:({r})=>r(2,11,5.3,10,2.3,'sky')+r(9.4,3,5.3,18,2.3,'iris')+r(16.8,7.7,5.3,13.3,2.3,'tide'),
- ai:({p})=>spark(p,10.2,13,10.3,'iris')+spark(p,18.7,5.7,5.2,'lemon')+spark(p,20.2,18.4,3.3,'lilac'),
- notes:({p,r,l})=>p('M3.6 5a3 3 0 0 1 3-3H14l6.3 6.3V19a3 3 0 0 1-3 3H6.6a3 3 0 0 1-3-3Z','poppy')+p('M14 2v4.4q0 2 2 2h4.3Z','#ffdeae')+l('M7.8 12H16m-8.2 4H13','#fff',1.8),
- paths9:({p,l})=>l('M10 4H8a5 5 0 0 0-5 5v4M14 20h2a5 5 0 0 0 5-5v-4','sea',2.6)+p('M15 1.5 6.4 12.7q-.8 1.2.7 1.2h4.1l-1.6 8.3q-.2 1.2.9.1L18 10.7q.5-.9-.7-.9h-4L16 2q.4-1.9-1-.5Z','lemon'),
- plugs:links,
- grid9:({r,c,p})=>r(2,2,8.9,8.9,2.6,'iris')+c(17.6,6.5,4.6,'poppy')+p('M2 17.6A4.6 4.6 0 0 1 6.6 13H11v4.6A4.6 4.6 0 0 1 6.4 22H2Z','sea')+r(13.2,13.2,8.8,8.8,2.6,'lemon'),
- scenes:({p,r})=>r(1.5,4.2,21,15.6,4.6,'poppy')+p('M10 8.6q0-.8.8-.4l5 3.2q.8.6 0 1.2l-5 3.2q-.8.4-.8-.4Z','#fff'),
- play9:({c,p})=>c(12,12,10.5,'grape')+p('M9.8 7.8q0-1.1 1.1-.5l6.1 4q.9.7 0 1.4l-6.1 4q-1.1.6-1.1-.5Z','#fff'),
- info:({c,l})=>c(12,12,10,'sky')+l('M8.8 9.1c.2-4.1 6.6-4.1 6.6-.4 0 2.9-3.3 2.7-3.3 5.2','#fff',2.1)+c(12,17.3,1.25,'#fff'),
- shield:({l,p})=>p('M12 1.4 3 5v6.2q0 7.3 9 11.5 9-4.2 9-11.5V5Z','sea')+l('M7.9 11.6l3 3 5.3-5.4','#fff',2.35),
- user:({p,c,l})=>c(12,12,11.8,'grape')+c(12,9.1,4.45,'lemon')+p('M3.3 19.8q1-5.4 8.7-5.4t8.7 5.4a11.65 11.65 0 0 1-17.4 0Z','peach')+l('M5.2 17.5q2.4-2.7 7.1-2.7','#fff6da',.8,.66),
- globe:({c,l})=>c(12,12,10.2,'sky')+l('M2.6 12h18.8m-9.4-9.7a15.4 15.4 0 0 0 0 19.4 15.4 15.4 0 0 0 0-19.4','#c4fbfa',1.65),
- sun:({c,l})=>c(12,12,6,'lemon')+l('M12 1.7v1.5m0 17.6v1.5M1.7 12h1.5m17.6 0h1.5M4.6 4.6l1.2 1.2m12.4 12.4 1.2 1.2M4.6 19.4l1.2-1.2M18.2 5.8l1.2-1.2','#ffad31',2.1),
- moon:({p})=>p('M13 1.9a10.2 10.2 0 1 0 9.2 13A9.8 9.8 0 0 1 13 1.9','iris')+spark(p,17,6.5,4.2,'peach'),
- coach:({p,c,r,l})=>p('M1.2 12.4q0-8.5 10.6-8.5t10.6 8.5q0 8-10.6 8a18 18 0 0 1-2.7-.2L4.2 22q-.9.3-.7-.7l.5-3.1q-2.8-2.2-2.8-5.8Z','ice')+r(4.1,8.2,15.8,8.7,4.3,'night')+r(8,10.3,2.35,4.3,1.175,'#a8ffee')+r(13.8,10.3,2.35,4.3,1.175,'#a8ffee')+spark(p,19.5,4.3,4.4,'lemon'),
- impact:({p,r,l})=>r(2,13,5,8,2.2,'sea')+r(9.3,7,5,14,2.2,'iris')+r(16.6,10,5,11,2.2,'lilac')+spark(p,18.7,4.9,4.6,'lemon')
+ home:path('M3.2 10.1 12 2.9l8.8 7.2V19q0 2-2 2H5.2q-2 0-2-2Z')+path('M9.3 16.6h5.4'),
+ history:path('M3.1 9.3a9.3 9.3 0 1 1 2.3 9.25M12 6.8V12l3.5 2.1')+dot(2.9,13,1.05)+dot(3.7,16,.85),
+ folder:path('M2.3 6q0-2 2-2h5.4l2.8 3h7.2q2 0 2 2v9q0 2-2 2H4.3q-2 0-2-2ZM2.3 10.5h11.3'),
+ sheet:table,table,
+ chart:path('M4 19V9m5 10V4m5 15v-7m5 7V7',' stroke-width="2.4"'),
+ impact:path('M3.5 20V14M9 20V10m5.5 10V6M20 20v-9',' stroke-width="2.25"')+colour(dot(20,5,1.9)),
+ ai:weave,coach:weave,aura:weave,
+ simulation:layer,
+ notes:file+path('M8.5 12h7M8.5 16h4.5'),
+ paths9:ring(6,6,3.1)+ring(18,18,3.1)+path('M9.1 6h6.4Q18 6 18 8.5V11M14.9 18H8.5Q6 18 6 15.5V13'),
+ plugs:link,join:link,
+ grid9:rounded(3,3,7,7,1.6)+rounded(3,14,7,7,1.6)+rounded(14,14,7,7,1.6)+colour(ring(17.5,6.5,3.55)),
+ scenes:rounded(2.5,6.3,19,14.4,2.6)+path('M6 2.8h12')+solid('M10 9.8v7.4l6-3.7Z'),
+ play9:ring(12,12,9.4)+launch,
+ info:ring(12,12,9.4)+path('M9 9.3a3 2.8 0 1 1 4.8 2.15c-1 .7-1.8 1.1-1.8 2.5')+dot(12,17.2,1.1),
+ shield,appeal:shield,user:account,person:profile,
+ globe:ring(12,12,9.5)+path('M2.5 12h19M12 2.5a15 15 0 0 0 0 19 15 15 0 0 0 0-19'),
+ sun:ring(12,12,4.35)+path('M12 1.8v2m0 16.4v2M1.8 12h2m16.4 0h2M4.8 4.8l1.4 1.4m11.6 11.6 1.4 1.4M4.8 19.2l1.4-1.4M17.8 6.2l1.4-1.4'),
+ moon:path('M20.9 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11.1 11.1Z'),
+ command:path('M8.5 8.5h7v7h-7ZM8.5 8.5H5.7A2.8 2.8 0 1 1 8.5 5.7Zm7 0V5.7a2.8 2.8 0 1 1 2.8 2.8Zm0 7h2.8a2.8 2.8 0 1 1-2.8 2.8Zm-7 0v2.8a2.8 2.8 0 1 1-2.8-2.8Z'),
+ menu:path('M3.5 6.5h17M3.5 12h12m-12 5.5h17'),
+ panel9:panel,hide:panel,switch15:settings,settings,
+ search:ring(10.6,10.6,7.4)+path('m16 16 5 5'),
+ add:path('M12 4.8v14.4M4.8 12h14.4'),close:path('M5.8 5.8 18.2 18.2M5.8 18.2 18.2 5.8'),
+ check:path('m3.7 12.5 5.1 5.2 11.5-12',' stroke-width="2.35"'),
+ lock:rounded(5,9.7,14,11,2)+path('M8 9.7V7a4 4 0 0 1 8 0v2.7M12 14v2.5'),
+ clip:path('m20.6 11.3-8.25 8.25a5.6 5.6 0 0 1-7.9-7.9l8.65-8.6a3.7 3.7 0 0 1 5.25 5.25l-8.6 8.6a1.8 1.8 0 0 1-2.55-2.55L15.5 6'),
+ clock,delay:clock,copy,duplicate:copy,
+ upload:file+path('M8.5 14.7h7M12 11.2v7'),
+ download:path('M3 11v7.2q0 2 2 2h14q2 0 2-2V11M7 16h10M12 3v9'),
+ leave:path('M11 3H5q-2 0-2 2v14q0 2 2 2h6m-2-9h7')+ring(19,12,2.7),
+ target:ring(12,12,8)+ring(12,12,3.3)+path('M12 1.6V5M12 19v3.4M1.6 12H5M19 12h3.4'),
+ arrow:solid('M5 5v14l11-7z')+path('M18.5 5v14',' stroke-width="2.25"'),
+ reset:path('M7 4.6A8.8 8.8 0 1 1 3.3 13')+dot(4.2,8.1,1.3)
 }
 export function vivid(name){
- return Object.hasOwn(icons,name)?draw(24,name,icons[name]):''
+ return Object.hasOwn(icons,name)?svg('icon vivid14 v14-'+name,24,24,icons[name]):''
 }
 
-// Shared material constructions. Every entry has a distinct silhouette.
-function sheet({r,l,p},tone='paper',edge='iris',fold='pearl'){
- const outline='M21 25q0-9 9-9h29l16 16v38q0 10-10 10H30q-9 0-9-9Z'
- return `<g transform="translate(-1 4)">${p(outline,edge)}</g>`+p(outline,tone)+
- p('M56 19v10q0 6 6 6h13v-3L59 16Z','#372591',.11)+
- p('M59 16v10q0 6 6 6h10Z',fold)+l('M23 32v-7q0-7 7-7h25','#fff',1.8,.65)
-}
-function writing({r},tone='iris'){
- return r(30,28,21,6,3,tone)+r(30,42,36,4,2,tone,.72)+r(30,51,31,4,2,tone,.62)+r(30,60,24,4,2,tone,.44)
-}
-function grid({r,l},tone,y=37){
- return r(29,y,38,33,3,tone,.18)+l(`M30 ${y+10}h36m-36 11h36m-25-20v31m13-31v31`,tone,2,.81)
-}
-function badge({g,c,l},x,y){
- return g(`translate(${x} ${y})`,c(0,2,17,'pine'),c(0,0,17,'tide'),l('M-7 0l5 5L8-5','#084955',4.2),l('M-13-7q5-9 17-8','#edfffc',1.8,.8))
-}
-function lens({c,l,g,r}){
- return g('rotate(-43 67 63)',r(61,56,12,35,6,'plum'),r(63,65,3,21,1.5,'#c7bbff',.7),
-  c(67,49,21,'gold'),c(67,46,21,'lemon'),c(67,46,15,'sea'),c(67,47,14,'ice'),
-  l('M57 44q1-7 8-8','#fff',3,.9),l('M51 36q5-9 18-9','#fff',2,.8))
-}
-function torso({g,c,p,l},x,y,scale,surface,shade){
- return g(`translate(${x} ${y}) scale(${scale})`,p('M-21 17q0-16 21-16t21 16q0 7-8 7h-26q-8 0-8-7Z',shade),p('M-21 15q0-16 21-16t21 16q0 6-8 6h-26q-8 0-8-6Z',surface),
- l('M-18 12Q-15 2-4 2','#fff',2,.6),c(0,-11,13,shade),c(0,-13,13,surface),c(-5,-19,3,'#fff',.45))
-}
-function clip({g,r,p,l}){
- return g('rotate(10 47 51)',r(15,14,66,72,10,'grape'),r(16,11,65,71,10,'iris'),
- r(22,18,53,57,6,'paper'),r(29,31,25,5,2.5,'#695ec5'),grid({r,l},'#8473ef',39),
- r(31,11,34,11,5,'plum'),r(31,9,34,11,5,'lemon'),p('M41 12a7 7 0 0 1 14 0Z','lemon'),r(37,13,22,3,1.5,'#fff1c1'))
-}
-function capacity(h){
- const {g,c,l,p}=h
- return g('rotate(-3 48 48)',torso(h,27,45,.84,'tide','sea'),torso(h,70,44,.84,'lemon','gold'),torso(h,49,56,1.28,'iris','plum'),
- spark(p,47,13,8,'peach'))
-}
-function stopwatch({g,r,p,c,l}){
- return g('rotate(13 48 50)',r(43,8,11,17,3,'night'),r(36,5,25,10,4,'iris'),g('rotate(-46 20 24)',r(13,17,14,12,4,'grape')),
- c(48,55,34,'rose'),c(48,52,34,'poppy'),c(48,52,27,'gold'),c(48,53,26,'paper'),
- p('M48 53V30a23 23 0 0 1 23 23Z','lemon'),
- l('M48 32v21l-10 8','#4b388f',5),c(48,53,5,'grape'),l('M26 53h2m40 0h2M48 73v2','#fa7754',3),
- l('M18.5 40a32 32 0 0 1 44-16','#fff',2,.71))
-}
-function target({g,p,c,l,r}){
- return g('rotate(-12 48 48)',c(44,55,36,'rose'),c(46,52,36,'poppy'),c(46,52,29,'pearl'),c(46,52,22,'poppy'),c(46,52,15,'pearl'),c(46,52,9,'poppy'),
- l('M18 34a34 34 0 0 1 43-12','#fff',2,.64),
- l('M46 52 69 34','#93294d',7,.28),l('M46 52 72 26','night',5),c(73,24,14,'grape'),c(75,21,13,'iris'),c(71,16,3.8,'#fff',.61))
-}
-function mix({g,p,l}){
- const bottom='M43 40V14a35 26 0 1 0 31 39Z'
- const top='M51 37V11a35 26 0 0 1 35 26Z'
- const middle='M55 44h31q0 5-4 12Z'
- return g('translate(0 5)',
-  p('M8 40v14a35 26 0 0 0 66 13V53Z','grape'),p(bottom,'iris'),l('M11 40q0-20 29-24','#f1e8ff',2.2,.65),
-  p('M51 37v6h35v-6Z','sea'),p(top,'tide'),l('M54 13q25 2 30 22','#fff',2,.6),
-  p('M55 44v12l27 13q4-4 4-13V44Z','gold'),p(middle,'lemon'))
-}
-function impact({g,l,r,c,p}){
- const bar=(x,y,w,tone,edge,shine)=>g(`translate(${x} ${y})`,
-  r(0,0,17,w,5,edge),r(0,0,13,w-3,5,tone),r(1,1,14,6,3,shine),r(2,7,2,w-15,1,'#fff',.35))
- return g('rotate(-7 47 51)',bar(10,48,31,'tide','sea','#bcfff1'),bar(32,34,45,'sky','plum','#cdf0ff'),bar(54,16,63,'iris','plum','#d6c6ff'),
- c(69,63,18,'gold'),c(70,60,18,'lemon'),l('M61 60l6 6 12-13','#623619',4.5),l('M55 53q6-11 20-8','#fff',1.8,.74),spark(p,18,22,9,'peach'))
-}
-function automate({g,c,p,l}){
- return g('rotate(7 48 48)',l('M31 19A33 33 0 0 0 19 66M65 77A33 33 0 0 0 77 30','grape',11),
- l('M31 16A33 33 0 0 0 19 63M65 74A33 33 0 0 0 77 27','iris',10),c(17,63,8,'tide'),c(77,27,8,'tide'),
- p('M52 11 22 51q-2 4 3 4h16l-6 28q-1 5 4 2l32-42q2-4-3-4H51l6-26q1-5-5-2Z','gold'),
- p('M52 9 22 48q-2 4 3 4h16l-6 28q-1 5 4 2l32-42q2-4-3-4H51l6-25q1-5-5-2Z','lemon'),l('M26 47 50 15','#fff',2,.76))
-}
-function archive({g,p,r,l}){
- return g('rotate(-6 47 47)',
-  p('M10 28q0-9 9-9h16q5 0 8 4l5 5h27q9 0 9 9v35q0 8-9 8H19q-9 0-9-9Z','poppy'),
-  g('rotate(11 52 48)',r(26,16,49,48,7,'sky')),r(18,30,57,37,5,'paper'),
-  p('M13 46q0-5 6-5h64q6 0 5 6l-4 27q-1 8-11 8H23q-8 0-9-8Z','gold'),
-  p('M13 44q0-6 7-6h63q6 0 5 7l-4 25q-1 8-11 8H23q-8 0-9-8Z','lemon'),
-  l('M19 40h58','#fff',1.8,.65),r(39,44,21,5,2.5,'#b06927',.55))
-}
-function connected({g,l}){
- return g('rotate(-41 48 48)',
-  l('M39 32H27a16.5 16.5 0 0 0 0 33h12','pine',14),l('M39 29H27a16.5 16.5 0 0 0 0 33h12','tide',14),
-  l('M57 32h12a16.5 16.5 0 1 1 0 33H57','plum',14),l('M57 29h12a16.5 16.5 0 1 1 0 33H57','iris',14),
-  l('M32 48h32','#cb6b36',13),l('M32 45h32','#ffc159',13),l('M33 42h30','#fff5a8',3),
-  l('M9 35q4-9 17-9h9m24 0h10q9 0 14 7','#fff',2.5,.59))
-}
-function docs(h){
- const {g,r,p,l}=h
- return g('rotate(-10 48 50)',g('rotate(-8 44 43)',r(14,14,54,64,8,'iris')),sheet(h),writing(h))+
- g('rotate(35 70 53)',r(62,23,15,54,4,'gold'),r(62,23,11,54,4,'lemon'),r(62,20,15,10,4,'poppy'),r(62,28,15,5,1.4,'night'),
-  p('M62 74h15l-6.5 13q-1 2-2 0Z','#ffd1ae'),p('M66 82h7l-2.5 5q-1 2-2 0Z','#312458'),r(64,35,2.5,35,1,'#fff5b7'))
-}
-function dashboard({g,r,c,p,l}){
- return g('rotate(-7 45 47)',r(8,19,80,62,11,'grape'),r(8,15,80,62,11,'iris'),r(13,20,70,52,7,'night'),
- r(20,27,22,4,2,'#acacde'),r(20,38,14,4,2,'#acacde',.65),r(20,52,7,13,2.5,'ice'),r(31,47,7,18,2.5,'tide'),r(42,40,7,25,2.5,'iris'),
- p('M67 39V23a16 16 0 1 0 16 16Z','lemon'),p('M71 34V15a19 19 0 0 1 19 19Z','poppy'),l('M15 19q2-2 7-2h46','#fff',2,.42))
-}
-function upload(h){
- const {g,p,r,l}=h
- return g('rotate(-5 46 48)',
- p('M11 47 26 32H70L85 47v23q0 11-11 11H22Q11 81 11 70Z','grape'),
- g('translate(4 -4) rotate(15 48 46)',sheet(h,'ice','sea','paper'),writing(h,'sea')),
- p('M10 48q0-4 4-4h14l7 10h26l7-10h14q4 0 4 4v20q0 10-10 10H20Q10 78 10 68Z','iris'),
- l('M14 46h13l7 10h28l7-10h12','#fff',1.9,.45),r(36,64,24,5,2.5,'#f8f6ff'))
-}
-function compare(h){
- const {g,r,l,p,c}=h
- return g('rotate(-13 32 44)',r(10,10,45,63,7,'pine'),r(10,8,45,62,7,'tide'),
- l('M19 22h19m-19 9h27m-27 9h15','#fff',4,.85))+
- g('rotate(11 61 51)',r(39,20,45,64,7,'plum'),r(39,17,45,64,7,'iris'),
- l('M48 30h18m-18 10h27m-27 10h17','#fff',4,.85))+
- c(37,64,18,'gold')+c(37,61,18,'lemon')+l('M29 57h16m-16 8h16','#78452a',4.2)
-}
-function inspect(h){
- return h.g('rotate(-9 47 44)',sheet(h),writing(h,'sky'))+lens(h)
-}
-function practice(h){
- const {g,p,l}=h
- return g('rotate(-10 45 45)',sheet(h,'iris','plum','paper'),writing(h,'#fff'))+
- p('M65 37 43 45v13q0 20 22 29 22-9 22-29V45Z','pine')+
- p('M65 34 43 42v13q0 20 22 29 22-9 22-29V42Z','tide')+l('M55 57l7 7 13-15','#0b6157',5)
-}
-function excel(h){
- return h.g('rotate(8 48 47)',sheet(h,'leaf','pine','paper'),h.r(29,26,21,5,2.5,'#fff'),grid(h,'#fff',36))+
- h.g('rotate(-6 24 61)',h.r(6,43,34,35,7,'night'),h.r(6,40,34,35,7,'pine'),h.l('M16 50l14 15m-14 0 14-15','#fff',4))
-}
-function team(h){
- return torso(h,64,37,1,'lemon','gold')+torso(h,36,54,1.25,'iris','plum')+badge(h,69,67)
-}
+// Larger chapter marks: the same fine drafting lines, a single ink layer and
+// one colour plane per mark. They have no axes, numbers or data semantics.
+const group=(transform,content)=>`<g transform="${transform}">${content}</g>`
+const tint=(d,a=.14)=>colour(solid(d,a)+path(d))
+const hair=d=>path(d,' stroke-width="1.8"')
+const heavier=d=>path(d,' stroke-width="3.6"')
+const orbit=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`
+const rotate=(angle,content)=>group('rotate('+angle+' 48 48)',content)
+const rects=(n,w,gap,heights)=>repeat(n,i=>{
+ const x=(96-(w+gap)*n+gap)/2+i*(w+gap)
+ const h=heights[i]
+ const d=`M${x} 80v-${h}l${w}-6v${h}Z`
+ return i===2?colour(solid(d,.84)+path(d)):path(d)
+})
 const illustrations={
- impact,upload,paste:clip,checks:inspect,'compare-files':compare,dashboard,decision:practice,
- 'sim-tab:capacity':capacity,'sim-tab:policy':stopwatch,'sim-tab:target':target,'sim-tab:mix':mix,
- template:excel,documents:docs,'pj-new':archive,'pj-join':team,routines:automate,connections:connected
+ impact:['indigo',rects(4,12,6,[22,40,61,46])+colour(dot(75,14,4))],
+ upload:['indigo',path('M21 57V24l26-14 26 14v33M11 45v20l36 20 36-20V45M11 45l10-6m52 0 10 6M11 45l36 20 36-20')+
+   colour(heavier('M33 31h28M33 40h28M33 49h17'))],
+ paste:['mint',path('M35 17H20v67h56V17H61')+rounded(34,9,28,15,3)+
+   colour(solid('M29 36h12v38H29z',.85))+path('M50 38h16m-16 11h16M50 60h16M50 71h10')],
+ checks:['coral',ring(40,40,28)+heavier('M60 60 82 82')+
+   colour(path('M24 39h4l7 8 15-17h7'))+hair('M67 16h13v13M12 67v13h13')],
+ 'compare-files':['mint',path('M12 13v70M84 13v70M12 25c36 0 36 45 72 45')+
+   colour(heavier('M12 70c36 0 36-45 72-45')+dot(12,70,4.7)+dot(84,25,4.7))+
+   dot(12,25,4.7)+dot(84,70,4.7)],
+ dashboard:['indigo',path('M43 13A35 35 0 1 0 83 53H63a15.5 15.5 0 1 1-20-20Z')+
+   tint('M52 9Q83 12 87 44H67Q64.5 31.5 52 29Z',.58)+hair('M21.5 74.5 35 61')],
+ decision:['mint',path('M13 21H36C57 21 41 74 64 74h19M13 74h23c13 0 13-15 14-21')+
+   colour(heavier('M51 40c2-13 5-19 16-19h16')+dot(83,21,5))+
+   ring(13,21,4.2)+ring(13,74,4.2)+ring(83,74,4.2)],
+ 'sim-tab:capacity':['mint',repeat(6,i=>{
+   const d=`M11 ${75-i*7.7}h11l15-18 17 20 15-16h16`
+   return i===5?colour(heavier(d)):path(d)
+ })],
+ 'sim-tab:policy':['indigo',ring(48,48,36)+repeat(12,i=>rotate(i*30,i%3?hair('M48 18v4'):path('M48 17v6')))+
+   colour(heavier('M48 29v19l15 10')+dot(48,48,4.5))+hair('M35 4h26')],
+ 'sim-tab:target':['coral',repeat(3,i=>ring(48,48,17+i*10))+
+   hair('M48 4v30M48 62v30M4 48h30m28 0h30')+colour(dot(48,48,7)+heavier('M48 11A37 37 0 0 1 85 48'))],
+ 'sim-tab:mix':['mint',repeat(4,i=>{
+   const w=[27,41,20,50][i],y=15+i*18
+   return colour(solid(`M12 ${y}h${w}v12H12Z`,.82))+path(`M${w+18} ${y+1}H84v10H${w+18}Z`)
+ })],
+ template:['mint',path('M12 16h72v64H12ZM12 32h72M12 48h72M12 64h72M36 16v64M60 16v64')+
+   colour(solid('M12 16h72v16H12z',.75)+solid('M12 32h24v48H12z',.21))],
+ documents:['coral',path('M21 21H11v64h49V74M32 13h36l16 16v42H32ZM68 13v16h16')+
+   colour(heavier('M43 39h27M43 49h27M43 59h16'))+hair('M22 30v45h29')],
+ 'pj-new':['indigo',path('M11 46V19h29l8 9h30v14M11 46v28h64l10-32H42l-7 6H11')+
+   colour(heavier('M45 61h14M52 54v14')+hair('M20 38h15'))],
+ 'pj-join':['coral',orbit(48,49,36,18)+rotate(60,orbit(48,49,36,18))+
+   colour(rotate(-60,orbit(48,49,36,18))+dot(48,49,5.5)+dot(66,18,4.7))],
+ routines:['indigo',repeat(5,i=>rotate(-24,group('translate(0 '+(i*10-20)+')',i===4?colour(orbit(48,48,30,15)):orbit(48,48,30,15))))],
+ connections:['mint',rotate(-37,path('M42 63H24a15 15 0 0 1 0-30h18a15 15 0 0 1 15 15')+
+   colour(path('M54 33h18a15 15 0 0 1 0 30H54a15 15 0 0 1-15-15')+heavier('M27 48h42')))]
 }
 export function toolArt(action){
- return Object.hasOwn(illustrations,action)?draw(96,'art',illustrations[action]):''
+ if(!Object.hasOwn(illustrations,action))return ''
+ const [tone,art]=illustrations[action]
+ return svg('art14 draft15-'+tone,96,64,art)
 }

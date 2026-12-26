@@ -16,15 +16,19 @@ export function analyseTurn(q,src,lang,previous,online){
  return result
 }
 export function prepareReview({q,src,lang,history,deep,review,masked,previous}){
- const {proof,scenario}=analyseTurn(q,src,lang,previous,true)
+ const {proof,scenario,cohort}=analyseTurn(q,src,lang,previous,true)
  const guarded=!!estimate(scenario,scenario?.processed)
  const original={lang,deep:deep||review,question:q,transcript:src,history,
    proof:guarded?[proof,limits(scenario,lang)].join('\n\n'):proof}
  const data=masked?maskRequest(original):original
  const question=data.question
- const instruction=review&&guarded?riskInstruction(lang):review?(lang==='fr'
+ const conditions=cohort?(lang==='fr'
+  ? 'Les chiffres seuls ne permettent de confirmer ni la stabilité des critères ni l’absence de doublons entre groupes. Présentez ces deux points comme des vérifications à faire. Ne déduisez aucune cause ni compétence individuelle. Le calcul est déjà affiché. Proposez un contrôle concret à mener avant de conclure, sans répéter les chiffres. En 80 mots maximum.'
+  : 'The counts alone cannot confirm unchanged criteria or non-overlapping groups. Explicitly flag both as checks still needed. Do not infer causes or individual skills. The figures are already shown. Give a concrete check to run before drawing conclusions, without repeating numbers. Use up to 80 words.'):''
+ const modeInstruction=review&&guarded?riskInstruction(lang):review?(lang==='fr'
   ? 'Contre-analyse en 150 mots maximum. Distinguez les faits vérifiables des hypothèses. Donnez le meilleur argument contre la décision et dites quelle preuve changerait la conclusion. Terminez par une action mesurable ou une question précise si une donnée décisive manque. Une corrélation ne prouve pas une cause. N’inventez ni cause ni durée d’étude.'
   : 'Review the decision in up to 150 words. Separate verifiable facts from assumptions. State the strongest objection and the evidence that would change the conclusion. End with a measurable action or one precise question if a key input is missing. Correlation does not prove causation. Do not invent causes or study durations.'):''
+ const instruction=[modeInstruction,conditions].filter(Boolean).join(' ')
  if(instruction)data.question=[question,instruction].filter(Boolean).join('\n\n')
  return {data,question,review,instruction,guarded,scenario:masked?undefined:scenario}
 }
