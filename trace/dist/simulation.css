@@ -16,7 +16,6 @@
  border:1px solid color-mix(in srgb,var(--siColor) 15%,var(--line));border-radius:18px;
  background:color-mix(in srgb,var(--siColor) 5%,var(--paper));color:var(--ink);
  font:700 1rem/1.32 var(--sans);letter-spacing:-.032em;white-space:normal;
- transition:transform .25s,background .22s,border-color .22s,box-shadow .25s
 }
 .simView .sc-mix{--siColor:var(--simTeal);--siOther:#5bd7b3}
 .simView .sc-target{--siColor:var(--simAmber);--siOther:#ffa257}
@@ -127,7 +126,8 @@
  .simView .simSource{padding:10px}
 }
 @media (max-width:740px){.simView.wrap{padding-top:25px}}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .simView .simCard{transition:transform .2s,border-color .14s,box-shadow .16s}
  .simView .simCard:hover{transform:translateY(-3px);border-color:var(--siColor);box-shadow:0 6px 14px color-mix(in srgb,var(--siColor) 10%,transparent)}
 }
 @media (prefers-reduced-motion:no-preference){

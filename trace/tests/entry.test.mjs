@@ -20,8 +20,22 @@ test('One input area and three shortcuts in each language, all present in the to
   assert.equal(new Set(actions).size,actions.length)
   for(const a of [...shortcuts,'decision','paste','upload'])assert.ok(actions.includes(a))
  }
- assert.match(entry(fr),/Que voulez-vous analyser/)
- assert.match(entry(en),/What would you like to analyse/)
+ assert.match(entry(fr),/Repérez les dossiers à traiter/)
+ assert.match(entry(en),/See which cases/)
+})
+
+test('Visitors can see the purpose, example finding and output formats before entering any data',()=>{
+ for (const [t,problem,outcome,cta] of [
+  [fr,'retards et les dossiers manquants','78 résolutions','Voir les 5 dossiers'],
+  [en,'overdue and missing cases','78 resolutions','Review the 5 cases']
+ ]){
+  const home=entry(t),lead=home.split('<textarea>')[0]
+  assert.ok(lead.includes(problem))
+  assert.match(lead,/PDF.*Excel/)
+  assert.ok(home.includes(outcome))
+  assert.ok(home.includes(cta))
+  assert.equal((home.match(/<small>.+?<\/small>/g)||[]).length,3)
+ }
 })
 
 test('Case preview counts match the observed data before user assumptions',()=>{

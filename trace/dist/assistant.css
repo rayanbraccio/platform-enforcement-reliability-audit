@@ -4,7 +4,7 @@
 .intro .lead{max-width:34em}
 .art{width:45%}
 #drop.composer{position:relative;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;margin:24px 0 7px;box-shadow:0 10px 35px #0e2d7a07}
-#drop.composer:is(:focus-within,.over){border-color:var(--blue);box-shadow:0 0 0 3px var(--pale)}
+#drop.composer:is(:has(:focus-visible),.over){border-color:var(--blue);box-shadow:0 0 0 3px var(--pale)}
 .composer>label:first-child,.ocr-label{display:block;font-weight:700;font-size:.94rem}
 .composer textarea{width:100%;display:block;border:none;resize:vertical;font-size:1rem;background:transparent;line-height:1.55;padding:0;min-height:74px;margin-top:8px}
 .composer #prompt{outline:0;max-height:48vh}
@@ -19,7 +19,7 @@
 .local-btn svg{width:16px}
 .examples{display:flex;align-items:center;gap:1px 15px;flex-wrap:wrap;font-size:.875rem;line-height:1.2;color:var(--muted);margin:7px 0 1px}
 .examples .ex{line-height:1.4;font-size:.88rem;color:var(--blue);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--soft)}
-.ex:hover{text-decoration-color:currentColor}
+@media (hover:hover) and (pointer:fine){.ex:hover{text-decoration-color:currentColor}}
 .small.safe{text-align:left;font-size:.85rem;justify-content:flex-start}
 .examples .ex:focus-visible{outline-offset:0}
 .attachment{padding:10px 12px 12px;border:1px solid var(--line);border-radius:7px;margin:12px 0;background:var(--low);overflow-wrap:anywhere}
@@ -74,7 +74,7 @@
 .logBox .hint{margin-top:16px}
 #historyRows{margin-top:12px;max-height:43vh;overflow-y:auto}
 .savedLine{display:flex;gap:5px;align-items:center;border-bottom:1px solid var(--line)}
-.savedLine:hover{background:var(--low)}
+@media (hover:hover) and (pointer:fine){.savedLine:hover{background:var(--low)}}
 .savedLine .square{flex:none}
 .readChat{flex:1;align-items:start;flex-direction:column;text-align:left;overflow-wrap:anywhere;min-width:0;padding:16px 8px;line-height:1.45;gap:4px}
 .readChat b{font-size:1rem}

@@ -7,7 +7,7 @@ body dialog#dialog.taskPage.wide[open],body dialog#dialog.taskPage[open]:has(.to
 #dialog.taskPage .modalHead{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 24px;gap:14px}
 #dialog.taskPage .modalHead h2{font-size:clamp(1.7rem,3vw,2.4rem);text-wrap:balance;outline:none;overflow-wrap:anywhere;letter-spacing:-.05em}
 .taskPage .back10{padding:4px 0;color:var(--blue);font-size:.92rem;min-height:36px}
-.taskPage .back10:hover{gap:12px}
+@media (hover:hover) and (pointer:fine){.taskPage .back10:hover{gap:12px}}
 #dialog.taskPage>:is(form,.studio,.logBox,.menu,.explain,.wk,.runCalendar,.actions,.checkList){background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.2vw,30px);box-shadow:none;max-height:none;overflow:visible}
 #dialog.taskPage :is(.confirm,.confirm p,.doc-list,.actionPanel,.logBox,#historyRows,.actions,.checkList),.asked .dataReview p,#doc-work .doc-list{max-height:none;overflow:visible;line-height:1.55}
 #dialog.taskPage .dataReview,.asked .dataReview{padding:15px 18px;background:var(--low);border-radius:14px;margin:12px 0;min-width:0}
@@ -18,19 +18,19 @@ body dialog#dialog.taskPage.wide[open],body dialog#dialog.taskPage[open]:has(.to
 #dialog.taskPage .menu,#dialog.taskPage .checkList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #dialog.taskPage .menu>.actions{grid-column:1/-1}
 #dialog.taskPage .menu .navitem,#dialog.taskPage .checkList button{padding:14px;min-height:60px;background:var(--low);border:1px solid transparent;text-align:left;gap:9px}
-#dialog.taskPage .menu .navitem:hover,#dialog.taskPage .checkList button:hover{border-color:var(--soft);background:var(--pale)}
+@media (hover:hover) and (pointer:fine){#dialog.taskPage .menu .navitem:hover,#dialog.taskPage .checkList button:hover{border-color:var(--soft);background:var(--low)}}
 #dialog .topicLayout{display:grid;grid-template-columns:minmax(0,32%) 1fr;gap:18px 30px}
 #dialog .topicLayout .topicNav{display:flex;flex-direction:column;gap:3px;grid-row:1/3}
 #dialog .topicLayout section h3{margin:6px 0 12px}
 #dialog .topicLayout section p{color:var(--muted);max-width:60ch}
 #dialog .topicLayout .infoLinks{grid-column:2/3;margin:0}
 .topicNav button{text-align:left;justify-content:flex-start;padding:11px 14px;line-height:1.33;border-radius:11px;font-size:.94rem}
-.topicNav button:hover{background:var(--low)}
+@media (hover:hover) and (pointer:fine){.topicNav button:hover{background:var(--low)}}
 .topicNav button[aria-pressed=true]{background:var(--pale);color:var(--blue);font-weight:700}
 body:has(.taskPage[open]) .skipMain{display:none}
 #ideas10:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 #ideas10 .ideaChip{padding:8px 12px;border-radius:30px;font-size:.86rem;color:var(--blue);background:var(--pale)}
-#ideas10 .ideaChip:hover{box-shadow:0 0 0 1px var(--soft)}
+@media (hover:hover) and (pointer:fine){#ideas10 .ideaChip:hover{box-shadow:0 0 0 1px var(--soft)}}
 #main .startChatBox{margin-top:20px}
 #main .startChatBox #drop.composer{padding-block:15px}
 #main .startChatBox #prompt{min-height:58px;height:auto;field-sizing:content;line-height:1.45;margin:12px 0 5px}

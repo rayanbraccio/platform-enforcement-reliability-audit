@@ -6,7 +6,7 @@
 .traceSync .icon{width:17px;height:17px;flex-shrink:0}
 .traceSync .small{padding:8px 11px;min-height:42px;font-size:.9rem;gap:7px;color:var(--blue);font-weight:600;border-radius:10px;line-height:1.35}
 .traceSync .small:first-child{background:var(--pale)}
-.traceSync .small:hover{background:var(--low);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.traceSync .small:hover{background:var(--low);color:var(--ink)}}
 .traceSync [data-sync=detach]{color:var(--muted);font-weight:400}
 .traceSync .syncWarn,.traceSync .syncFeedback,.traceSyncForm .issue{color:var(--danger)}
 .traceSync .syncFeedback:empty,.traceSyncForm [hidden]{display:none}

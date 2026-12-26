@@ -3,8 +3,8 @@
 :root[data-theme=dark]{--ink:#f4f4fa;--muted:#b3b8cc;--blue:#a4aaff;--accent:var(--blue);--pale:#202440;--low:#1b1d2b;--soft:#474e92;--bg:#10111b;--paper:#151725;--line:#303349;--coral:#ff976d;--cobalt:#a4aaff}
 body{letter-spacing:-.024em}
 body .primary,body .primary:enabled{color:white;background:#3847f8;border-radius:11px;border-color:transparent}
-body .primary:hover:enabled{background:#2838df;color:white}
-body button.light:hover{border-color:var(--soft);background:var(--pale);color:var(--blue)}
+@media (hover:hover) and (pointer:fine){body .primary:hover:enabled{background:#2838df;color:white}}
+@media (hover:hover) and (pointer:fine){body button.light:hover{border-color:var(--soft);background:var(--low);color:var(--ink)}}
 body .icon{stroke-width:1.75}
 body .bar.wrap{display:block;width:var(--content);height:auto}
 .bar .barInner{height:82px;position:relative;display:grid;grid-template-columns:1fr auto 1fr}
@@ -19,7 +19,8 @@ body .bar.wrap{display:block;width:var(--content);height:auto}
 .barActions button[data-act=vault-open]{background:var(--pale);color:var(--blue);border-radius:50%;width:36px;height:36px}
 #bar .tabs7{display:flex;align-items:stretch;overflow-x:auto;gap:clamp(16px,2.4vw,36px);margin:0;width:100%;scrollbar-width:none;mask-image:none}
 .tabs7 button{flex:none;padding:9px 0 15px;border-bottom:2px solid transparent;color:var(--muted);font-size:.93rem;white-space:nowrap}
-.tabs7 button:is(:hover,[aria-current]){color:var(--blue);border-color:currentColor}.tabs7 .lastTab{margin-left:auto}
+@media (hover:hover) and (pointer:fine){.tabs7 button:hover{color:var(--ink);border-color:currentColor}}
+.tabs7 button[aria-current]{color:var(--blue);border-color:currentColor}.tabs7 .lastTab{margin-left:auto}
 .hub{padding-top:40px}
 .homeTop{display:flex;align-items:center;gap:24px;justify-content:space-between}
 .homeTop .projectBtns{flex:none}.homeTop h1,.startConnect h1{font-size:clamp(2.2rem,4.35vw,4rem);font-weight:700;line-height:1.09;letter-spacing:-.068em;margin:0}
@@ -35,14 +36,14 @@ body .bar.wrap{display:block;width:var(--content);height:auto}
 .startHub .toolTile{padding:14px 0;border:0;border-radius:0;gap:14px;background:none}
 .startHub .toolTile+.toolTile{border-top:1px solid color-mix(in srgb,var(--soft) 53%,transparent)}
 .startHub .toolTile>.icon{margin-left:auto;max-width:19px;color:var(--blue);transition:transform .2s}
-.startHub .toolTile:hover{transform:none;box-shadow:none;color:var(--blue)}
-.startHub .toolTile:hover>.icon{transform:translateX(4px)}
+@media (hover:hover) and (pointer:fine){.startHub .toolTile:hover{transform:none;box-shadow:none;color:var(--ink)}}
+@media (hover:hover) and (pointer:fine){.startHub .toolTile:hover>.icon{transform:translateX(4px)}}
 .startHub .toolTile small{font-size:.82rem;color:var(--muted);font-weight:400}
 .startHub .toolTile b{font-size:.95rem;letter-spacing:-.034em}
 .startHub .glyph,.hub .projectIcon,.hub .emptyProjects>span{background:var(--paper);border-radius:10px;color:var(--blue);width:38px;height:38px}
 .hub .projectIcon,.hub .emptyProjects>span{background:var(--pale)}
 .hub .projectBar i{background:var(--blue)}
-.hub .projectTile:hover{color:var(--ink);border-color:var(--soft);box-shadow:none}
+@media (hover:hover) and (pointer:fine){.hub .projectTile:hover{color:var(--ink);border-color:var(--soft);box-shadow:none}}
 .hub .progressRing circle+circle{stroke:var(--blue)}
 .privateBar{margin:20px 0;justify-content:flex-start;flex-wrap:wrap}
 .overline,.overline button,.rv th,.flowPanel time{font:400 .76rem/1.5 var(--mono);letter-spacing:.025em;text-transform:uppercase;color:var(--muted)}
@@ -76,7 +77,7 @@ body .bar.wrap{display:block;width:var(--content);height:auto}
 .rv table{text-align:left;font-size:.94rem;min-width:610px}
 .rv th,.rv td{background:none;border-bottom:1px solid var(--line);padding:12px 10px 12px 0;text-align:left}
 .rv td button{font-weight:400;font-size:inherit;min-height:26px}.rv td:first-child button{font-family:var(--mono)}
-.rv td:nth-child(3){color:var(--muted)}.rv td button:hover{color:var(--blue);text-decoration:underline}
+.rv td:nth-child(3){color:var(--muted)}@media (hover:hover) and (pointer:fine){.rv td button:hover{color:var(--ink);text-decoration:underline}}
 .rvProof{margin-top:24px;border-top:1px solid var(--line);padding:26px 0}.rvProof p{color:var(--muted);font-size:.95rem;margin:10px 0}
 .rvProof .projectBtns{margin-top:16px;justify-content:flex-start;flex-wrap:wrap}
 dialog .studio .fileTypes{grid-template-columns:repeat(4,1fr)}

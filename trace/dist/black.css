@@ -39,7 +39,8 @@
   :root[data-theme="dark"] :is(input,textarea,select):focus-visible { border-color: var(--blue) }
   :root[data-theme="dark"] :is(input[type=checkbox],input[type=radio],progress) { accent-color: var(--blue) }
   :root[data-theme="dark"] :is(.light,.local-btn,.upload9,.watchFilm) { border-color: #565656 }
-  :root[data-theme="dark"] :is(.light,.local-btn,.upload9,.watchFilm):is(:hover,:focus-visible) {
+  @media (hover:hover) and (pointer:fine){:root[data-theme="dark"] :is(.light,.local-btn,.upload9,.watchFilm):hover{ border-color: var(--soft); background-color: var(--low) }}
+  :root[data-theme="dark"] :is(.light,.local-btn,.upload9,.watchFilm):focus-visible {
     border-color: var(--blue);
     color: var(--blue);
     background-color: var(--low);
@@ -53,7 +54,7 @@
   :root[data-theme="dark"] #main .modeSelect #deep { background: #717171 }
   :root[data-theme="dark"] #main .modeSelect #deep:checked { background: #7058ed }
   :root[data-theme="dark"] #main #drop.composer { border-color: #595959; box-shadow: none }
-  :root[data-theme="dark"] #main #drop.composer:is(:focus-within,.over) {
+  :root[data-theme="dark"] #main #drop.composer:is(:has(:focus-visible),.over) {
     border-color: var(--blue);
     box-shadow: 0 0 0 2px var(--pale);
   }
@@ -75,7 +76,7 @@
     color: var(--ink);
     box-shadow: none;
   }
-  :root[data-theme="dark"] .bannerCopy .watchFilm:hover { border-color: var(--blue); background: var(--pale) }
+  @media (hover:hover) and (pointer:fine){:root[data-theme="dark"] .bannerCopy .watchFilm:hover { border-color:var(--soft); background:var(--low) }}
   :root[data-theme="dark"] .bannerCopy .watchFilm span { border-color: var(--soft); color: var(--muted) }
   :root[data-theme="dark"] .tLandscape .tOrbits { opacity: .22 }
   :root[data-theme="dark"] .tLandscape .tLine[stroke="#fff"] { opacity: .14 }
@@ -86,7 +87,12 @@
   :root[data-theme="dark"] .launchTile.dashboard { --tileInk: var(--blue) }
   :root[data-theme="dark"] .launchTile.compare { --tileInk: var(--coral) }
   :root[data-theme="dark"] .launchTile.target { --tileInk: #91c7fa }
-  :root[data-theme="dark"] .launchTile:is(:focus-visible,:hover) {
+  @media (hover:hover) and (pointer:fine){:root[data-theme="dark"] .launchTile:hover {
+    background: var(--low);
+    border-color: var(--tileInk);
+    box-shadow: none;
+  }}
+  :root[data-theme="dark"] .launchTile:focus-visible {
     background: var(--low);
     border-color: var(--tileInk);
     box-shadow: none;
@@ -117,13 +123,18 @@
   }
   :root[data-theme="dark"] .work .kpis .kpi,
   :root[data-theme="dark"] .simView .simCard { background: var(--paper) }
-  :root[data-theme="dark"] .simView .simCard:is([aria-pressed=true],:hover,:focus-visible) {
+  @media (hover:hover) and (pointer:fine){:root[data-theme="dark"] .simView .simCard:hover {
+    background: var(--low);
+    border-color: var(--siColor);
+  }}
+  :root[data-theme="dark"] .simView .simCard:is([aria-pressed=true],:focus-visible) {
     background: var(--low);
     border-color: var(--siColor);
   }
-  :root[data-theme="dark"] .work .figures .hist .col:not([aria-pressed=true],:hover) i {
+  :root[data-theme="dark"] .work .figures .hist .col:not([aria-pressed=true]) i {
     background: color-mix(in srgb,var(--siBase) 60%,var(--paper));
   }
+  @media (hover:hover) and (pointer:fine){:root[data-theme="dark"] .work .figures .hist .col:not([aria-pressed=true]):hover i { background:var(--siBase) }}
   :root[data-theme="dark"] .learnStart button+button { background: var(--pale) }
   :root[data-theme="dark"] .starter:nth-child(2) .icon { color: var(--blue); background: var(--pale) }
   :root[data-theme="dark"] .starter:nth-child(3) .icon { color: var(--coral); background: var(--pale) }

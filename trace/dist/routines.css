@@ -19,7 +19,7 @@
 .runAlerts p{font-size:1rem;line-height:1.5;letter-spacing:-.02em;max-width:75ch;text-wrap:pretty}
 .runBell{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:var(--runTint);color:var(--runWarn)}
 .runBell .icon{width:23px;height:23px}
-.runAlerts button[aria-pressed=true]:not(:hover){background:var(--pale);color:var(--blue);border-color:transparent}
+.runAlerts button[aria-pressed=true]{background:var(--pale);color:var(--blue);border-color:transparent}
 .runView .runCard{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:20px;min-width:0;overflow-wrap:anywhere;border-radius:20px;border:1px solid var(--line);background:var(--paper);padding:25px}
 .runCard:has(.runResolution,.runEmptyRate){grid-template-columns:1fr minmax(0,46%)}
 .runView .runIdentity{min-width:0}
@@ -36,14 +36,14 @@
 .runView .runControls{grid-column:1/-1;gap:10px}
 .runView .runControls button{white-space:normal;max-width:100%;text-align:center;min-height:44px}
 .runView .runControls .small{color:var(--muted);padding:8px 10px;font-size:.9375rem;line-height:1.35;gap:8px;margin-left:auto;border-radius:10px}
-.runView .runControls .small:hover{color:var(--blue);background:var(--pale)}
+@media (hover:hover) and (pointer:fine){.runView .runControls .small:hover{color:var(--ink);background:var(--low)}}
 .runView .runControls .small .icon{width:18px;height:18px}
 .runView .runPush{grid-column:1/-1;min-width:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
 .runView .runPush:empty,#runSetup [hidden],#dueReviews[hidden]{display:none}
 .runView .pushBar{background:var(--low);border-radius:13px;padding:8px 16px;gap:3px 9px}
 .runView .pushBar>span{margin-right:auto;line-height:1.5;padding:6px 0}
 .runView .pushBar .small{padding:9px 5px;color:var(--blue);font-size:.9rem;font-weight:600}
-.runView .pushBar .small:hover{text-decoration:underline;text-underline-offset:4px}
+@media (hover:hover) and (pointer:fine){.runView .pushBar .small:hover{text-decoration:underline;text-underline-offset:4px}}
 .runView .pushBar [data-push=off]{color:var(--muted)}
 .runView .runPush [role=status]:not(:empty){display:block;margin:10px 0 0}
 #dueReviews:not([hidden]){margin:16px 0}
@@ -86,7 +86,7 @@
 .runCalendar p{margin:4px 0;color:var(--muted);font-size:.94rem}
 .runCalendar :is(.primary,.light){display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:11px 16px;min-height:44px;font-size:.94rem;line-height:1.35;gap:8px;border-radius:11px}
 .runCalendar .primary{font-weight:700}
-.runCalendar .primary:hover{color:white;background:#3230c6}
+@media (hover:hover) and (pointer:fine){.runCalendar .primary:hover{color:white;background:#3230c6}}
 .runCalendar .inline{font-size:.95rem;align-items:flex-start}
 .runCalendar .inline input{flex:none;min-height:auto;width:17px;height:17px;margin:3px 0}
 @container reviews (width < 790px){

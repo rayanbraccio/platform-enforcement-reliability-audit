@@ -6,7 +6,7 @@
 .vault-heading h2{font-size:1.24rem;line-height:1.3}
 .vault-heading .vault-manage{flex-direction:row-reverse;font-size:.88rem;color:var(--blue);min-height:34px;font-weight:600;gap:6px}
 .vault-heading .vault-manage .icon{width:16px;height:16px}
-.vault-heading .vault-manage:hover{text-decoration:underline;text-underline-offset:4px}
+@media (hover:hover) and (pointer:fine){.vault-heading .vault-manage:hover{text-decoration:underline;text-underline-offset:4px}}
 .vault-access p{font-size:.92rem;line-height:1.45;overflow-wrap:anywhere;margin:0}
 .vault-access>.vault-now:not(:empty){margin-top:11px}
 .vault-alert p{color:var(--danger)}
@@ -18,7 +18,8 @@
 .backupLogin .blTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .backupLogin .blTile{display:flex;justify-content:flex-start;align-items:center;min-height:70px;gap:11px;padding:12px 13px;border-radius:13px;border:1px solid var(--line);background:var(--low);color:var(--ink);font-size:.96rem;line-height:1.25;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere;letter-spacing:-.02em}
 .backupLogin :is(button,a).blTile{background:var(--pale);border-color:transparent;transition:box-shadow .16s ease,border-color .16s ease}
-.backupLogin :is(button,a).blTile:is(:focus-visible,:hover){border-color:var(--soft);box-shadow:0 3px 7px #1411440c}
+@media (hover:hover) and (pointer:fine){.backupLogin :is(button,a).blTile:hover{border-color:var(--soft);box-shadow:0 3px 7px #1411440c}}
+.backupLogin :is(button,a).blTile:focus-visible{border-color:var(--soft);box-shadow:0 3px 7px #1411440c}
 .blTile[data-state=active]{border-color:color-mix(in srgb,var(--good) 48%,var(--line));background:color-mix(in srgb,var(--good) 9%,var(--paper))}
 .blTile .blMark{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:var(--paper);color:var(--blue)}
 .blTile[data-method=chatgpt] .blMark,.blTile[data-method=google] .blMark{background:white}
@@ -40,7 +41,8 @@
 .backupLogin [role=alert]:empty{display:none}
 @media(min-width:721px) and (prefers-reduced-motion:no-preference){
  .blTile .blArrow{transition:transform .18s ease}
- .blTile:is(:hover,:focus-visible) .blArrow{transform:translateX(2px)}
+ @media (hover:hover) and (pointer:fine){.blTile:hover .blArrow{transform:translateX(2px)}}
+ .blTile:focus-visible .blArrow{transform:translateX(2px)}
 }
 @container access (max-width:860px){
  .backupLogin .blTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}

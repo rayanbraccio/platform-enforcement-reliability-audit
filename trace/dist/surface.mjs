@@ -11,30 +11,39 @@ export function previewCase(t,bt,ic){
  }).join('')).join('')
  return `<section class="case11" aria-labelledby="caseTitle11">
  <div class="caseCopy11">
- <span class="caseKicker11">${ic('shield')}${t('Cas pratique · Données fictives','Case study · Sample data')}</span>
- <h2 id="caseTitle11">${t('Cinq dossiers changent le bilan','Five missing cases change the picture')}</h2>
- <p>${t('Le rapport affiche 82 % de résolution. Vérifiez ce chiffre en retrouvant les dossiers absents du dernier export.','The report shows 82% resolved. Check that figure by tracing cases missing from the latest export.')}</p>
- ${bt('decision',t('Explorer le cas','Explore the case'),'','caseTry11')}
+ <span class="caseKicker11">${ic('shield')}${t('Exemple · Données fictives','Example · Sample data')}</span>
+ <h2 id="caseTitle11">${t('5 dossiers à vérifier','5 cases to check')}</h2>
+ <p>${t('Le rapport affiche 82 % de résolution, mais 5 dossiers ont disparu du suivi. Trace confirme 78 résolutions sur les 100 dossiers de départ.','The report shows 82% resolved, but 5 cases are missing. Trace confirms 78 resolutions out of the original 100 cases.')}</p>
  </div>
- <figure class="caseArt11"><figcaption>${t('100 dossiers au départ','100 cases at the start')}</figcaption>
+ <figure class="caseArt11"><figcaption class="sr">${t('100 dossiers au départ','100 cases at the start')}</figcaption>
  <svg viewBox="0 0 300 75" aria-hidden="true">${cells}</svg>
- <div>${groups.map(([count,key,label])=>`<span class="${key}"><b>${count}</b> ${label}</span>`).join('')}</div>
- </figure></section>`
+ <div>${groups.map(([count,key,label])=>`<span class="${key}"><b>${count}</b> <em>${label}</em></span>`).join('')}</div>
+ </figure>
+ ${bt('decision',t('Voir les 5 dossiers','Review the 5 cases'),'','caseTry11')}
+ </section>`
 }
 export function shell({t,bt,ic,composer}){
- const tile=(key,type,title)=>bt(key,`<i>${artTile(type)}</i><b>${title}</b>`,'','shortcut11 '+type)
+ const tile=(key,type,title,detail)=>bt(key,`<i aria-hidden="true">${artTile(type)}</i><span><b>${title}</b><small>${detail}</small></span>`,'','shortcut11 '+type)
  return `<div class="hub startHub desk11">
+ <div class="welcome12">
+ <h1 id="startTitle11">${t('Repérez les dossiers à traiter <span>en priorité</span>','See which cases <span>need attention first</span>')}</h1>
+ <p>${t('Trace signale les retards et les dossiers manquants dans vos tableaux de suivi. Partagez le bilan avec votre équipe en PDF ou en Excel.','Trace checks your spreadsheets for overdue and missing cases. Share the findings with your team as a PDF or Excel report.')}</p>
+ </div>
  <div id="dueReviews" hidden></div>
- <section class="entry11" aria-labelledby="startTitle11">
- <div class="intro11"><h1 id="startTitle11">${t('Que voulez-vous analyser ?','What would you like to analyse?')}</h1>
+ <div class="launch12">
+ <section class="entry11" aria-labelledby="askTitle12">
+ <div class="intro11"><h2 id="askTitle12">${t('Votre question','Your question')}</h2>
  ${bt('ideas',t('Exemples','Examples'),'lamp','seeIdeas','aria-expanded="false" aria-controls="ideas10"')}</div>
  <div class="startChatBox">${composer}</div></section>
- <section class="fast11" aria-label="${t('Accès rapides','Shortcuts')}">
- ${tile('compare-files','compare',t('Comparer deux suivis','Compare snapshots'))}
- ${tile('dashboard','dashboard',t('Créer un tableau de bord','Create a dashboard'))}
- ${tile('sim-tab:capacity','target',t('Planifier une charge','Plan workload'))}
- </section>
  ${previewCase(t,bt,ic)}
+ </div>
+ <section class="direct12" aria-labelledby="directTitle12">
+ <h2 id="directTitle12">${t('Accès directs','Quick tools')}</h2>
+ <div class="fast11">
+ ${tile('compare-files','compare',t('Comparer deux suivis','Compare snapshots'),t('Identifiez les dossiers rouverts, résolus ou absents.','Find cases that went missing, reopened or closed between two dates.'))}
+ ${tile('dashboard','dashboard',t('Créer un tableau de bord','Create a dashboard'),t('Suivez les commandes par produit ou par région.','See order volumes by team, product or region.'))}
+ ${tile('sim-tab:capacity','target',t('Planifier la charge de travail','Plan workload'),t('Calculez combien de tickets traiter par jour pour finir à temps.','Estimate how many tickets to handle each day to meet your deadline.'))}
+ </div></section>
  <section id="recentProjects"></section>
  <section id="recentArea" hidden><div class="sectionTop"><h2>${t('Analyses récentes','Recent analyses')}</h2>${bt('log-open',t('Historique','History'),'history','small')}</div><div id="recentChats"></div></section>
  </div>`

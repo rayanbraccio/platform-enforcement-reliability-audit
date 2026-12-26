@@ -11,7 +11,7 @@
 .learnFilters{gap:7px;flex-wrap:wrap;margin:23px 0}
 .learnFilters button{border:1px solid var(--line);background:var(--paper);border-radius:100px;padding:8px 14px;font-size:.885rem;font-weight:600;gap:7px;min-height:42px}
 .learnFilters .icon{width:17px;height:17px}
-.learnFilters button:hover{border-color:var(--soft)}
+@media (hover:hover) and (pointer:fine){.learnFilters button:hover{border-color:var(--soft)}}
 .learnFilters button[aria-pressed=true]{color:var(--blue);background:var(--pale);border-color:var(--soft)}
 #learnResults{display:grid;grid-template-columns:minmax(0,32fr) minmax(0,65fr);gap:18px clamp(18px,2.4vw,36px);align-items:start}
 .learnTopics,.learnSheet,.learnTools{min-width:0}
@@ -23,9 +23,10 @@
 .learnList button{width:100%;text-align:left;justify-content:space-between;padding:12px 13px;border-radius:12px;font-size:.94rem;line-height:1.45;min-height:48px;gap:10px;overflow-wrap:anywhere}
 .learnList button span{min-width:0}
 .learnList .icon{color:var(--muted);width:16px;height:16px}
-.learnList button:hover{background:var(--paper)}
+@media (hover:hover) and (pointer:fine){.learnList button:hover:where(:not([aria-current])){background:var(--paper)}}
 .learnList button[aria-current]{background:var(--pale);color:var(--blue);font-weight:700}
-.learnList button:is([aria-current],:hover) .icon{color:inherit}
+@media (hover:hover) and (pointer:fine){.learnList button:hover .icon{color:inherit}}
+.learnList button[aria-current] .icon{color:inherit}
 .learnSheet{grid-column:2;grid-row:1;padding:clamp(20px,2.1vw,32px);border:1px solid var(--line);border-radius:20px;background:var(--paper);box-shadow:var(--shadow);scroll-margin-top:15px;--learnHue:var(--blue)}
 .learnSheet:is([data-tone="1"],[data-tone="4"]){--learnHue:var(--good)}
 .learnSheet:is([data-tone="2"],[data-tone="5"]){--learnHue:#ae470d}
@@ -37,7 +38,7 @@
 .learnMove span{font-size:.85rem;color:var(--muted);min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
 .learnMove button{width:40px;height:40px;border-radius:50%;background:var(--low)}
 .learnPrev .icon{transform:rotate(180deg)}
-.learnMove button:hover{background:var(--pale)}
+@media (hover:hover) and (pointer:fine){.learnMove button:hover{background:var(--low)}}
 #main .learnHub #learnTitle{display:block;font-size:clamp(1.33rem,2.1vw,1.77rem);line-height:1.2;letter-spacing:-.041em;margin:19px 0 17px;outline:none}
 #learnAnswer{font-size:1rem;line-height:1.56}
 #learnAnswer p{color:var(--ink)}
@@ -50,12 +51,12 @@
 .learnHub .learnTools{margin-top:16px;flex-direction:column;align-items:stretch;gap:8px;padding-top:16px;border-top:1px solid var(--line)}
 .learnTools button{justify-content:flex-start;background:var(--paper);border:1px solid var(--line)}
 .learnTools button:first-child{color:var(--good)}
-.learnWatch button:hover,.learnTools button:hover,.learnEmpty button:hover{box-shadow:inset 0 0 0 1px currentColor}
+@media (hover:hover) and (pointer:fine){.learnWatch button:hover,.learnTools button:hover,.learnEmpty button:hover{box-shadow:inset 0 0 0 1px currentColor}}
 .learnDemo{background:var(--low);border-radius:15px;margin:17px 0;padding:18px 19px}
 .learnChange{font-size:.9rem;flex-wrap:wrap}
 .learnChange>div{display:flex;gap:5px}
 .learnChange button{width:42px;font-size:.895rem;font-weight:600;background:var(--paper);border:1px solid var(--line);border-radius:10px}
-.learnChange button:hover{border-color:var(--soft)}
+@media (hover:hover) and (pointer:fine){.learnChange button:hover{border-color:var(--soft)}}
 .learnChange [aria-pressed=true]{background:#4f46e7;color:#fff;border-color:#4f46e7}
 .learnQuote{margin:16px 0;user-select:all;cursor:text}
 .learnOutcome{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:14px}
@@ -80,7 +81,7 @@
  .learnHub .learnTools{flex-direction:row;flex-wrap:wrap}
  .learnList button{padding:11px 12px}
  .learnList .icon{transform:rotate(-90deg)}
- .learnList button:hover{background:var(--pale)}
+ @media (hover:hover) and (pointer:fine){.learnList button:hover:where(:not([aria-current])){background:var(--low)}}
  .learnCaption{margin-top:0}
 }
 @media(max-width:590px){
@@ -108,7 +109,7 @@
 }
 @media(prefers-reduced-motion:no-preference){
  .learnList .icon{transition:translate .18s ease}
- .learnList button:hover .icon{translate:2px 0}
+ @media (hover:hover) and (pointer:fine){.learnList button:hover .icon{translate:2px 0}}
  #learnAnswer>h2,.learnOutcome b{animation:learnIn .2s ease-out both}
  @keyframes learnIn{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
 }

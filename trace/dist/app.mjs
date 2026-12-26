@@ -198,7 +198,7 @@ function sideLinks(drawer=false){
 function nav(){
  document.documentElement.lang=lang;document.documentElement.dataset.theme=theme
  const color=document.querySelector('meta[name=theme-color]');if(color)color.content=theme==='dark'?'#000000':'#fff'
- document.title='Trace · '+t('Espace de travail','Workspace')
+ document.title='Trace · '+t('Analyse et suivi des dossiers','Case tracking and analysis')
  const skip=$('.skipMain');if(skip)skip.textContent=t('Aller au contenu','Skip to main content')
  const isProject=['project','review'].includes(page)
  const current=selectedPage()

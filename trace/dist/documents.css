@@ -6,9 +6,9 @@
 #doc-work h2 .icon,#doc-work .doc-link,#doc-work .doc-card>.icon{color:var(--doc-blue)}
 #doc-work p{font-size:.96rem;color:var(--doc-muted);margin:11px 0 0;max-width:62ch}
 #doc-work .primary{background:#3847f9;color:#fff}
-#doc-work .primary:hover{background:#2430d1}
+@media (hover:hover) and (pointer:fine){#doc-work .primary:hover{background:#2430d1}}
 #doc-work .light{border:1px solid var(--doc-border);font-weight:550}
-#doc-work .light:hover{color:var(--doc-blue);border-color:var(--doc-blue)}
+@media (hover:hover) and (pointer:fine){#doc-work .light:hover{color:var(--ink);border-color:var(--soft)}}
 #doc-work .doc-link{font-weight:570;justify-content:flex-start;min-height:36px}
 .doc-row,.doc-buttons,.doc-tabs,.doc-list>div{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 .doc-buttons,.doc-tabs{gap:8px}
@@ -20,12 +20,13 @@
 .doc-resume{flex:1;min-width:0;justify-content:flex-start;text-align:left;overflow-wrap:anywhere;gap:12px}
 .doc-resume small{margin-left:auto}
 .doc-resume small,.doc-row h2 small{color:var(--muted);font-weight:400;letter-spacing:0;font-size:.81rem}
-.doc-list .square:hover{color:var(--danger)}
+@media (hover:hover) and (pointer:fine){.doc-list .square:hover{color:var(--danger)}}
 .doc-tabs button{min-height:34px;padding:7px 12px;color:var(--doc-muted);font-size:.86rem;border-radius:9px;font-weight:550}
-.doc-tabs button[aria-pressed=true],.doc-tabs button:hover{background:var(--doc-tint);color:var(--doc-blue)}
+@media (hover:hover) and (pointer:fine){.doc-tabs button:hover:where(:not([aria-pressed=true])){background:var(--low);color:var(--ink)}}
+.doc-tabs button[aria-pressed=true]{background:var(--doc-tint);color:var(--doc-blue)}
 .doc-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:17px}
 #doc-work .doc-card{display:flex;align-items:flex-start;justify-content:flex-start;gap:16px;border:1px solid var(--doc-border);background:var(--paper);min-height:128px;padding:24px 21px;text-align:left;border-radius:15px;overflow-wrap:anywhere}
-#doc-work .doc-card:hover{border-color:var(--doc-blue);background:var(--doc-tint);color:var(--doc-ink)}
+@media (hover:hover) and (pointer:fine){#doc-work .doc-card:hover{border-color:var(--soft);background:var(--low);color:var(--doc-ink)}}
 #doc-work .doc-card .icon{width:24px;height:24px}
 .doc-card b{font-size:1.03rem;font-weight:650;letter-spacing:-.035em}
 .doc-card small{display:block;color:var(--doc-muted);margin-top:8px;line-height:1.5;font-size:.835rem}
@@ -50,7 +51,7 @@
 .doc-section,.doc-head{display:grid;gap:13px;padding:20px 0;border-top:1px solid var(--doc-border)}
 .doc-head{padding-top:0;border-top:0}
 .doc-body>.doc-buttons{margin:4px 0 16px}
-.doc-grid .square:hover{color:var(--danger)}
+@media (hover:hover) and (pointer:fine){.doc-grid .square:hover{color:var(--danger)}}
 .doc-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:1020px){.doc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.doc-trio{grid-template-columns:1fr}}
 @media(max-width:760px){

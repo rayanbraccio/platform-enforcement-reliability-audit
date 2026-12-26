@@ -13,7 +13,7 @@
 .barInner nav{gap:6px;margin-left:4%;justify-content:center}
 .barInner .navitem{padding:10px 16px;gap:8px;font-size:.94rem;color:var(--muted);border-radius:11px}
 .barInner .navitem .icon{width:18px;height:18px}
-.barInner .navitem:is(:hover,[aria-current]){background:var(--low);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.barInner .navitem:hover{background:var(--low);color:var(--ink)}}
 .barInner .navitem[aria-current]{background:var(--pale);color:var(--blue);font-weight:700}
 .barActions{gap:4px}
 .barActions .language{font-size:.875rem;font-weight:600;margin-right:8px}
@@ -30,12 +30,11 @@
 .hub h1{font-size:clamp(2rem,3.8vw,3.1rem);letter-spacing:-.062em;line-height:1.08;overflow-wrap:anywhere}
 .heroCopy p{font-size:1.04rem;line-height:1.5;color:#d4e5e6;margin:11px 0 25px;letter-spacing:-.017em}
 .projectBtns{gap:10px;flex-wrap:wrap}
-.hub .primary,.hub .light,.hub button,.studio button{transition:background .18s,border-color .18s,box-shadow .18s,color .18s,transform .18s}
 .hub .primary,.hub .light,.studio .primary,.studio .light{border-radius:10px;font-size:.93rem;min-height:44px;padding:10px 17px}
 .canvasHero .primary{background:#a5f1d9;color:#103939;border:1px solid transparent}
-.canvasHero .primary:hover{background:#cefff0}
+@media (hover:hover) and (pointer:fine){.canvasHero .primary:hover{background:#cefff0}}
 .canvasHero .light{background:#ffffff09;color:#fff;border-color:#accac572}
-.canvasHero .light:hover{background:#ffffff16;border-color:#cbf4f3ba}
+@media (hover:hover) and (pointer:fine){.canvasHero .light:hover{background:#ffffff16;border-color:#cbf4f3ba}}
 .canvasHero :focus-visible{outline-color:#a5f1d9}
 .startGrid,.pCols{display:grid;grid-template-columns:minmax(0,1.66fr) minmax(0,1fr);gap:30px}
 .startGrid{margin:31px 0 0}
@@ -46,10 +45,10 @@
 .sectionTop .primary .icon{color:inherit}
 .startChatBox h2 .icon{width:23px;height:23px}
 .sectionTop button.hint,.sectionTop .small,.hub .text{font-size:.89rem;min-height:32px}
-.sectionTop button.hint:hover,.sectionTop .small:hover{color:var(--blue)}
+@media (hover:hover) and (pointer:fine){.sectionTop button.hint:hover,.sectionTop .small:hover{color:var(--ink)}}
 .sectionTop button.hint .icon{width:16px;height:16px;color:inherit}
 .startChatBox #drop.composer{margin:0;padding:21px 22px 18px;box-shadow:var(--shadow);border-radius:17px}
-.startChatBox #drop.composer:is(:focus-within,.over){border-color:var(--accent);box-shadow:0 0 0 3px var(--pale)}
+.startChatBox #drop.composer:is(:has(:focus-visible),.over){border-color:var(--accent);box-shadow:0 0 0 3px var(--pale)}
 .startChatBox #prompt{min-height:114px;font-size:1.055rem}
 .startChatBox .attachrow{flex-wrap:wrap;gap:7px}
 .startChatBox .attachrow button{min-height:35px;font-size:.875rem}
@@ -77,8 +76,8 @@
 [data-theme=dark] .glyph.sand{background:#433927;color:#ffca81}
 [data-theme=dark] .glyph.lilac{background:#343155;color:#c0aeff}
 .glyph svg{width:22px;height:22px;stroke-width:1.8}
-.toolTile:hover,.projectTile:hover{border-color:var(--soft);box-shadow:0 6px 16px #163c400a;transform:translateY(-2px)}
-.toolTile:hover .glyph{transform:scale(1.055)}
+@media (hover:hover) and (pointer:fine){.toolTile:hover,.projectTile:hover{border-color:var(--soft);box-shadow:0 6px 16px #163c400a;transform:translateY(-2px)}}
+@media (hover:hover) and (pointer:fine){.toolTile:hover .glyph{transform:scale(1.055)}}
 .glyph{transition:transform .22s}
 #recentProjects:not(:empty),#recentArea{margin-top:30px;border-top:1px solid var(--line);padding-top:23px}
 #recentChats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -86,7 +85,7 @@
 .ideasList{display:grid;gap:10px}
 .ideasList button{padding:18px;display:grid;justify-content:start;gap:8px;background:var(--low);border-radius:12px}
 .ideasList span{font-size:.91rem;line-height:1.5}
-.ideasList button:hover{background:var(--pale)}
+@media (hover:hover) and (pointer:fine){.ideasList button:hover{background:var(--low)}}
 .pHub{padding-top:42px}
 .pHub h1{font-size:clamp(2rem,3.1vw,2.52rem);flex:1;min-width:min(100%,250px)}
 .projectGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -239,5 +238,5 @@
  .startChatBox .modeLine button{padding-inline:7px;font-size:.82rem}
  .toolTile{padding-inline:11px}
 }
-@media(prefers-reduced-motion:reduce){.silk{animation:none}.toolTile:hover,.projectTile:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.silk{animation:none}@media (hover:hover) and (pointer:fine){.toolTile:hover,.projectTile:hover{transform:none}}}
 

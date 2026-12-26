@@ -10,12 +10,12 @@ h1 em{font:inherit;letter-spacing:inherit;color:var(--blue)}
 #rail nav{display:grid;grid-template-columns:100%;gap:3px;margin:32px 0 0}
 #rail .navitem,.menu .navitem{width:100%;justify-content:flex-start;padding:12px;gap:12px;line-height:1.3;border-radius:8px;font-size:.925rem;text-align:left;min-height:43px}
 #rail .navitem{color:#d2e0e3}
-#rail .navitem:hover,#rail .railPrefs button:hover{color:#fff;background:var(--railhover)}
+@media (hover:hover) and (pointer:fine){#rail .navitem:hover,#rail .railPrefs button:hover{color:#fff;background:var(--railhover)}}
 #rail .navitem .icon{color:#abc4c8}
 #rail .icon{width:18px;height:18px}
 .navitem:after{display:none}
 #rail .startChat,.menu .startChat{background:#a7efde;border-radius:9px;color:#0b3632;padding:13px 15px;justify-content:center;min-height:46px;font-weight:700;font-size:.95rem;margin-bottom:12px}
-#rail .startChat:hover,.menu .startChat:hover{background:#c9fff3}
+@media (hover:hover) and (pointer:fine){#rail .startChat:hover,.menu .startChat:hover{background:#c9fff3}}
 .recentBlock{padding-top:24px;margin-top:22px;border-top:1px solid #ffffff1f;margin-bottom:28px;flex:1}
 .recentBlock h2{color:#94b1b8;font-size:.78rem;letter-spacing:.055em;text-transform:uppercase;margin:0 12px 12px}
 #rail #recentChats button{font-size:.875rem;min-height:38px;padding-block:9px;gap:10px}
@@ -33,12 +33,12 @@ h1 em{font:inherit;letter-spacing:inherit;color:var(--blue)}
 .deskIntro p{font-size:1.08rem;line-height:1.6}
 .wafer{position:absolute;right:0;top:0;width:23%;height:100%;background:url(curve.svg) no-repeat center right/contain;pointer-events:none}
 #drop.composer{border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 39px #13373c08,0 3px 6px #13373c05;padding:23px 24px 18px;margin:0 0 8px;transition:border-color .2s,box-shadow .2s}
-#drop.composer:is(:focus-within,.over){border-color:var(--accent);box-shadow:0 0 0 3px var(--pale),0 10px 24px #12373c0c}
+#drop.composer:is(:has(:focus-visible),.over){border-color:var(--accent);box-shadow:0 0 0 3px var(--pale),0 10px 24px #12373c0c}
 #prompt{margin-top:0;font-size:1.07rem;min-height:100px;line-height:1.55}
 .attachrow{gap:7px;align-items:center}
 .attachrow button{color:var(--muted);background:var(--low);border-radius:8px;padding:8px 12px;font-size:.89rem;min-height:37px}
 .attachrow button:first-child{color:var(--ink);font-weight:400}
-.attachrow button:hover{color:var(--blue);background:var(--pale)}
+@media (hover:hover) and (pointer:fine){.attachrow button:hover{color:var(--ink);background:var(--low)}}
 .attachrow button svg{width:17px}
 .attachrow .formats{color:var(--muted);margin:0 0 0 auto;font-size:.8rem;letter-spacing:0}
 .modeLine{border-top:1px solid var(--line);margin-top:18px;padding-top:16px;display:flex;align-items:center;gap:12px;justify-content:space-between}
@@ -53,10 +53,10 @@ h1 em{font:inherit;letter-spacing:inherit;color:var(--blue)}
 .modeLine .sendrow{border:0;margin:0;padding:0;gap:8px;flex-wrap:nowrap}
 .primary,.light,.solid,.local-btn{border-radius:9px}
 .primary,.solid{background:#08786f;color:white}
-.primary:hover,.solid:hover{background:#065f58;color:white}
+@media (hover:hover) and (pointer:fine){.primary:hover,.solid:hover{background:#065f58;color:white}}
 .modeLine button{padding-inline:16px;min-height:46px;white-space:nowrap;font-size:.93rem}
 .local-btn{margin:0;color:var(--ink)}
-.local-btn:hover{color:var(--blue);background:var(--pale)}
+@media (hover:hover) and (pointer:fine){.local-btn:hover{color:var(--ink);background:var(--low)}}
 .historyStrip{padding-inline:4px;margin:8px 0 0}
 .historyStrip .inline{gap:8px;margin:0}
 .historyStrip .inline input{margin:0}
@@ -70,11 +70,11 @@ h1 em{font:inherit;letter-spacing:inherit;color:var(--blue)}
 .starter:nth-child(3) .icon{color:#9e5516;background:#fff1df}
 .starter b{font-size:1.02rem;letter-spacing:-.025em}
 .starter span{font-size:.9rem;color:var(--muted)}
-.exampleGrid .starter:hover{border-color:var(--accent);transform:translateY(-2px)}
+@media (hover:hover) and (pointer:fine){.exampleGrid .starter:hover{border-color:var(--accent);transform:translateY(-2px)}}
 .desk .safe,.conversation .safe{display:flex;margin-inline:auto;justify-content:center;font-size:.83rem}
 .checkList{display:grid;grid-template-columns:1fr 1fr;margin:18px 0;gap:8px}
 .checkList .choice{padding:10px;border:none;gap:12px;font-weight:400}
-.checkList .choice:hover{background:var(--pale)}
+@media (hover:hover) and (pointer:fine){.checkList .choice:hover{background:var(--low)}}
 .menu .actions{display:flex;flex-wrap:nowrap;width:100%}
 .menu .actions button{justify-content:center}
 .wrap.conversation{padding:48px 0}

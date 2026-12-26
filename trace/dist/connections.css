@@ -21,13 +21,14 @@
 .startConnect .providerGrid button,.sourceLinks a.light{flex-direction:row;margin:0;min-height:44px;text-align:center;padding:11px 9px;white-space:normal;line-height:1.3}
 .startConnect .srcBody>button.light{color:var(--ink);font-weight:600;letter-spacing:-.025em;font-size:.9rem;gap:6px;max-width:100%;margin-top:auto;background:var(--low);border-color:transparent}
 .startConnect .srcBody>button.light .icon{width:17px;height:17px;color:var(--blue)}
-.startConnect .srcBody>button.light:hover,.startConnect .srcBody>button.light:focus-visible{background:var(--pale);color:var(--blue);border-color:var(--soft)}
+@media (hover:hover) and (pointer:fine){.startConnect .srcBody>button.light:hover{background:var(--low);color:var(--ink);border-color:var(--soft)}}
+.startConnect .srcBody>button.light:focus-visible{background:var(--pale);color:var(--blue);border-color:var(--soft)}
 .sourceLinks:not(:empty){display:flex;justify-content:center;align-items:center;flex-wrap:wrap;width:100%;margin:auto 0 10px;gap:0 10px}
 .sourceLinks:not(:empty)+button.light{margin-top:0}
 .sourceLinks>span{font-size:.875rem;color:var(--green)}
 .sourceLinks :is(.primary,.light){width:100%;border-radius:11px}
 .sourceLinks .light{display:inline-flex;align-items:center;justify-content:center;color:var(--blue);font-size:.925rem;background:var(--pale);border:0;font-weight:600}
-.sourceLinks .light:hover{color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.sourceLinks .light:hover{color:var(--ink)}}
 #oauthNotice:not(:empty){margin:24px 0 0;color:var(--blue);padding:14px 16px;border-radius:14px;background:var(--pale)}
 .startConnect .connNote{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;margin:0;align-items:center;background:var(--pale);padding:24px 26px;border-radius:18px}
 .startConnect .privateGlyph{width:42px;height:42px;display:grid;place-items:center;background:var(--paper);border-radius:12px;color:var(--blue)}
@@ -35,7 +36,7 @@
 .startConnect .connNote h2{font-size:1.125rem;line-height:1.25;letter-spacing:-.032em}
 .startConnect .connNote p{font-size:1rem;line-height:1.5;margin:4px 0 0;letter-spacing:-.02em;text-wrap:pretty}
 .startConnect .connNote button{color:var(--blue);font-weight:600;border-color:transparent}
-.startConnect .connNote button:hover{border-color:var(--soft);background:var(--paper)}
+@media (hover:hover) and (pointer:fine){.startConnect .connNote button:hover{border-color:var(--soft);background:var(--paper)}}
 .startConnect .sourceSafety{margin:12px 0 0;border:0;background:transparent;color:var(--muted)}
 .startConnect .sourceSafety summary{width:fit-content;padding:14px 0;font-weight:400;font-size:.9375rem}
 .startConnect .sourceSafety p{font-size:.9375rem;line-height:1.55;max-width:80ch;margin:0 0 7px}
@@ -51,7 +52,7 @@
 .storedTop h3{margin:4px 0 0;font-size:1.19rem;line-height:1.3;letter-spacing:-.035em}
 .storedTop .projectBtns{gap:16px;flex-wrap:wrap}
 .storedTop .small{min-height:42px;font-size:.9rem}
-.storedTop .small:hover{color:var(--danger)}
+@media (hover:hover) and (pointer:fine){.storedTop .small:hover{color:var(--danger)}}
 /* Reader, import and saved-source panels */
 #linkForm{gap:18px;overflow-wrap:anywhere}
 #linkForm .formTip{display:flex;align-items:flex-start;gap:14px;min-width:0;padding:16px 18px;border-radius:16px;background:var(--low)}
@@ -136,13 +137,15 @@
 }
 @media(prefers-reduced-motion:no-preference){
  .sourceCover .sourceIcon,.sourceCover .sourceMini{transition:transform .32s cubic-bezier(.15,.7,.25,1.15)}
- .sourceCard:is(:focus-within,:hover) .sourceIcon{transform:translateY(-2px)}
- .sourceCard:is(:focus-within,:hover) .sourceMini{transform:translateY(-3px) rotate(3deg)}
+ @media (hover:hover) and (pointer:fine){.sourceCard:hover .sourceIcon{transform:translateY(-2px)}}
+ .sourceCard:focus-within .sourceIcon{transform:translateY(-2px)}
+ @media (hover:hover) and (pointer:fine){.sourceCard:hover .sourceMini{transform:translateY(-3px) rotate(3deg)}}
+ .sourceCard:focus-within .sourceMini{transform:translateY(-3px) rotate(3deg)}
  .sourceMini .srcWrite{stroke-dasharray:1;animation:sourceSketch .74s .26s ease-out backwards}
  .sourceMini .srcRows,.sourceMini .srcCard{animation:sourceRows .65s .22s ease-out backwards}
  @keyframes sourceSketch{from{stroke-dashoffset:1}}
  @keyframes sourceRows{from{opacity:0;transform:translateY(12px)}}
 }
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  .startConnect .providerGrid .sourceCard:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--edge) 70%,var(--line));box-shadow:0 8px 22px #151b540b}
 }

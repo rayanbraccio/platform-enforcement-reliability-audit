@@ -4,7 +4,7 @@
 .dcPage :where(.dcTop,.dcHeading,.dcFoot,.dcStatus>div,.dcKey,.dcKey span){display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .dcPage .dcTop{color:var(--muted);font-size:.875rem;gap:4px 12px;margin:0 0 10px}
 .dcPage .dcTop button,.dcPage .dcReset{color:var(--blue);font-weight:700;font-size:.875rem;gap:6px}
-.dcPage :is(.dcTop button,.dcReset):hover{text-decoration:underline}
+@media (hover:hover) and (pointer:fine){.dcPage :is(.dcTop button,.dcReset):hover{text-decoration:underline}}
 .dcPage :is(.dcTop,.dcReset) .icon{width:17px;height:17px}
 #main>.hub.dcPage h1{font-size:clamp(1.7rem,3vw,2.38rem)}
 .dcPage .dcIntro{max-width:80ch;font-size:1.04rem;line-height:1.55;margin-top:10px}
@@ -39,7 +39,7 @@
 .dcPage .dcOptions label{position:relative;cursor:pointer;min-width:0;display:grid}
 .dcPage .dcOptions input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer;scroll-margin-block-start:180px}
 .dcPage .dcOptions span{display:grid;place-items:center;min-height:38px;line-height:1.25;color:var(--muted);font-size:.875rem;border-radius:8px;padding:5px 1px;text-align:center;border:1px solid transparent}
-.dcPage .dcOptions label:hover span{color:var(--blue)}
+@media (hover:hover) and (pointer:fine){.dcPage .dcOptions label:hover span{color:var(--ink)}}
 .dcPage .dcOptions input:checked+span{font-weight:700;color:var(--blue);background:var(--paper);border-color:var(--soft)}
 .dcPage .dcOptions input[value=missing]:checked+span{color:var(--dc-amber);background:var(--dc-tint);border-color:transparent}
 .dcPage .dcOptions input[value=open]:checked+span{color:var(--ink);border-color:var(--dc-open)}

@@ -2,13 +2,15 @@
 
 **[Open Trace in English](https://trace.nurturingravioli64.chatgpt.site/?lang=en) · [Ouvrir Trace en français](https://trace.nurturingravioli64.chatgpt.site/?lang=fr)**
 
-Ask a work question, check a screenshot or investigate an export in English or French. Core analysis works without files or an account.
+Trace helps teams identify overdue tickets, check which cases disappeared between reports and share a summary in PDF or Excel. Ask a question with just a few figures, paste rows from a spreadsheet, or attach a screenshot. Core analysis works without an account.
 
-## Trace 11 · Get started
+## Trace 12 · Get started
 
 [Check a resolution target](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=decision) · [Search help](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=help) · [Watch the eight tutorials](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=all)
 
-Start with a question or attach a source. Choose **Standard AI**, **In-depth AI** or **On device**, then **Analyse**. Find the full catalogue in [All tools](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=toolbox).
+Try **Examples** and select the question about 120 tickets. Choose **On device**, then **Analyse**. With 30 tickets handled and 20 arriving daily, it takes 12 days to clear the queue at a steady pace.
+
+For your own analysis, start with a question or attach a source. Choose **Standard AI**, **In-depth AI** or **On device**, then **Analyse**. Find the full catalogue in [All tools](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=toolbox).
 
 **Can we confirm 80% of cases were resolved?** The example starts with 100 open cases. A later report shows 78 resolutions among 95 records. Five cases are missing. The confirmed rate is 78%, and the upper bound is 83%. Try marking two of the missing cases as resolved and watch the verdict change. These assumptions stay separate from your work.
 
@@ -148,11 +150,15 @@ See [OCR credits](dist/vendor/ocr/NOTICE.txt). The [training notes](training/REA
 
 ## En français
 
-### Trace 11 · Première utilisation
+### Trace 12 · Première utilisation
 
 [Vérifier un objectif de résolution](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=decision) · [Aide et exemples](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=help) · [Huit tutoriels vidéo](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=all)
 
-Posez une question ou joignez un fichier. Choisissez **IA standard**, **IA approfondie** ou **En local**, puis **Analyser**. Retrouvez les autres fonctions dans [Tous les outils](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=toolbox).
+Trace aide les équipes à repérer les retards, à retrouver les dossiers absents d’un suivi et à partager un bilan en PDF ou en Excel.
+
+Pour un premier essai, ouvrez **Exemples** et sélectionnez la question sur les 120 tickets. Choisissez **En local**, puis **Analyser**. Avec 30 tickets traités et 20 reçus par jour, le retard se résorbe en 12 jours à rythme constant.
+
+Pour analyser votre situation, posez une question ou joignez un fichier. Choisissez **IA standard**, **IA approfondie** ou **En local**, puis **Analyser**. Retrouvez les autres fonctions dans [Tous les outils](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=toolbox).
 
 **Peut-on confirmer que 80 % des dossiers ont été résolus ?** Sur 100 dossiers ouverts au départ, 95 figurent dans le dernier relevé et 78 sont résolus. Il en manque cinq. Le taux de résolution est donc compris entre 78 % et 83 %. Dans l’exemple fictif, marquez deux des dossiers absents comme résolus pour voir le verdict changer. Vos propres données restent séparées.
 

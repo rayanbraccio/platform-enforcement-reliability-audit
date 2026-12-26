@@ -17,11 +17,11 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
       else $('#prompt').focus()
     }})
   const examples=()=>[
-    [t('Tester un objectif','Check a target'),t('18 comptes au total. 12 actifs, 4 bloqués et 2 absents du fichier. Notre objectif est de 75 % de comptes actifs. Peut-on conclure ?','18 accounts in total. 12 active, 4 blocked and 2 missing. Our target is 75% active accounts. Can we conclude?')],
-    [t('Vérifier un indicateur','Check a KPI'),t('Semaine 1. Dossiers simples 98 conformes sur 100, dossiers complexes 90 conformes sur 100. Semaine 2. Dossiers simples 388 conformes sur 400, dossiers complexes 89 conformes sur 100. La qualité progresse-t-elle ?','Week 1. Simple cases 98 compliant out of 100, complex cases 90 compliant out of 100. Week 2. Simple cases 388 compliant out of 400, complex cases 89 compliant out of 100. Did quality improve?')],
-    [t('Prioriser','Prioritise'),t('J’ai 120 tickets en attente. L’équipe en traite 30 par jour et en reçoit 20. Que prioriser ?','We have 120 tickets pending. We handle 30 per day and receive 20. What should we prioritise?')],
-    [t('Comparer','Compare'),t('Notre chiffre d’affaires est passé de 120 000 € à 96 000 €. Comment expliquer cette baisse sans tirer de conclusion hâtive ?','Revenue fell from €120,000 to €96,000. What should I check before drawing conclusions?')],
-    [t('Rédiger un bilan','Draft an update'),t('Sur 200 commandes, 18 sont en retard. Rédige un point pour mon équipe et propose deux actions pour demain.','Of 200 orders, 18 are late. Write a team update and suggest two actions for tomorrow.')]
+    [t('Objectif atteint malgré des données manquantes ?','Did we reach our target with missing data?'),t('18 comptes au total. 12 actifs, 4 bloqués et 2 absents du fichier. Notre objectif est de 75 % de comptes actifs. Peut-on conclure ?','18 accounts in total. 12 active, 4 blocked and 2 missing. Our target is 75% active accounts. Can we conclude?')],
+    [t('La qualité a-t-elle progressé ?','Did quality improve?'),t('Semaine 1. Dossiers simples 98 conformes sur 100, dossiers complexes 90 conformes sur 100. Semaine 2. Dossiers simples 388 conformes sur 400, dossiers complexes 89 conformes sur 100. La qualité progresse-t-elle ?','Week 1. Simple cases 98 compliant out of 100, complex cases 90 compliant out of 100. Week 2. Simple cases 388 compliant out of 400, complex cases 89 compliant out of 100. Did quality improve?')],
+    [t('Quand les 120 tickets seront-ils traités ?','When will we clear 120 tickets?'),t('Nous avons 120 tickets en attente. L’équipe en traite 30 par jour et en reçoit 20. Combien de jours faut-il ?','We have 120 tickets pending. We handle 30 and receive 20 per day. How many days will it take?')],
+    [t('Pourquoi les ventes ont-elles baissé ?','Why did sales fall?'),t('Notre chiffre d’affaires est passé de 120 000 € à 96 000 €. Comment expliquer cette baisse sans tirer de conclusion hâtive ?','Revenue fell from €120,000 to €96,000. What should I check before drawing conclusions?')],
+    [t('Résumer les retards de livraison','Summarise late deliveries'),t('Sur 200 commandes, 18 sont en retard. Rédige un point pour mon équipe et propose deux actions pour demain.','Of 200 orders, 18 are late. Write a team update and suggest two actions for tomorrow.')]
   ]
   function remove(a){
     if(!a)return
@@ -72,7 +72,8 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     return `${!thread.length?`<div id="ideas10" hidden>${examples().map(([l],i)=>bt('example:'+i,l,'','ideaChip')).join('')}</div>`:''}
     <section id="drop" class="composer prompt11">
       <label class="sr" for="prompt">${thread.length?t('Poursuivre l’analyse','Continue the analysis'):t('Votre question','Your question')}</label>
-      <textarea id="prompt" rows="2" maxlength="6000" placeholder="${thread.length?t('Posez une question de suivi…','Ask a follow-up question…'):t('Posez une question, déposez un fichier ou collez une capture d’écran…','Ask a question, drop a file or paste a screenshot…')}">${esc(draft)}</textarea>
+      <textarea id="prompt" rows="2" maxlength="6000" placeholder="${thread.length?t('Posez une question de suivi…','Ask a follow-up question…'):t('Ex. J’ai 120 tickets en attente. On en reçoit 20 et on en traite 30 par jour. Combien de jours faut-il ?','E.g. We have 120 tickets pending. We handle 30 and receive 20 per day. How many days will it take?')}">${esc(draft)}</textarea>
+      ${!thread.length?`<p class="sourceHint12">${t('Fichier facultatif · Excel, CSV, PDF ou capture d’écran','Optional attachment · Excel, CSV, PDF or screenshot')}</p>`:''}
       <div id="attached">${cards()}</div>
       ${thread.some(x=>x.online)?`<label class="inline context-check"><input id="useContext" type="checkbox" ${contextOn?'checked':''}>${t('Inclure les derniers échanges en ligne','Include recent online exchanges')}</label>`:''}
       <div id="assistIssue" class="issue" role="alert">${esc(issue)}</div>
@@ -99,7 +100,17 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
    const hint=$('#modeHint11 span');if(hint)hint.textContent=modeHint()
    status('')
   }
-  function submit(){if(!busy())offline?local():confirm()}
+  function submit(){
+   if(busy())return
+   if(!thread.length&&!draft.trim()&&!attachments.length){
+    const choices=$('#ideas10')
+    if(choices?.hidden)dispatch('ideas')
+    status(t('Écrivez votre question ou choisissez un exemple.','Type your question or select an example.'))
+    $('#prompt').focus()
+    return
+   }
+   offline?local():confirm()
+  }
 
   function home(){
     return thread.length?`<div class="wrap conversation"><div class="line"><h1>${t('Votre analyse','Your analysis')}</h1>${bt('log-new',t('Nouvelle analyse','New analysis'),'add','light')}</div>${thread.map(answer).join('')}${composer()}</div>`:
