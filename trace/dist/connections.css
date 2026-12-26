@@ -1,0 +1,19 @@
+.startConnect #savedSources{margin:34px 0}
+#savedSources>h2{font-size:1.28rem;margin:0 0 15px}
+.storedSource{border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin:12px 0;background:var(--paper)}
+.storedTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.storedTop h3{margin:4px 0 0;font-size:1.15rem;letter-spacing:-.04em}
+.storedTop .projectBtns{gap:14px;flex-wrap:wrap}
+.storedSource .overline{font-size:.72rem}
+.sourceLinks:not(:empty),.pushBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sourceLinks:not(:empty){margin-bottom:15px}
+#rememberPanel summary{color:var(--blue)}
+#rememberPanel p{color:var(--muted);font-size:.875rem}
+#rememberPanel label{display:grid;gap:7px;margin:10px 0}
+#oauthNotice:not(:empty){margin:25px 0;color:var(--blue)}
+.pushBar{background:var(--low);border-radius:12px;padding:8px 16px}
+.pushBar>span{margin-right:auto;line-height:1.5;font-size:.88rem}
+.runPush{font-size:.86rem;color:var(--muted)}
+.runPush .small{color:var(--blue);font-weight:600}
+.runPush [role=status]:not(:empty){display:block;margin:10px 0 0}
+@media(max-width:640px){.storedSource{padding:16px}.storedTop .projectBtns{justify-content:flex-start}.pushBar{gap:4px 15px;padding:12px}.pushBar>span{flex-basis:100%}}

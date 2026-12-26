@@ -4,13 +4,13 @@
 
 Ask a work question, check a screenshot or investigate an export in English or French. Core analysis works without files or an account.
 
-## Release 7 · Check the outcome
+## Trace 8 · Check the outcome
 
 Use **Projects → Add snapshot** twice, starting with the oldest. Under **Review outcomes**, every uniquely identified case open on day one stays in scope. With 12 resolutions, four open cases and two missing out of 18, the defensible range is 66.67–77.78%. A 75% target remains uncertain. A completed task does not prove a resolution time. Click an ID to see the source rows across all snapshots. Follow-up drafts for open and uncertain cases remain separate. Trace never sends them.
 
 - **Intelligence** tests a change in deadlines, compares weighted indicators at a constant mix, checks a target with missing outcomes or estimates staffing needs. The assistant can mask some identifiers before submission. Inspect the preview for anything missed.
 - **Documents** provides 14 editable templates with local drafts, Word files and Markdown for Notion. From a report, Word includes up to 50 rows and five columns. Keep Excel for the complete selection. Converting a report into an editable narrative omits the original data table.
-- **Automations** offers daily and weekly reminders, threshold checks and calendar export. Checks run while the app is open. New snapshots must be imported manually.
+- **Automations** offers a review time and time zone, daily or weekly reminders, threshold checks and calendar export. Confirm a Google Calendar event or import the ICS file. Calendar events are independent copies. A supported browser can also receive generic push notifications with Trace closed after you explicitly enable them for a project.
 - **Account and backups** offers an encrypted file or an optional 10 MiB encrypted cloud snapshot for a signed-in visitor. Save and restore explicitly. Keep the passphrase safe. Restoring creates independent project copies and excludes sharing credentials.
 
 ## [Connections](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=connections)
@@ -22,7 +22,16 @@ Use **Projects → Add snapshot** twice, starting with the oldest. Under **Revie
 | Google Sheets | An already published CSV link containing `/d/e/` and `/pub` | Public worksheet |
 | Trello | A board JSON export | Local conversion of cards, lists and due dates |
 
-Open the selected source and review it before adding it. Notion also accepts an unzipped Markdown, text or CSV export without a token. You can append an excerpt to a project’s private procedure or attach it to the assistant. Notion and Airtable imports read the underlying source, including rows hidden by a filtered view. The limit is 1,000 records. The [read-only gateway](api/connect.mjs) forwards the token to its fixed provider for this request only. No token is saved in Trace. Grant the minimum permissions and revoke access at the provider. Never put tokens in the assistant or a URL. For private spreadsheets, import a local export. No changes are written back and sending content to an AI model is separate.
+Open the selected source and review it before adding it. Notion also accepts an unzipped Markdown, text or CSV export without a token. You can append an excerpt to a project’s private procedure or attach it to the assistant. Notion and Airtable imports read the underlying source, including rows hidden by a filtered view. The limit is 1,000 records. The [read-only gateway](api/connect.mjs) forwards the token to its fixed provider for this request only. One-time tokens are discarded by default. Choose **Remember this source on this device** in the preview to save the reference and an encrypted manual token in this browser. Anyone using the same browser profile can reuse that access. Source credentials are excluded from backups. Removing a source stops future imports and keeps past snapshots. Grant the minimum permissions and revoke access at the provider. Never put tokens in the assistant or a URL. For private spreadsheets, import a local export. No changes are written back and sending content to an AI model is separate.
+
+### From a source to a recurring review
+
+1. Save a Google Sheets, Airtable or Notion table in its preview. Choose **Start tracking** to create a project with an initial snapshot. Review the date, ID, status column and status meanings. You can instead link one existing project with a baseline to a saved source.
+2. Select manual, daily or every seven days and confirm automatic reads. Automatic checks run while the page is visible. A new snapshot is due after one or seven calendar days. Column, ID and status anomalies pause imports for review. No writes go back to the source.
+3. In **Automations**, set a review time and time zone. To enable a background read, opt in to a browser reminder on that device and separately select source refresh. Delivery of the push wakes the service worker and checks whether a snapshot is due. A blocked push, suspended browser, revoked grant or offline device can delay a check until Trace reopens. Reauthorise background reads after changing the source link.
+4. **Disable** stops a reminder. **Unlink** stops a project import. For a full access removal, remove the source and revoke the token or grant at its provider.
+
+[OAuth setup](docs/oauth.md) is optional. Notion and Airtable login buttons require registered application clients and server secrets. Neither a visitor’s ChatGPT connectors nor the source repository provide these credentials.
 
 ## Run a recurring review with a team
 
@@ -117,7 +126,9 @@ Open [the local app](http://127.0.0.1:8080/). Local tools work without a cloud a
 
 To host collaboration, deploy [the team Worker](api/team.mjs) separately. Bind `ROOMS` to the SQLite Durable Object class `TeamRoom` with an initial migration tag `v1` and `new_sqlite_classes = ["TeamRoom"]`. Production also uses a `BURST` rate limit of 120 requests per minute per IP. Set the exact HTTPS origin in the Worker and update `HOME`, `API` and the invitation origin in [the client](dist/team-transport.mjs) and [project view](dist/projects.mjs). Each shared document can hold up to 256 KiB before encryption.
 
-Deploy [the read-only gateway](api/connect.mjs) with the `BURST` rate-limit binding, then configure the production origin and the client endpoint in [connections.mjs](dist/connections.mjs). No shared provider secrets are needed. The hosted [backup API](api/vault.mjs) requires a gateway that strips incoming identity headers and supplies a trusted user ID and email, and a private R2 binding named `BUCKET`. Never trust these headers from a direct public request. A standalone static copy supports encrypted file backups only.
+Deploy [the read-only gateway](api/connect.mjs) with the `BURST` rate-limit binding, then configure the production origin and the client endpoint in [source-store.mjs](dist/source-store.mjs). No shared provider secrets are needed. The hosted [backup API](api/vault.mjs) requires a gateway that strips incoming identity headers and supplies a trusted user ID and email, and a private R2 binding named `BUCKET`. Never trust these headers from a direct public request. A standalone static copy supports encrypted file backups only.
+
+The [notification Worker](api/reminders.mjs) and [time-zone helper](dist/calendar.mjs) deploy together as ES modules. Bind `ALARMS` to the SQLite Durable Object class `ReviewAlarm`, add a migration to create that class and set a per-IP `BURST` limiter. Configure your own production origin, endpoint and calendar links before hosting. The Worker stores an opaque browser subscription, its VAPID key and anonymous schedules. No names, case data or provider tokens go to this alarm service. The browser handles payload-free messages through [service-worker.mjs](dist/service-worker.mjs). No trace of an active subscription travels in a project backup. The registration expires after 90 days unless renewed.
 
 See [OCR credits](dist/vendor/ocr/NOTICE.txt). The [training notes](training/README.md) include instructions for rebuilding the classifier. The fonts are bundled with their [Inter](dist/fonts/inter-license.txt) and [Fraunces](dist/fonts/fraunces-license.txt) licences.
 
@@ -131,14 +142,23 @@ Dans **Projets**, ajoutez deux relevés datés puis choisissez **Contrôler les 
 
 - **Intelligence** permet de tester un changement de délai, de comparer un indicateur à répartition constante, de mesurer un objectif ou d’estimer une charge de travail. Le masquage avant envoi est partiel. Relisez le contenu.
 - **Documents** propose 14 modèles modifiables et des brouillons locaux. L’export Word d’un bilan présente jusqu’à 50 lignes et cinq colonnes. Excel conserve la sélection complète. La transformation en document modifiable reprend le texte sans le tableau source. Markdown facilite la reprise dans Notion.
-- **Automatisations** affiche les échéances et vérifie les seuils lorsque Trace est ouvert. L’export calendrier fonctionne avec une application compatible ICS. Ajoutez les relevés manuellement.
+- **Automatisations** permet de choisir une heure et un fuseau horaire. Ajoutez le rendez-vous à Google Agenda ou importez le fichier ICS dans un calendrier compatible. Ces copies restent indépendantes de Trace.
 - **Compte et sauvegardes** permet d’enregistrer un fichier chiffré ou une copie chiffrée de 10 Mo maximum sur le compte connecté. Conservez votre phrase secrète. La restauration crée des copies indépendantes des projets sans transférer les droits de partage.
 
 ### [Connexions](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=connections)
 
-Ouvrez une page ou une base Notion avec une intégration interne en lecture seule autorisée sur la source. Sans jeton, vous pouvez ouvrir un export Notion décompressé en Markdown, texte ou CSV. Ajoutez un extrait à la procédure privée du projet ou joignez-le au chat. Pour Airtable, limitez le jeton à la base et au droit `data.records:read`. La limite est de 1 000 enregistrements et les filtres de la vue ne restreignent pas la lecture. Le service de connexion de Trace sur Cloudflare transmet le jeton au fournisseur pour cette lecture. Trace ne conserve aucun jeton. Révoquez les accès chez le fournisseur. Gardez les jetons hors du chat et des URL.
+Ouvrez une page ou une base Notion avec une intégration interne en lecture seule autorisée sur la source. Sans jeton, vous pouvez ouvrir un export Notion décompressé en Markdown, texte ou CSV. Ajoutez un extrait à la procédure privée du projet ou joignez-le au chat. Pour Airtable, limitez le jeton à la base et au droit `data.records:read`. La limite est de 1 000 enregistrements et les filtres de la vue ne restreignent pas la lecture. Le service de connexion de Trace sur Cloudflare transmet le jeton au fournisseur pour cette lecture. Le jeton reste temporaire par défaut. Si vous mémorisez une source, son jeton manuel est chiffré dans ce navigateur et exclu des sauvegardes. Une personne qui utilise le même profil peut réutiliser cet accès. Révoquez les accès chez le fournisseur. Gardez les jetons hors du chat et des URL.
 
 Pour Google Sheets, utilisez un lien de publication CSV existant. Gardez les feuilles privées hors du Web public et importez un export local. Les tableaux Trello s’importent en JSON sur votre appareil. Vérifiez l’aperçu avant de joindre les données. L’envoi à l’IA reste une étape séparée.
+
+### Programmer un suivi
+
+1. Dans l’aperçu d’une table, choisissez **Mémoriser cette source sur l’appareil** puis **Créer un suivi**. Vérifiez la date, les colonnes et le sens des statuts. Vous pouvez aussi lier un projet qui possède un premier relevé.
+2. Choisissez une actualisation manuelle, quotidienne ou tous les sept jours. Autorisez les lectures automatiques. Trace suspend les ajouts si les données changent de structure ou présentent des ambiguïtés.
+3. Dans **Automatisations**, réglez le suivi puis activez un rappel par navigateur sur le projet. Si vous souhaitez une lecture à la réception du rappel, cochez l’option correspondante. Le navigateur doit pouvoir recevoir les notifications. En cas d’indisponibilité, Trace réessaie à la prochaine ouverture. L’abonnement expire après 90 jours sans renouvellement.
+4. **Désactiver** coupe le rappel. **Détacher** arrête le suivi. Retirer la source conserve les relevés existants. Révoquez également les accès chez le fournisseur.
+
+Les boutons de connexion OAuth dépendent de l’enregistrement de Trace auprès de chaque fournisseur. Les [instructions de configuration](docs/oauth.md) indiquent les adresses de retour et les secrets à renseigner sur le serveur.
 
 - **En local** effectue certains calculs dans le navigateur. Essayez « Équipe A, 2 erreurs sur 10. Équipe B, 3 erreurs sur 90. Quel est le taux global ? » Si les groupes sont distincts et les critères identiques, le taux pondéré est de **5 %**, soit 5 erreurs sur 100 dossiers.
 - Pour **planifier la charge**, indiquez le nombre de jours travaillés et précisez si les nouvelles demandes sont incluses. Avec 800 dossiers et 100 arrivées par jour pendant 4 jours ouvrés, 5 personnes doivent traiter en moyenne **60 dossiers chacune par jour**, nouvelles demandes incluses.

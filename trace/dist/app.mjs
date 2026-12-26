@@ -1,3 +1,6 @@
+import {syncManager} from './sync.mjs'
+import {readSource} from './source-store.mjs'
+import {pushControls} from './push.mjs'
 import {mark as wordmark} from './surface.mjs'
 import {simulation} from './simulation.mjs'
 import {vault} from './vault.mjs'
@@ -133,6 +136,9 @@ Object.assign(paths,{clip:'M21 11.5 12 20.5A6 6 0 0 1 3.5 12l10-10a4 4 0 0 1 5.7
 const ctx={t,lang:()=>lang,esc,bt,ic,sq,opt,modal,note,files:()=>files,show,attach:(...args)=>assistant.attach(...args),output:(...args)=>studio.exportReport(...args),document:r=>docs.fromReport(r),loadTables}
 const projectUI=projects(ctx)
 const studio=tools({...ctx,saveReport:r=>projectUI.saveReport(r)})
+ctx.sync=syncManager({...ctx,readSource,busyProject:()=>['project','review'].includes(page)?projectUI.current()?.id:null})
+const reminders=pushControls(ctx)
+Object.assign(ctx,reminders)
 const sim=simulation(ctx),safe=vault(ctx),linksUI=connections(ctx),docs=documents(ctx),runs=routines(ctx)
 const assistant=createAssistant({studio,projectUI,t,lang:()=>lang,esc,bt,ic,sq,brow,modal,note,refresh:()=>show('home',false),paste,hasTables:()=>files.length>0,controls:()=>`<div class="wrap checks">${brow(t('Contrôles sur fichiers','Spreadsheet checks'))}<div class="grid">${intents.map(m=>bt('about:'+m,names()[m],m,'choice')).join('')}</div></div>`})
 function home(){
@@ -149,7 +155,7 @@ function information(a,m){
  if(a==='privacy')return modal(t('Vos données','Your data'),`<div class="explain"><h3>${t('Sur cet appareil','On this device')}</h3><p>${t('Les contrôles sur tableaux, la reconnaissance du texte des images et l’analyse locale se font dans cet onglet. Si vous laissez la sauvegarde cochée, les questions, calculs et réponses sont enregistrés dans ce navigateur et accessibles aux personnes utilisant le même profil. Les images, fichiers et transcriptions brutes ne sont pas archivés. Les réponses peuvent reprendre des données sensibles. Utilisez Historique pour les supprimer ou les sauvegarder ailleurs.','Spreadsheet checks, image text recognition and on-device analysis run in this tab. When saving is enabled, questions, calculations and answers are stored in this browser and visible to anyone using this profile. Images, original files and raw transcripts are excluded. Answers may repeat sensitive data. Use History to delete or back them up.')}</p>
  <h3>${t('Projets et partage','Projects and sharing')}</h3><p>${t('Les projets et leurs relevés restent dans ce navigateur. Si vous activez le partage, le nom, l’objectif, les actions, la synthèse et les commentaires sont synchronisés sous forme chiffrée via Cloudflare. Toute personne détenant un lien peut exercer les droits correspondants. Le partage expire après 30 jours sans modification. Les copies locales déjà enregistrées ne sont pas effacées à distance.','Projects and snapshots stay in this browser. If you enable sharing, the title, goal, tasks, brief and comments sync in encrypted form via Cloudflare. Anyone with a link can use its permissions. Sharing expires after 30 days without changes. Saved local copies are not erased remotely.')}</p>
  <h3>${t('Sur demande uniquement','Only on request')}</h3><p>${t('Avant chaque envoi à Gemma 4 ou GPT-OSS 120B sur Cloudflare, Trace vous montre ce qui sera transmis. Vérifiez la question, les extraits, le calcul et les échanges récents. Le classeur reste local. Une version réduite de l’image est envoyée uniquement si vous cochez cette option.','Before each request to Gemma 4 or GPT-OSS 120B on Cloudflare, Trace shows what will be sent. Review your question, excerpts, calculations and recent conversation. Workbooks stay local. A resized image is sent only if you select that option.')}</p>
- <p>${t('Masquez les informations sensibles, y compris dans les captures. Les sauvegardes de compte sont facultatives et chiffrées avant envoi. Les connexions lisent la source choisie via Cloudflare, sans stocker le jeton. Un compteur limite les appels. Vérifiez les conclusions avant de les utiliser.','Remove sensitive information, including in screenshots. Optional account backups are encrypted before upload. Connections read your selected source through Cloudflare without storing the token. A counter limits requests. Check conclusions before relying on them.')}</p></div>`)
+ <p>${t('Masquez les informations sensibles, y compris dans les captures. Les sauvegardes de compte sont facultatives et chiffrées avant envoi. Les sources sont lues via Cloudflare. Si vous mémorisez une source, son jeton manuel est chiffré sur cet appareil. Les autorisations OAuth sont chiffrées sur le serveur. Les notifications en arrière-plan nécessitent l’enregistrement d’une adresse de notification et de vos horaires. Un compteur limite les appels. Vérifiez les conclusions avant de les utiliser.','Remove sensitive information, including in screenshots. Optional account backups are encrypted before upload. Sources are read via Cloudflare. Choosing to remember a source encrypts its manual token on this device. OAuth grants are encrypted on the server. Background notifications require a notification endpoint and schedule. A counter limits requests. Check conclusions before relying on them.')}</p></div>`)
  modal(t('Comment fonctionne Trace ?','How does Trace work?'),`<div class="explain">
  <h3>${t('Un projet suivi en équipe','Work together')}</h3><p>${t('Créez un projet, ajoutez des actions puis invitez vos collègues avec un lien de lecture ou de modification. Ajoutez un relevé daté chaque semaine pour retrouver les dossiers récurrents. Vous choisissez la synthèse visible par votre équipe.','Create a project, add tasks and invite others with a view or edit link. Add weekly snapshots to identify recurring cases. Choose which brief to share.')}</p>
  <h3>${t('Avec ou sans fichier','With or without a file')}</h3><p>${t('Décrivez votre situation et le résultat recherché. L’analyse locale reconnaît certaines comparaisons, proportions, charges de travail et tâches. Gemma 4 accepte les images. Pour le texte et les calculs complexes, le mode approfondi utilise GPT-OSS 120B. Les deux peuvent se tromper. Vérifiez les chiffres.','Describe the situation and what you need. Local analysis recognises some comparisons, proportions, workloads and tasks. Gemma 4 accepts images. In-depth analysis uses GPT-OSS 120B for text and complex calculations. Both can make mistakes. Check the figures.')}</p>
@@ -505,8 +511,37 @@ document.addEventListener('paste',e=>{
   if(v&&/[\n\r]/.test(v)&&/[;,\t]/.test(v)){e.preventDefault();pasteText(v)}
  }
 })
+await Promise.race([reminders.refresh().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,750))])
 const firstPage=new URLSearchParams(location.search).get('view')
 show(spaces().some(([k])=>k===firstPage)?firstPage:'home')
 projectUI.handleHash()
 if(new URLSearchParams(location.search).get('account')==='1'&&!dia.open)show('vault')
-window.addEventListener('focus',()=>{if(page==='home')runs.scan()})
+let checkingUpdates=false
+async function checkUpdates(){
+ if(document.hidden||checkingUpdates)return
+ checkingUpdates=true
+ try{
+  const result=await ctx.sync.scan()
+  if(result.saved||result.failed){
+   if(page==='home')projectUI.recent($('#recentProjects'),true)
+   if(page==='routines')runs.updated()
+   if(!dia.open)note(result.failed?t('Une source nécessite votre attention dans Connexions.','A source needs your attention under Connections.'):t('Nouveau relevé enregistré.','New snapshot saved.'))
+  }
+ }finally{checkingUpdates=false}
+}
+function checkVisible(){
+ if(document.hidden)return
+ if(page==='home')runs.scan()
+ checkUpdates().catch(()=>{})
+}
+reminders.reconcile().catch(()=>{})
+checkVisible()
+window.addEventListener('focus',checkVisible)
+document.addEventListener('visibilitychange',checkVisible)
+setInterval(checkVisible,300000)
+navigator.serviceWorker?.addEventListener('message',e=>{
+ if(e.data?.type!=='trace-sync-updated')return
+ if(page==='routines'&&!dia.open)runs.updated()
+ if(page==='connections'&&!dia.open)linksUI.refreshSaved()
+ checkVisible()
+})

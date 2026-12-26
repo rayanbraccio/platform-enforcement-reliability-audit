@@ -421,7 +421,7 @@ export function projects(ctx){
    case 'settings':return settings()
    case 'delete':return confirm(t('Retirer ce projet de l’appareil ?','Remove this project from this device?'),p.remote?t('Les autres membres garderont leur accès. Conservez votre invitation pour rejoindre le projet à nouveau.','Others keep access. Keep your invitation to join again.'):t('Les bilans, les actions et les relevés du projet seront aussi supprimés.','Reports, tasks and snapshots will also be deleted.'),async()=>{
     if(role(p)==='owner')return
-    await persist(p,{remove:true});active=null;showList()
+    await persist(p,{remove:true});active=null;showList();ctx.reconcile?.().catch(()=>{})
    })
    case 'link':return copyLink(x)
    case 'stop':return confirm(t('Désactiver tous les liens ?','Disable all links?'),t('Le projet restera sur cet appareil. Les liens ne permettront plus d’ouvrir le projet ni de recevoir des mises à jour. Les copies déjà enregistrées par les invités ne seront pas effacées.','The local project will remain. Both links will stop working and updates will end. Copies already saved by guests are not erased.'),async()=>{

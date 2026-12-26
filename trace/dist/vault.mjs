@@ -1,3 +1,4 @@
+import {validTime,validZone} from './calendar.mjs'
 import {cleanTeam,validDay,readVaultProjects,addVaultProjects} from './project-data.mjs'
 import {listChats,restoreText,importChats} from './archive.mjs'
 
@@ -71,6 +72,8 @@ function cleanProject(p){
   const r=p.review
   if(r.threshold<0||r.threshold>100)fail()
   out.review={cadence:option(r.cadence,['off','daily','weekly']),next:r.next===''?'':day(r.next),threshold:number(r.threshold)}
+  if(r.time!=null){if(!validTime(r.time))fail();out.review.time=r.time}
+  if(r.zone!=null){if(!validZone(r.zone))fail();out.review.zone=r.zone}
   if(r.source&&!/(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(str(r.source,200)))out.review.source=r.source
  }
  return out

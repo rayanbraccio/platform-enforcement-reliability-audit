@@ -39,7 +39,7 @@ async function bounded(response,max){
   out+=decode.decode(value,{stream:true})
  }
 }
-export async function connect(data,send=fetch){
+export async function connect(data,send=fetch,oauthToken=null){
  const {provider,token,id,table,source,gid}=data
  const get=(url,options={})=>send(url,{...options,redirect:'manual',signal:AbortSignal.timeout(14000)})
  if(provider==='sheets'){
@@ -59,8 +59,9 @@ export async function connect(data,send=fetch){
  const uuid=/^[a-fA-F0-9]{32}$/
  check(id,air?/^app[A-Za-z0-9]{10,30}$/:uuid)
  if(air)check(table,/^tbl[A-Za-z0-9]{10,30}$/)
- check(token,/^[a-zA-Z0-9_.~-]{20,500}$/)
- const headers={Authorization:'Bearer '+token,...(!air?{'Notion-Version':'2026-03-11','Content-Type':'application/json'}:{})}
+ if(oauthToken===null)check(token,/^[a-zA-Z0-9_.~-]{20,500}$/)
+ else check(oauthToken,/^[\x21-\x7e]{1,8192}$/)
+ const headers={Authorization:'Bearer '+(oauthToken??token),...(!air?{'Notion-Version':'2026-03-11','Content-Type':'application/json'}:{})}
  const json=async(url,payload)=>JSON.parse(await bounded(await get(url,{headers,...(payload?{method:'POST',body:JSON.stringify(payload)}:{})}),6e6))
  const api='https://api.notion.com/v1/'
  if(provider==='page'){
