@@ -8,10 +8,10 @@ const $=q=>document.querySelector(q)
 
 export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal,note,refresh,paste,toTable,hasTables,controls}){
   let draft='',attachments=[],thread=[],working=null,contextOn=true,issue='',ocr=null,live=null
-  let deep=false,masked=false
+  let deep=false,masked=false,offline=false
   const journal=historyUI({t,lang,esc,bt,ic,sq,modal,note,clear:reset,current:()=>thread,blocked:busy,unfinished:()=>!!draft.trim()||!!attachments.length,
     open:items=>{
-      thread=items;contextOn=true;deep=!!items.at(-1)?.deep
+      thread=items;contextOn=true;deep=!!items.at(-1)?.deep;offline=items.at(-1)?.online===false
       refresh()
       if(items.length)$('#turn-'+(items.length-1)).scrollIntoView({block:'start'})
       else $('#prompt').focus()
@@ -30,7 +30,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     attachments=attachments.filter(x=>x!==a)
   }
   function reset(){
-    journal.reset();deep=false;working?.abort();working=null
+    journal.reset();offline=false;deep=false;working?.abort();working=null
     attachments.slice().forEach(remove);draft='';issue='';thread=[];live=null;contextOn=true
   }
   const sources=()=>attachments.map(x=>x.text.trim()).filter(Boolean).join('\n\n')
@@ -66,28 +66,44 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     <div class="replyTools">${bt('savereply:'+i,t('Enregistrer dans un projet','Save to a project'),'folder','light')}${bt('exportreply:'+i,t('Exporter la réponse','Export answer'),'download','light')}<span class="hint">PDF · Word · Excel · PowerPoint</span></div>
     </article>`
   }
-  function modeText(){return deep?t('GPT-OSS 120B · texte · quota accru','GPT-OSS 120B · text · higher usage'):t('Gemma 4 · texte et images','Gemma 4 · text and images')}
   function composer(){
-
-    return `<section id="drop" class="composer">
-      ${!thread.length?`<div class="chatTop"><h2>${ic('aura')}${t('Assistant IA','AI assistant')}</h2>${bt('ideas',t('Exemples','Examples'),'lamp','seeIdeas','aria-expanded="false" aria-controls="ideas10"')}</div>
-      <div id="ideas10" hidden>${examples().map(([l],i)=>bt('example:'+i,l,'','ideaChip')).join('')}</div>`:''}
+    const mode=offline?'local':deep?'deep':'ai'
+    const choices=[['ai',t('IA standard','Standard AI')],['deep',t('IA approfondie','In-depth AI')],['local',t('En local','On device')]]
+    return `${!thread.length?`<div id="ideas10" hidden>${examples().map(([l],i)=>bt('example:'+i,l,'','ideaChip')).join('')}</div>`:''}
+    <section id="drop" class="composer prompt11">
       <label class="sr" for="prompt">${thread.length?t('Poursuivre l’analyse','Continue the analysis'):t('Votre question','Your question')}</label>
-      <textarea id="prompt" rows="3" maxlength="6000" placeholder="${thread.length?t('Posez une question de suivi…','Ask a follow-up question…'):t('Ex. Quels dossiers risquent de dépasser le délai cette semaine ?','Which cases could miss their deadline this week?')}">${esc(draft)}</textarea>
+      <textarea id="prompt" rows="2" maxlength="6000" placeholder="${thread.length?t('Posez une question de suivi…','Ask a follow-up question…'):t('Posez une question, déposez un fichier ou collez une capture d’écran…','Ask a question, drop a file or paste a screenshot…')}">${esc(draft)}</textarea>
       <div id="attached">${cards()}</div>
-      <div class="line attachrow">${bt('upload',t('Joindre','Attach'),'clip','attach',`title="PDF, Excel, CSV, TSV, PNG, JPG, WebP · 12 ${t('Mo','MB')}"`)}${bt('paste',t('Coller un tableau','Paste a table'),'table','small')}<span class="formats">PDF, Excel, CSV, TSV, PNG, JPG, WebP · 12 ${t('Mo','MB')}</span></div>
       ${thread.some(x=>x.online)?`<label class="inline context-check"><input id="useContext" type="checkbox" ${contextOn?'checked':''}>${t('Inclure les derniers échanges en ligne','Include recent online exchanges')}</label>`:''}
       <div id="assistIssue" class="issue" role="alert">${esc(issue)}</div>
-      <div class="modeLine"><div class="modeSelect"><label class="inline"><input type="checkbox" id="deep" ${deep?'checked':''}>${t('Analyse approfondie','In-depth analysis')}</label><span id="modelInfo" class="hint">${modeText()}</span></div>
-      <div class="line sendrow">${working?`<span role="status" class="inline"><i class="spin"></i> ${t('Analyse…','Analysing…')}</span>${bt('cancel-ai',t('Annuler','Cancel'),'close','light')}`:`${bt('local',t('En local','On device'),'lock','local-btn',busy()?'disabled':'')}${bt('send',t('Analyser avec l’IA','Analyse with AI'),'ai','primary',busy()?'disabled':'')}`}</div></div>
+      <div class="entryBar11">
+      <div class="inputs11">${bt('upload',t('Joindre','Attach'),'clip','attach11',`title="PDF, Excel, CSV, TSV, PNG, JPG, WebP · 12 ${t('Mo','MB')}"`)}${bt('paste',t('Coller un tableau','Paste a table'),'table','paste11')}</div>
+      <div class="submit11">${working?`<span role="status" class="inline"><i class="spin"></i> ${t('Analyse…','Analysing…')}</span>${bt('cancel-ai',t('Annuler','Cancel'),'close','light')}`:`<select aria-label="${t('Mode d’analyse','Analysis mode')}" id="mode11" aria-describedby="modeHint11">${choices.map(([value,label])=>`<option value="${value}"${value===mode?' selected':''}>${label}</option>`).join('')}</select>${bt('analyse11',t('Analyser','Analyse'),'ai','primary',busy()?'disabled':'')}`}</div></div>
     </section>
-    <div class="chatInfo">${journal.section()}
-    ${hasTables()?bt('setup',t('Reprendre l’enquête sur mes tableaux','Resume my table investigation'),'search','link'):''}
-    ${bt('privacy',t('Vous validez chaque envoi à l’IA.','You approve each AI request.'),'lock','small safe')}</div>`
+    <div class="chatInfo minor11">${journal.section()}
+    <span id="modeHint11" role="status">${ic('lock')}<span>${modeHint()}</span></span></div>
+    ${hasTables()?bt('setup',t('Reprendre le contrôle de mes tableaux','Resume my table check'),'sheet','resume11'):''}`
   }
+  function modeHint(){
+   if(offline)return t('Calculs simples sur cet appareil, sans envoi.','Basic calculations on this device. No upload.')
+   return deep?t('Texte seul. Vous confirmez avant l’envoi à l’IA.','Text only. You confirm before sending to AI.'):t('Vous confirmez avant tout envoi à l’IA.','You confirm before anything is sent to AI.')
+  }
+  function switchMode(value){
+   const el=$('#mode11')
+   offline=value==='local';deep=value==='deep'
+   if(el)el.value=value
+   if((deep||offline)&&attachments.some(a=>a.visual)){
+    attachments.forEach(a=>a.visual=false);redraw()
+    note(t('Seul le texte de la capture sera analysé.','Only the screenshot text will be analysed.'))
+   }
+   const hint=$('#modeHint11 span');if(hint)hint.textContent=modeHint()
+   status('')
+  }
+  function submit(){if(!busy())offline?local():confirm()}
+
   function home(){
     return thread.length?`<div class="wrap conversation"><div class="line"><h1>${t('Votre analyse','Your analysis')}</h1>${bt('log-new',t('Nouvelle analyse','New analysis'),'add','light')}</div>${thread.map(answer).join('')}${composer()}</div>`:
-    shell({t,bt,ic,heading:t('Votre espace','Your workspace'),composer:composer()})
+    shell({t,bt,ic,composer:composer()})
   }
   function status(msg){
     issue=msg
@@ -97,7 +113,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     const area=$('#attached')
     if(!area)return
     area.innerHTML=cards()
-    for(const a of ['send','local']){const el=$('[data-act="'+a+'"]');if(el)el.disabled=busy()}
+    for(const a of ['analyse11']){const el=$('[data-act="'+a+'"]');if(el)el.disabled=busy()}
   }
   async function readNext(){
     if(ocr)return
@@ -141,7 +157,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     if(!q&&!src&&!pic&&!attachments.some(a=>a.visual)){status(t('Écrivez votre question ou ajoutez une source lisible.','Enter a question or a readable source.'));$('#prompt').focus();return}
     const previous=contextOn&&thread.at(-1)?.online?thread.at(-1):null
     const {proof}=calc([q,src].join('\n'),lang(),previous&&!src?[previous.q,previous.src].join('\n'):'')
-    if(deep&&pic){status(t('Pour joindre le visuel, décochez l’analyse approfondie.','Turn off in-depth analysis to send a visual.'));return}
+    if(deep&&pic){status(t('Pour joindre le visuel, choisissez « IA standard ».','Select Standard AI to include the image.'));return}
     const original={lang:lang(),deep,question:q,transcript:src,history:history(),proof}
     const data=masked?maskRequest(original):original
     if(new TextEncoder().encode(JSON.stringify(data)).length>17300){
@@ -202,7 +218,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
   function dispatch(a,x){
     if(a==='ideas'){
      const root=$('#ideas10')
-     if(root){root.hidden=!root.hidden;$('#drop [data-act="ideas"]').setAttribute('aria-expanded',String(!root.hidden))}
+     if(root){root.hidden=!root.hidden;$('#main [data-act="ideas"]').setAttribute('aria-expanded',String(!root.hidden))}
      return true
     }
     if(a==='savereply'){studio.saveChat([thread[+x]]);return true}
@@ -211,7 +227,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     if(journal.dispatch(a,x))return true
     const item=attachments[+x]
     switch(a){
-      case 'send':if(!busy())confirm();break
+      case 'analyse11':submit();break
       case 'local':if(!busy())local();break
       case 'confirm-ai':send();break
       case 'cancel-ai':working?.abort();working=null;refresh();break
@@ -219,7 +235,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
       case 'zoom':modal(item.name,`<img class="enlarged" src="${item.url}" alt="${esc(item.name)}">`,true);break
       case 'convert':paste(asTable(item.text)||item.text);break
       case 'example':
-        if($('#ideas10')){$('#ideas10').hidden=true;$('#drop [data-act="ideas"]').setAttribute('aria-expanded','false')}
+        if($('#ideas10')){$('#ideas10').hidden=true;$('#main [data-act="ideas"]').setAttribute('aria-expanded','false')}
         if(draft.trim()&&!examples().some(([,s])=>s===draft)){note(t('Videz le texte pour essayer un exemple.','Clear your text to try an example.'));break}
         draft=examples()[+x][1];$('#prompt').value=draft;$('#prompt').focus();status('');break
       case 'copyreply':{
@@ -244,26 +260,19 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     if(f.id==='prompt'){draft=f.value;status('')}
     if(f.dataset.content!=null){attachments[+f.dataset.content].text=f.value;status('')}
     if(f.id==='useContext')contextOn=f.checked
-    if(f.id==='deep'){
-      deep=f.checked;status('')
-      if(deep&&attachments.some(a=>a.visual)){
-        attachments.forEach(a=>a.visual=false);redraw()
-        note(t('Seul le texte de la capture sera analysé.','Only the screenshot text will be analysed.'))
-      }
-      $('#modelInfo').textContent=modeText()
-    }
+    if(f.id==='mode11')switchMode(f.value)
     if(f.dataset.visual!=null){
-      if(f.checked&&deep){deep=false;$('#deep').checked=false;$('#modelInfo').textContent=modeText();note(t('Image jointe. Gemma 4 lira le visuel.','Image attached. Gemma 4 will read it.'))}
+      if(f.checked&&(deep||offline)){switchMode('ai');note(t('Image jointe. Gemma 4 lira le visuel.','Image attached. Gemma 4 will read it.'))}
       attachments.forEach((v,i)=>v.visual=(i===+f.dataset.visual&&f.checked))
       document.querySelectorAll('[data-visual]').forEach(x=>x.checked=attachments[+x.dataset.visual].visual)
       if(f.checked&&attachments.filter(a=>a.file).length>1)note(t('Un seul visuel à la fois. Le texte des autres images reste inclus.','One visual at a time. Text from other images stays included.'))
     }
   })
-  document.addEventListener('keydown',e=>{if(e.target.id==='prompt'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(!busy())confirm()}})
+  document.addEventListener('keydown',e=>{if(e.target.id==='prompt'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();submit()}})
   function lock(){
     journal.status()
     if(!working)return
-    document.querySelectorAll('#drop button:not([data-act=cancel-ai]), #drop textarea,#drop input').forEach(x=>x.disabled=true)
+    document.querySelectorAll('#drop button:not([data-act=cancel-ai]), #drop textarea,#drop input,#drop select').forEach(x=>x.disabled=true)
   }
   return {home,lock,dispatch,attach,reset,inChat:()=>!!thread.length,draft:()=>draft,has:()=>!!(thread.length||attachments.length||draft),pending:()=>!!working}
 }

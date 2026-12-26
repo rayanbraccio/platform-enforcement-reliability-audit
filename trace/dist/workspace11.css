@@ -1,0 +1,192 @@
+/* Trace 11 — one analysis surface, a task catalogue and a case with real counts. */
+@media screen{
+:root[data-theme=light]{--bg:#f8f9fd;--ink:#191932;--muted:#60647b;--line:#e2e4ef}
+#bar .railLogo{height:81px}
+#bar .railMain>.railCaption{margin:29px 0 11px 13px}
+#bar .railItem,.navDrawer .railItem{font-size:.955rem}
+.projects11{position:relative;display:flex;align-items:center}
+#bar .projects11 button.railItem,.navDrawer .projects11 button.railItem{padding-right:44px}
+.projects11 .square{position:absolute;right:4px;top:50%;transform:translateY(-50%);height:34px;width:34px;min-height:34px;color:var(--muted);background:transparent}
+.projects11 .square:hover{background:var(--low);color:var(--blue)}
+.projects11 .square .icon{width:18px;height:18px}
+#bar .deskBar{height:64px}
+#bar .deskBar .actions9 .watchFilm{background:transparent;color:var(--blue)}
+#bar .deskBar .actions9 .watchFilm:hover{background:var(--pale)}
+#main .desk11{max-width:980px;padding-top:clamp(34px,6.6vh,74px);padding-bottom:72px}
+.intro11,.entryBar11,.inputs11,.submit11,#modeHint11,.caseKicker11,.foot11{display:flex;align-items:center;gap:12px}
+.intro11,.entryBar11{justify-content:space-between}
+#main .desk11 .intro11 h1{font-size:clamp(1.95rem,3.15vw,2.7rem);line-height:1.13;letter-spacing:-.052em;text-wrap:pretty}
+#main .intro11 .seeIdeas{font-size:.94rem;flex:none;min-height:40px;padding-inline:8px}
+#main .intro11 .seeIdeas .icon{width:18px;height:18px}
+#main .desk11 .startChatBox{margin:23px 0 0}
+#main #drop.prompt11{padding:21px 22px 18px;margin:0;background:var(--paper);border:1px solid #d6d6ec;border-radius:22px;box-shadow:0px 10px 24px #37366808,0 3px 4px #37366804;transition:border-color .15s,box-shadow .15s}
+#main #drop.prompt11.over,#main #drop.prompt11:focus-within{border-color:#8f86ed;box-shadow:0 0 0 3px var(--pale)}
+#main #drop.prompt11.over{background:var(--pale)}
+#main .prompt11 #prompt{width:100%;padding:0 2px;margin:0;field-sizing:content;min-height:78px;height:auto;resize:none;line-height:1.52;font-size:1.09rem;border:0;background:transparent;outline:0;box-shadow:none}
+#main .prompt11 #prompt::placeholder{color:var(--muted);opacity:.94}
+#main #ideas10:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;padding:0 0 16px}
+#main #ideas10 .ideaChip{min-height:39px;color:var(--blue);font-size:.9rem}
+#main #drop.prompt11 #attached:empty,#main #drop.prompt11 #assistIssue:empty{display:none}
+#main .entryBar11{margin-top:12px;gap:10px;flex-wrap:wrap}
+.inputs11,.submit11{gap:7px;min-width:0}
+.submit11{margin-left:auto}
+#main .inputs11 button,#main .submit11 button,#main .submit11 select{font-size:.935rem;min-height:44px;line-height:1.35;gap:8px;padding:9px 13px;border-radius:12px}
+#main .inputs11 button{font-weight:500;letter-spacing:-.018em;background:var(--low);color:var(--ink);border:0}
+#main .inputs11 button:hover{background:var(--pale);color:var(--blue)}
+#main .inputs11 button .icon{width:18px;height:18px}
+#main .submit11 select{padding-right:30px;width:auto;cursor:pointer;background-color:transparent;border-color:transparent;font-weight:500;letter-spacing:-.018em;color:var(--ink);background-position:right 6px center}
+#main .submit11 select:hover{background-color:var(--low)}
+#main .submit11 button.primary{padding-inline:19px}
+#main .submit11 button.primary .icon{fill:currentColor;stroke-width:1.4;width:19px;height:19px}
+#main .minor11{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;margin:0;line-height:1.42;padding:10px 4px 0}
+#main .minor11 .historyStrip,#main .minor11 .historyStrip label,#modeHint11{font-size:.875rem;min-width:0;line-height:1.38;color:var(--muted)}
+#main .minor11 .historyStrip{width:auto;margin:0}
+#main .minor11 .historyStrip button[data-act=log-open]{display:none}
+#modeHint11{gap:7px}
+#modeHint11 .icon{width:15px;height:15px;flex:none}
+#main .resume11{font-size:.95rem;color:var(--blue);min-height:40px;gap:8px;margin-top:8px}
+.fast11{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:32px 0 28px}
+#main .shortcut11{display:flex;gap:12px;min-width:0;align-items:center;justify-content:start;padding:17px 18px;text-align:left;background:var(--paper);border-radius:16px;border:1px solid var(--line);line-height:1.3}
+.shortcut11 b{font-size:1rem;font-weight:600;letter-spacing:-.027em}
+.shortcut11 i{width:43px;display:flex;flex:none}
+.shortcut11 i svg{width:100%;height:auto}
+#main .shortcut11:hover,#main .tool11:hover{border-color:color-mix(in srgb,var(--blue) 40%,var(--line));box-shadow:0 4px 12px #29295608}
+.case11{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(330px,1fr);gap:clamp(18px,3vw,48px);align-items:center;padding:clamp(24px,2.6vw,36px);background:radial-gradient(ellipse at 93% 130%,#d1e5ff 1%,transparent 59%),linear-gradient(115deg,#efedff 2%,#f2f1ff 63%,#e0e0ff);border-radius:22px;border:1px solid #dfddfb;--closed:#5a52e5;--pending:#adb4ce;--absent:#f6a63b}
+.caseKicker11{color:#5542c5;gap:7px;font-size:.88rem;font-weight:600}
+.caseKicker11 .icon{width:18px;height:18px}
+#main .case11 h2{margin:13px 0 8px;font-size:clamp(1.36rem,2.05vw,1.76rem);letter-spacing:-.045em;text-wrap:pretty}
+#main .caseCopy11 p{font-size:1rem;line-height:1.5;margin:0;max-width:46ch;color:#494b69}
+.caseTry11{background:#fff;margin-top:18px;color:#4035b5;font-size:.94rem;border-radius:11px;min-height:42px;font-weight:600;box-shadow:0 1px 3px #2014540a;padding:10px 16px;border:1px solid #d9d4f7}
+.caseTry11:hover{border-color:var(--blue)}
+.caseArt11{margin:0 auto;width:100%;max-width:380px;color:var(--ink);text-align:left;background:color-mix(in srgb,var(--paper) 80%,transparent);border:1px solid #ffffffdd;border-radius:17px;padding:19px 22px;box-shadow:0 9px 25px #4748a509}
+.caseArt11 figcaption{font-size:1rem;font-weight:600;letter-spacing:-.025em}
+.caseArt11 svg{display:block;width:100%;height:auto;margin:14px 0}
+.caseArt11>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.caseArt11 span{display:inline-flex;align-items:center;color:var(--muted);gap:4px;font-size:.875rem}
+.caseArt11 b{color:var(--ink);font-variant-numeric:tabular-nums}
+.caseArt11 span:before{content:'';border-radius:3px;width:9px;height:9px;background:var(--dot);margin-right:2px}
+.caseArt11 .done{--dot:var(--closed)}.caseArt11 .open{--dot:var(--pending)}.caseArt11 .missing{--dot:var(--absent)}
+.caseArt11 rect{fill:var(--dot)}
+#main .desk11 #recentArea:not([hidden]),#main .desk11 #recentProjects:not(:empty){border-top:0;margin-top:32px;padding-top:0}
+#main .catalogue11 .intro11{flex-wrap:wrap}
+.catalogue11 .intro11 label{display:flex;align-items:center;position:relative;width:min(100%,310px)}
+.catalogue11 .intro11 label .icon{width:18px;height:18px;position:absolute;left:13px;color:var(--muted)}
+#main #find11{padding-left:41px;border-radius:13px;height:44px;margin:0}
+#main .catalogue11 h2{font-size:1.15rem;margin:27px 0 13px}
+.catalogue11 section>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#main .tool11{min-height:84px;gap:13px;align-items:flex-start;justify-content:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:15px;text-align:left;padding:17px;line-height:1.4}
+#main .tool11 .icon{flex:none;color:var(--blue);width:21px;height:21px}
+.tool11 b,.tool11 small{display:block}
+.tool11 b{font-size:1rem;letter-spacing:-.025em}
+.tool11 small{margin-top:4px;font-size:.9rem;font-weight:400;color:var(--muted)}
+.foot11{gap:20px;flex-wrap:wrap;margin-top:25px;padding-bottom:38px}
+#main .setup11 .intro11{margin-bottom:20px;flex-wrap:wrap}
+#main .setup11 .sheetTools{margin:0}
+#main .setup11 .sheetTools button{font-size:.9rem}
+#main .setup11 .workspace{grid-template-columns:minmax(248px,1fr) minmax(0,2fr)}
+#main .setup11 .workspace>aside{padding:21px}
+#main .setup11 .sheet{padding-bottom:6px}
+#main .setup11 .sheet .hint{padding-left:24px}
+#main .setup11 .traceQuality{margin:15px 0 10px;padding:14px;background:var(--low);border:0;border-radius:12px}
+#main .setup11 .builder{padding:23px}
+#main .setup11 .builder h2{margin:0 0 18px}
+.pick11{display:flex;gap:3px;padding:4px;background:var(--low);border-radius:12px;margin-bottom:16px}
+.pick11 button{flex:1;min-width:0;line-height:1.3;padding:10px 4px;font-size:.92rem;color:var(--muted);border-radius:9px}
+.pick11 button[aria-pressed=true]{color:var(--blue);background:var(--paper);box-shadow:0 1px 5px #0e104517;font-weight:600}
+#main .setup11 #config{margin:0;gap:12px}
+#main .setup11 #settings{gap:12px}
+#main .setup11 #settings:empty{display:none}
+#main .setup11 #settings h3{margin:7px 0 0;font-size:1.09rem}
+#main .setup11 #settings p{font-size:.94rem;line-height:1.4;margin:0;color:var(--muted)}
+#main .setup11 .mapping11 .pair{margin:0;gap:11px}
+#main .setup11 .mapping11 h4{margin:7px 0;font-size:.96rem}
+#main .setup11 .mapping11 small:empty{display:none}
+#main .setup11 .mapping11 details{padding:6px 0 0;border:0;background:none;margin-top:4px}
+#main .setup11 .mapping11 summary{padding:7px 0;font-size:.925rem;color:var(--blue);font-weight:500}
+#main .setup11 .mapping11 summary:after{font-size:1rem}
+#main .catalogue11 [hidden],#main .setup11 [hidden]{display:none!important}
+:root[data-theme=dark] #main .prompt11,:root[data-theme=dark] #main .shortcut11,:root[data-theme=dark] #main .case11,:root[data-theme=dark] #main .caseArt11{background:#000;border-color:#353535;box-shadow:none}
+:root[data-theme=dark] #main #drop.prompt11{background:#000;border-color:#484848;box-shadow:none}
+:root[data-theme=dark] #main #drop.prompt11:focus-within{border-color:var(--blue)}
+:root[data-theme=dark] .case11{--closed:#9b93ff;--pending:#686868;--absent:#ffba51}
+:root[data-theme=dark] #main .caseCopy11 p{color:var(--muted)}
+:root[data-theme=dark] .caseKicker11{color:var(--blue)}
+:root[data-theme=dark] .caseTry11{background:var(--pale);color:var(--blue);border-color:#414141}
+:root[data-theme=dark] #main .caseTry11:hover{border-color:var(--blue)}
+}
+@media(min-width:1000px){.foldNav .projects11 .square{display:none}.foldNav #bar .projects11 button.railItem{padding-right:13px}}
+@media(max-width:1110px){
+ #main .shortcut11{gap:8px;padding:15px 12px}
+ .shortcut11 i{width:35px}
+ .caseArt11{padding:15px}
+ .caseArt11 span{font-size:.85rem}
+}
+@media(max-width:880px){
+ .catalogue11 section>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #main .setup11 .workspace{grid-template-columns:1fr}
+ #main .setup11 .workspace>aside{padding:15px 18px}
+ #main .setup11 aside .sheet{padding:8px 0 4px}
+ #main .setup11 aside .traceQuality{margin:9px 0;padding:12px}
+ #main .setup11 aside>div:last-child{display:inline-flex;margin-left:12px}
+ #main .setup11 aside>.link{font-size:.92rem}
+}
+@media(max-width:735px){
+ #main .desk11{padding-top:27px}
+ .fast11{gap:9px;margin:22px 0}
+ #main .shortcut11{flex-direction:column;align-items:start;padding:12px;justify-content:flex-start;gap:7px}
+ .shortcut11 b{font-size:.93rem}
+ .case11{grid-template-columns:1fr;gap:20px}
+ .caseArt11{margin:0;max-width:460px}
+ #main .entryBar11{gap:8px}
+ #main .inputs11 button,#main .submit11 button,#main .submit11 select{min-height:42px;font-size:.9rem;padding-inline:10px}
+ #main .submit11 select{padding-right:28px}
+ #main .submit11 button.primary{padding-inline:14px}
+ #main .minor11{padding:9px 0 0;gap:3px 9px}
+}
+@media(max-width:620px){
+ #main .desk11 .intro11 h1{font-size:clamp(1.59rem,6.3vw,1.95rem);max-width:17ch}
+ #main .intro11 .seeIdeas{font-size:.88rem;padding:4px;gap:5px}
+ #main .desk11 .startChatBox{margin-top:15px}
+ #main #drop.prompt11{padding:14px 14px 12px;border-radius:18px}
+ #main .prompt11 #prompt{font-size:1rem;min-height:76px;margin:0}
+ #main .entryBar11{margin-top:4px}
+ .inputs11,.submit11{width:100%;gap:6px;flex-wrap:wrap}
+ #main .entryBar11 .submit11{border-top:1px solid var(--line);padding-top:10px;justify-content:space-between}
+ #main .submit11 button.primary{min-width:min(118px,46%);padding-inline:11px}
+ #main .submit11 select{font-size:.92rem;max-width:58%;padding-left:3px}
+ #main .minor11 .historyStrip label,#modeHint11{font-size:.86rem}
+ .catalogue11 section>div{grid-template-columns:1fr;gap:8px}
+ #main .tool11{min-height:70px;padding:12px}
+ .fast11{grid-template-columns:1fr;gap:0;border:1px solid var(--line);border-radius:17px;background:var(--paper);padding:3px 14px}
+ #main .shortcut11{flex-direction:row;align-items:center;border:0;padding:11px 0;gap:13px;border-radius:0;min-height:56px}
+ #main .shortcut11+.shortcut11{border-top:1px solid var(--line)}
+ .shortcut11 b{font-size:1rem}
+ .shortcut11 i{width:31px}
+ .case11{padding:21px;border-radius:18px;gap:19px}
+ .caseArt11 span{display:grid;grid-template-columns:auto auto;gap:1px 5px;font-size:.875rem}
+ .caseArt11 span b{grid-column:2;grid-row:1}
+ .caseArt11 span:before{grid-column:1;grid-row:1;align-self:center}
+ .caseArt11 span{display:inline-block}
+ .caseArt11 span:before{display:inline-block;margin-right:5px}
+ .caseArt11 figcaption{font-size:.94rem}
+ #main .setup11 .builder{padding:16px}
+ #main .setup11 aside>div:last-child{margin-left:4px}
+ #main .setup11 .sheetTools{gap:8px}
+}
+@media(max-width:380px){
+ #main .inputs11 button{font-size:.885rem;padding-inline:9px;gap:5px}
+ #main .inputs11 .paste11 .icon,#main .submit11 button.primary .icon{display:none}
+ #main .submit11 button.primary{min-width:0;flex:1;padding-inline:6px}
+ #main .submit11 select{max-width:61%;font-size:.88rem}
+ .case11{padding:16px}
+ .caseArt11{padding:12px}
+}
+@media(max-width:350px){
+ #main .desk11 .intro11 h1{font-size:1.41rem;letter-spacing:-.05em}
+}
+@media(prefers-reduced-motion:no-preference){
+ .caseArt11 rect{animation:appear11 .28s ease-out backwards;animation-delay:calc(16ms * var(--step))}
+ .shortcut11 i{transition:transform .23s ease}
+ .shortcut11:hover i{transform:translateY(-2px) rotate(-5deg)}
+ @keyframes appear11{from{opacity:0;transform:translateY(4px)}}
+}

@@ -133,18 +133,6 @@ function spaces(){return [
  ['home',t('Accueil','Home'),'home'],['projects',t('Projets','Projects'),'folder'],['simulation',t('Simulations','Simulations'),'ai'],
  ['documents',t('Documents','Documents'),'notes'],['routines',t('Automatisations','Automations'),'clock'],['connections',t('Connexions','Connections'),'plugs']
 ]}
-function links(){
- return spaces().map(([k,l,i])=>bt(k,l,i,'navitem')).join('')+bt('vault-open',t('Compte et sauvegardes','Account and backups'),'user','navitem')+bt('pj-join',t('Rejoindre un projet','Join a project'),'join','navitem')+bt('log-new',t('Nouvelle analyse','New analysis'),'add','startChat')+
-  bt('log-open',t('Historique','History'),'history','navitem')+
-  bt('compare-files',t('Comparer deux suivis','Compare snapshots'),'list','navitem')+
-  bt('dashboard',t('Tableau de bord','Dashboard'),'compare','navitem')+
-  bt('template',t('Créer un Excel','Create an Excel file'),'notes','navitem')+
-  bt('checks',t('Contrôles sur fichiers','File checks'),'table','navitem')+
-  (files.length?bt('setup',t('Mes tableaux','My tables'),'other','navitem'): '')+
-  (res?bt('results',t('Résultats','Results'),'compare','navitem'):'')
-}
-function footLinks(){return bt('reels',t('Tutoriels','Tutorials'),'scenes','navitem')+bt('method',t('Mode d’emploi','How it works'),'info','navitem')+bt('privacy',t('Confidentialité','Privacy'),'lock','navitem')+
-  (files.length||assistant.has()||sim.has()?bt('clear',t('Fermer la session','End session'),'leave','navitem'):'')}
 function recent(){
  const c=$('#recentChats')
  if(!c)return
@@ -152,16 +140,19 @@ function recent(){
   if(!c.isConnected)return
   const panel=$('#recentArea')
   if(panel)panel.hidden=!items.length
-  c.innerHTML=items.length?items.slice(0,7).map(r=>bt('log-read:'+r.id,`<span>${esc(r.title)}</span>`,'chat','navitem',`title="${esc(r.title)}"`)).join(''):`<p>${t('Vos analyses enregistrées apparaîtront ici.','Your saved analyses will appear here.')}</p>`
+  c.innerHTML=items.length?items.slice(0,3).map(r=>bt('log-read:'+r.id,`<span>${esc(r.title)}</span>`,'chat','navitem',`title="${esc(r.title)}"`)).join(''):`<p>${t('Vos analyses enregistrées apparaîtront ici.','Your saved analyses will appear here.')}</p>`
  }).catch(()=>{c.textContent=t('Stockage local indisponible.','Local storage unavailable.')})
 }
 document.addEventListener('trace:history',recent)
 window.addEventListener('focus',recent)
 import {openGuide,guideInfo} from './guides.mjs'
 import {openLearning} from './learning.mjs'
-import {practice} from './practice.mjs'
+import {decision} from './decision.mjs'
+import {quality} from './quality.mjs'
+import {toolbox} from './toolbox.mjs'
 import {caseBreakdown} from './insights.mjs'
 Object.assign(paths,{
+ target:'M21 12a9 9 0 1 1-9-9m4 10a4 4 0 1 1-5-5m1 4 9-9m-4 0v4h4',
  play9:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM10 8.5v7l5.5-3.5Z',
  panel9:'M3 5.5Q3 4 4.5 4h15Q21 4 21 5.5v13q0 1.5-1.5 1.5h-15Q3 20 3 18.5ZM9 4v16',
  aura:'M10 3C10 9 8 12 2 13Q10 14 10 22Q11 14 19 13Q10 12 10 3ZM18 1.5Q18 6 14 6Q18 6 18 10.5Q18 6 22 6Q18 6 18 1.5Z',
@@ -179,27 +170,27 @@ function guideList(){
   const {title,duration}=guideInfo(key,t)
   return bt('film:'+key,`<span class="reelSymbol">${ic(guideIcons[i])}</span><b>${esc(title)}</b><small>${Math.floor(duration/60)}:${String(duration%60).padStart(2,'0')}</small>${ic('play9')}`,'','reelChoice')
  }).join('')
- main.innerHTML=`<div class="hub filmsHub"><h1>${t('Tutoriels','Tutorials')}</h1><p class="intro">${t('Choisissez une tâche. Regardez les gestes dans Trace ou avancez à votre rythme.','Choose a task. Watch the steps in Trace or follow along at your own pace.')}</p><div class="reelGrid">${catalog}</div><div class="prFoot">${bt('learn',t('Aide et exemples','Help and examples'),'info','text')}${bt('practice',t('Essayer sur 3 dossiers','Try it with 3 cases'),'table','light')}</div></div>`
+ main.innerHTML=`<div class="hub filmsHub"><h1>${t('Tutoriels','Tutorials')}</h1><p class="intro">${t('Choisissez une tâche. Regardez les gestes dans Trace ou avancez à votre rythme.','Choose a task. Watch the steps in Trace or follow along at your own pace.')}</p><div class="reelGrid">${catalog}</div><div class="prFoot">${bt('learn',t('Aide et exemples','Help and examples'),'info','text')}${bt('decision',t('Explorer le cas pratique','Explore the case study'),'table','light')}</div></div>`
 }
 const selectedPage=()=>['project','review'].includes(page)?'projects':page
 function sideLinks(drawer=false){
  const current=selectedPage()
- const item=(key,text,i,active=false,extra='')=>bt(key,`<span>${esc(text)}</span>${extra}`,i,'railItem',`${active?'aria-current="page"':''} aria-label="${esc(text)}" title="${esc(text)}"`)
+ const item=(key,text,i,active=false)=>bt(key,`<span>${esc(text)}</span>`,i,'railItem',`${active?'aria-current="page"':''} aria-label="${esc(text)}" title="${esc(text)}"`)
  const group=s=>`<div class="railCaption">${s}</div>`
+ const link=(key,label,i)=>item(key,label,i,key===current)
  return `<div class="railMain">
- ${bt('pj-new','<span>'+t('Nouveau projet','New project')+'</span>','add','primary railCreate','aria-label="'+t('Nouveau projet','New project')+'" title="'+t('Nouveau projet','New project')+'"')}
- ${group(t('Espace de travail','Workspace'))}
  <nav aria-label="${t('Navigation principale','Main navigation')}">
- ${spaces().map(([k,l,i])=>item(k,l,k==='routines'?'paths9':i,current===k)).join('')}
- ${files.length?item('setup',t('Mes tableaux','My tables')+' · '+files.length,'sheet',current==='setup'):''}
- ${res?item('results',t('Résultats','Results'),'chart',current==='results'):''}</nav>
- ${group(t('Ressources','Resources'))}
+ ${link('home',t('Accueil','Home'),'home')}
  ${item('log-open',t('Historique','History'),'history')}
- ${item('reels',t('Tutoriels','Tutorials'),'scenes',['reels','film'].includes(current),'<small>'+films.length+'</small>')}
- ${item('learn',t('Aide et exemples','Help and examples'),'info',current==='learn')}
- ${item('menu',t('Tous les outils','All tools'),'grid9')}
+ <div class="projects11">${link('projects',t('Projets','Projects'),'folder')}${sq('pj-new','add',t('Nouveau projet','New project'))}</div>
+ ${files.length?link('setup',t('Mes tableaux','My tables')+' · '+files.length,'sheet'):''}
+ ${res?link('results',t('Résultats','Results'),'chart'):''}</nav>
+ ${group(t('Outils','Tools'))}
+ ${spaces().slice(2).map(([k,l,i])=>link(k,l,k==='routines'?'paths9':i)).join('')}
+ ${item('menu',t('Tous les outils','All tools'),'grid9',current==='toolbox')}
  </div><div class="railBase">
- ${item('pj-join',t('Rejoindre un projet','Join project'),'join')}
+ ${item('reels',t('Tutoriels','Tutorials'),'scenes',['reels','film'].includes(current))}
+ ${link('learn',t('Aide et exemples','Help and examples'),'info')}
  ${item('privacy',t('Confidentialité','Privacy'),'shield')}
  ${drawer?item('vault-open',t('Compte et sauvegardes','Account and backups'),'user',current==='vault')+item('lang',t('English','Français'),'globe')+item('theme',t('Changer de thème','Switch theme'),theme==='light'?'moon':'sun'):''}
  </div>`
@@ -211,21 +202,21 @@ function nav(){
  const skip=$('.skipMain');if(skip)skip.textContent=t('Aller au contenu','Skip to main content')
  const isProject=['project','review'].includes(page)
  const current=selectedPage()
- const path=spaces().find(([k])=>k===current)?.[1]||({learn:t('Aide et exemples','Help and examples'),reels:t('Tutoriels','Tutorials'),film:t('Tutoriels','Tutorials'),vault:t('Compte et sauvegardes','Account and backups'),setup:t('Mes tableaux','My tables'),results:t('Résultats','Results')})[page]||'Trace'
+ const path=spaces().find(([k])=>k===current)?.[1]||({toolbox:t('Tous les outils','All tools'),decision:t('Cas pratique','Case study'),learn:t('Aide et exemples','Help and examples'),reels:t('Tutoriels','Tutorials'),film:t('Tutoriels','Tutorials'),vault:t('Compte et sauvegardes','Account and backups'),setup:t('Mes tableaux','My tables'),results:t('Résultats','Results')})[page]||'Trace'
  const logo=`<a href="#" data-act="home" class="brand9" aria-label="Trace">${wordmark}</a>`
  const tools=bt('lang',lang.toUpperCase(),'','lang9',`aria-label="${t('Switch to English','Passer en français')}"`)+sq('theme',theme==='light'?'moon':'sun',t('Changer de thème','Switch theme'))
- const guide=films.includes(current)&&current!=='home'?bt('film:'+current,`<span>${t('Tutoriel','Tutorial')}</span>`,'play9','watchFilm',`aria-label="${t('Voir le tutoriel','Watch tutorial')}"`):''
+ const guide=films.includes(current)?bt('film:'+current,`<span>${t('Tutoriel','Tutorial')}</span>`,'play9','watchFilm',`aria-label="${t('Voir le tutoriel','Watch tutorial')}"`):''
  document.body.classList.toggle('foldNav',compact)
  document.body.dataset.view=page
  $('#bar').innerHTML=`<aside class="navRail"><div class="railLogo">${logo}</div>${sideLinks()}</aside>
  <div class="deskBar">
  <div class="crumb9">${sq('drawer','menu','Menu')}${sq('collapse','panel9',compact?t('Déployer le menu','Expand menu'):t('Réduire le menu','Collapse menu'))}<i></i>
  ${isProject?bt('projects',path)+'<i>/</i><span>'+esc(projectUI.current()?.data?.name)+'</span>':`<span>${path}</span>`}</div>
- ${logo}<div class="actions9">${guide}${bt('upload','<span>'+t('Importer','Import')+'</span>','upload','upload9','aria-label="'+t('Importer','Import')+'"')}<i></i>${tools}${sq('vault-open','user',t('Compte et sauvegardes','Account and backups'))}</div>
+ ${logo}<div class="actions9">${guide}<i></i>${tools}${sq('vault-open','user',t('Compte et sauvegardes','Account and backups'))}</div>
  </div>`
 }
 let filmKey='home'
-function show(to,top=true,autoplay=false){beforeTask=null;if(dia.open)dia.close();anim();anim=()=>{};page=to;nav();({home,learn:()=>openLearning(ctx),reels:guideList,film:()=>{anim=openGuide(filmKey,ctx,autoplay)||(()=>{})},setup,results,project:projectUI.render,projects:projectUI.list,review:projectUI.review,simulation:sim.render,vault:safe.render,connections:linksUI.render,routines:runs.render,documents:docs.render})[to]();if(top)scrollTo(0,0)}
+function show(to,top=true,autoplay=false){beforeTask=null;if(dia.open)dia.close();anim();anim=()=>{};page=to;nav();({home,decision:()=>decision(ctx),toolbox:()=>toolbox(ctx,!!(files.length||assistant.has()||sim.has())),learn:()=>openLearning(ctx),reels:guideList,film:()=>{anim=openGuide(filmKey,ctx,autoplay)||(()=>{})},setup,results,project:projectUI.render,projects:projectUI.list,review:projectUI.review,simulation:sim.render,vault:safe.render,connections:linksUI.render,routines:runs.render,documents:docs.render})[to]();if(top)scrollTo(0,0)}
 const pasteBtn=()=>bt('paste',t('Coller un tableau','Paste a table'),'copy','link')
 import {createAssistant} from './assistant.mjs'
 import {overview} from './context.mjs'
@@ -239,13 +230,6 @@ Object.assign(ctx,reminders)
 const sim=simulation(ctx),safe=vault(ctx),linksUI=connections(ctx),docs=documents(ctx),runs=routines(ctx)
 ctx.access=root=>safe.access(root)
 const assistant=createAssistant({studio,projectUI,t,lang:()=>lang,esc,bt,ic,sq,brow,modal,note,refresh:()=>show('home',false),paste,hasTables:()=>files.length>0,controls:()=>`<div class="wrap checks">${brow(t('Contrôles sur fichiers','Spreadsheet checks'))}<div class="grid">${intents.map(m=>bt('about:'+m,names()[m],m,'choice')).join('')}</div></div>`})
-function challenge(i){
- const root=$('#quiz10')
- if(!root||![0,1,2].includes(i))return
- const tip=[t('12 h reste sous le seuil.','12 h is below the limit.'),t('24 h correspond exactement au délai.','24 h is exactly on the deadline.'),t('Bien vu !','Exactly!')][i]
- root.querySelectorAll('[data-act^="mini:"]').forEach((b,j)=>{b.dataset.verdict=j===2?'right':j===i?'retry':'';b.setAttribute('aria-pressed',String(j===i))})
- root.querySelector('[role=status]').textContent=tip+' '+t('32 h, c’est 8 h de retard.','32 h is 8 h late.')
-}
 function home(){
  main.innerHTML=assistant.home();assistant.lock()
  projectUI.recent($('#recentProjects'),true);recent();runs.scan()
@@ -320,14 +304,23 @@ async function loadTables(arr){
  finally{reading=false}
 }
 function preview(f){modal(f.source,`<p>${t('Aperçu des dix premières lignes.','Preview of the first ten rows.')}</p><div class="scroll"><table><thead><tr>${f.headers.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${f.rows.slice(0,10).map(row=>`<tr>${row.map(x=>`<td>${esc(x.slice(0,160))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,true)}
-function source(f,i){return `<article class="sheet"><div class="line"><label class="inline"><input type="checkbox" data-enable="${i}" ${f.enabled?'checked':''} ${f.enabled&&active().length===1?'disabled':''}><b>${esc(f.source)}</b></label><div class="tools">${sq('preview:'+i,'search',t('Aperçu','Preview'))}${sq('remove:'+i,'close',t('Retirer','Remove'))}</div></div><div class="hint">${num(f.rows.length)} ${t('lignes','rows')} · ${num(f.headers.length)} ${t('colonnes','columns')}</div>${f===active()[0]?`<b class="tag">${t('Principale','Primary')}</b>`:f.enabled?bt('first:'+i,t('Définir comme principale','Make primary'),'','text'):''}</article>`}
+function source(f,i){return `<article class="sheet"><div class="line"><label class="inline"><input type="checkbox" data-enable="${i}" ${f.enabled?'checked':''} ${f.enabled&&active().length===1?'disabled':''}><b>${esc(f.source)}</b></label><div class="tools">${sq('preview:'+i,'search',t('Aperçu','Preview'))}${sq('remove:'+i,'close',t('Retirer','Remove'))}</div></div><div class="hint">${num(f.rows.length)} ${t('lignes','rows')} · ${num(f.headers.length)} ${t('colonnes','columns')}</div>${files.length===1?'':f===active()[0]?`<b class="tag">${t('Principale','Primary')}</b>`:f.enabled?bt('first:'+i,t('Définir comme principale','Make primary'),'','text'):''}</article>`}
 const mapKeys={appeal:'id decision status start updated end duration market',refund:'id decision status start updated end duration amount paid paymentId market',ticket:'id status updated end start market',delay:'id duration start end status updated market',custom:'id market',duplicate:'id market',outlier:'id market'}
 const keys=i=>mapKeys[k].split(' ').filter(x=>!(i&&x==='decision'))
 function mapping(f,i){
- return `<details open><summary>${esc(f.source)}</summary><div class="pair">${keys(i).map(key=>{
+ const pick=keys(i)
+ const essential=pick.filter(key=>f.map[key]!=null||['id','decision'].includes(key)||
+  (key==='status'&&['appeal','refund','ticket'].includes(k))||
+  (hasTime(k)&&f.map.duration==null&&f.map.start==null&&['duration','start'].includes(key))||
+  (k==='refund'&&f.map.status==null&&['amount','paid'].includes(key))||
+  (k==='ticket'&&key==='updated'))
+ const extra=pick.filter(key=>!essential.includes(key))
+ const render=items=>items.map(key=>{
   const v=f.map[key],must=['id','decision'].includes(key),row=key==='id'&&active().length===1&&k!=='duplicate'
-  return `<label>${fields()[key]}${must?' *':''}<select data-col="${i}:${key}" ${must?'required':''}>${opt('',t('Non associé','Unmapped'),v)}${row?opt(-1,t('Numéro de ligne','Row number'),v):''}${f.headers.map((x,j)=>opt(j,x,v)).join('')}</select><small>${esc(f.rows[0][v]?.slice(0,55))}</small></label>`
- }).join('')}</div></details>`
+  return `<label>${fields()[key]}${must?' *':''}<select data-col="${i}:${key}" ${must?'required':''}>${opt('',t('Non associé','Unmapped'),v)}${row?opt(-1,t('Numéro de ligne','Row number'),v):''}${f.headers.map((x,j)=>opt(j,x,v)).join('')}</select><small>${esc(f.rows[0]?.[v]?.slice(0,55))}</small></label>`
+ }).join('')
+ return `<section class="mapping11">${active().length>1?`<h4>${esc(f.source)}</h4>`:''}<div class="pair">${render(essential)}</div>
+ ${extra.length?`<details><summary>${t('Associer d’autres colonnes','Map more columns')}</summary><div class="pair">${render(extra)}</div></details>`:''}</section>`
 }
 function numericChoices(){
  const f=active()[0],first=f.rows.slice(0,100)
@@ -359,31 +352,41 @@ function custom(c,list){
  return hits.includes(false)?false:hits.includes(null)?null:true
 }
 function setup(){
- main.innerHTML=`<div class="wrap work">${brow(t('Sources et contrôle','Sources and checks'))}<h1>${t('Contrôler mes données','Check my data')}</h1>
- <div class="actions sheetTools">${bt('dashboard',t('Tableau de bord','Dashboard'),'compare','light')}${bt('compare-files',t('Comparer deux suivis','Compare snapshots'),'list','light')}</div>
- <div class="workspace"><aside><div class="line"><h2>${t('Données','Data')}</h2>${bt('upload',t('Ajouter','Add'),'add','text')}</div>${files.map(source).join('')}
- <p class="hint">${active().length>1?t('Trace part du tableau principal et cherche les mêmes références dans les autres tableaux cochés.','Trace starts with your main table and looks for matching IDs in the other selected tables.'):t('Vérifiez les premières lignes avec la loupe, puis choisissez ce que vous voulez contrôler.','Use the magnifying glass to check the first few rows, then pick what you want to check.')}</p>${pasteBtn()}<div>${bt('summary',t('Analyser les chiffres avec l’IA','Analyse figures with AI'),'ai','text')}</div></aside>
- <section class="builder"><h2><label for="question">${t('Que cherchez-vous ?','What are you looking for?')}</label></h2>
- <div class="ask"><textarea id="question" maxlength="1600" rows="3" placeholder="${t('Décrivez un incident ou choisissez directement un contrôle ci-dessous.','Describe an incident or select a check below.')}">${esc(question)}</textarea>
- <div class="line"><span>${ic('lock')}${t('IA locale','Local AI')}</span>${bt('interpret',t('Interpréter ma demande','Interpret request'),'ai','primary')}</div></div>
+ main.innerHTML=`<div class="wrap work setup11"><div class="intro11"><h1>${t('Contrôler mes données','Check my data')}</h1>
+ <div class="actions sheetTools">${bt('dashboard',t('Tableau de bord','Dashboard'),'compare','light')}${bt('compare-files',t('Comparer deux suivis','Compare snapshots'),'list','light')}</div></div>
+ <div class="workspace"><aside><div class="line"><h2>${t('Tableaux','Tables')}</h2>${bt('upload',t('Ajouter','Add'),'add','text')}</div>${files.map(source).join('')}
+ ${active().length>1?`<p class="hint">${t('Les tableaux cochés sont reliés par identifiant au tableau principal.','Selected tables are matched by ID to the primary table.')}</p>`:''}
+ ${quality(active(),t)}${pasteBtn()}<div>${bt('summary',t('Résumer avec l’IA','Summarise with AI'),'ai','text')}</div></aside>
+ <section class="builder"><h2>${t('Que voulez-vous vérifier ?','What do you want to check?')}</h2>
+ <div class="pick11"><button type="button" aria-pressed="true" id="manual11">${t('Choisir un contrôle','Choose a check')}</button><button type="button" id="describe11" aria-pressed="false">${t('Décrire le problème','Describe the issue')}</button></div>
+ <div class="ask" hidden><label class="sr" for="question">${t('Que cherchez-vous ?','What are you looking for?')}</label><textarea id="question" maxlength="1600" rows="2" placeholder="${t('Ex. Quels dossiers dépassent 24 heures ?','Which cases have exceeded 24 hours?')}">${esc(question)}</textarea>
+ <div class="line"><span>${ic('lock')}${t('Sur cet appareil','On this device')}</span>${bt('interpret',t('Suggérer un contrôle','Suggest a check'),'ai','primary')}</div></div>
  <div id="advice" aria-live="polite"></div><form id="config"><label>${t('Contrôle à effectuer','Check to run')}<select id="rule" required>${opt('',t('Choisir un contrôle','Select a check'),k)}${Object.entries(names()).map(([v,n])=>opt(v,n,k)).join('')}</select></label><div id="settings"></div></form></section></div></div>`
+ const describe=(open,focus=true)=>{
+  $('#manual11').setAttribute('aria-pressed',String(!open));$('#describe11').setAttribute('aria-pressed',String(open))
+  $('.builder .ask').hidden=!open
+  if(focus)$(open?'#question':'#rule').focus()
+ }
+ $('#manual11').onclick=()=>describe(false)
+ $('#describe11').onclick=()=>describe(true)
+ if(question&&!k)describe(true,false)
  $('#question').oninput=e=>{question=e.target.value;idea=null;$('#advice').innerHTML=''}
  $('#question').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();suggest()}}
  $('#rule').onchange=e=>{k=e.target.value;h=suggested(k)||24;idea=null;configure()}
  $('#config').addEventListener('invalid',e=>{const box=e.target.closest('details');if(box)box.open=true},true)
- $('#config').onsubmit=e=>{e.preventDefault();run()};configure()
+ $('#config').onsubmit=e=>{e.preventDefault();run()};if(question.trim()&&!k&&!idea)suggest(false);else configure()
 }
-function suggest(){
+function suggest(scroll=true){
  if(!question.trim()){$('#question').focus();note(t('Décrivez le problème à rechercher.','Describe the issue to look for.'));return}
  idea=interpret(question);k=intents.includes(idea.intent)?idea.intent:''
  h=idea.hours&&idea.hours<=87600?Math.round(idea.hours*1000)/1000:suggested(k)||24
- $('#rule').value=k;configure();$('#rule').scrollIntoView({block:'center'})
+ $('#rule').value=k;configure();if(scroll)$('#rule').scrollIntoView({block:'center'})
 }
 function configure(){
  $('#advice').innerHTML=!idea?'':`<p class="advice">${ic('ai')}${k?t('Contrôle proposé par le modèle. Vérifiez la règle et les colonnes avant de calculer.','Model suggestion. Check the rule and columns before running it.'):t('La demande est ambiguë ou hors périmètre. Sélectionnez un contrôle ou créez une règle.','The request is unclear or unsupported. Pick a check or define a rule.')}</p>`
  $('#settings').innerHTML=k?`<p>${desc()[k]}</p>${hasTime(k)?`<div class="pair"><label>${t('Seuil en heures','Threshold in hours')}<input id="hours" type="number" step="any" min="0" max="87600" value="${h}" required></label><label>${t('Date du contrôle (UTC)','Check date (UTC)')}<input id="asof" type="datetime-local" value="${asof}" required></label></div>`:''}
  ${k==='outlier'?numericChoices():k==='custom'?'<div id="conditions"></div>':''}
- <h3>${t('Associer les colonnes','Map columns')}</h3><p class="hint">${t('Pour chaque champ, choisissez la colonne correspondante de votre tableau. Le premier exemple apparaît sous votre choix. Les dates sans fuseau sont lues en UTC.','Choose the matching column for each field. A sample value appears below your choice. Dates without a time zone use UTC.')}</p>
+ <h3>${t('Associer les colonnes','Map columns')}</h3><p class="hint">${t('Vérifiez les colonnes proposées. Les dates sans fuseau sont lues en UTC.','Check the suggested columns. Dates without a time zone use UTC.')}</p>
  ${active().map(mapping).join('')}<div id="issues" role="alert"></div>
  <div class="line">${bt('method',t('Voir la méthode','View method'),'info','small')}<button class="primary" type="submit">${ic('search')}${t('Lancer l’analyse','Run analysis')}</button></div>`:''
  if(k==='custom')conditions()
@@ -549,13 +552,13 @@ function act(a,x,y){
  if(a==='film'&&films.includes(x)){filmKey=x;return show('film',true,true)}
  if(a==='reels'||a==='learn')return show(a)
  if(a==='jump'){if(x==='home')return show('home');if(spaces().some(([k])=>k===x))return show(x)}
- if(a==='mini')return challenge(+x)
- if(a==='practice')return practice(ctx)
+ if(a==='decision'||a==='practice')return show('decision')
+ if(a==='menu')return show('toolbox')
  if(a==='collapse'){compact=!compact;save('compact',compact?'yes':'no');nav();$('#bar [data-act="collapse"]').focus({preventScroll:true});return}
  if(a==='drawer'){modal('Trace',`<div class="drawerLinks">${sideLinks(true)}</div>`);dia.classList.add('navDrawer');return}
  if(sim.dispatch(a,x)||docs.dispatch(a,x)||safe.dispatch(a,x)||linksUI.dispatch(a,x)||runs.dispatch(a,x)||projectUI.dispatch(a,x))return
  if(['simulation','documents','routines','connections','projects','review'].includes(a))return show(a)
- if(a==='home'&&assistant.inChat())return assistant.dispatch('log-new')
+ if(a==='home'&&page==='home'&&assistant.inChat()&&!dia.open)return assistant.dispatch('log-new')
  if(assistant.dispatch(a,x))return
  if(a==='template')return studio.templates()
  if(a==='dashboard'||a==='compare-files')return studio.dashboardUI(a==='compare-files')
@@ -566,7 +569,6 @@ function act(a,x,y){
  if(['method','privacy','about'].includes(a))return information(a,x)
  switch(a){
  case 'close':dia.close();break
- case 'menu':modal('Trace',`<div class="menu">${links()}${footLinks()}<div class="actions">${bt('lang',t('English','Français'),'globe','light')}${bt('theme',t('Thème','Theme'),theme==='light'?'moon':'sun','light')}</div></div>`);break
  case 'checks':modal(t('Contrôles sur fichiers','File checks'),`<p>${t('Choisissez un contrôle, puis ajoutez un tableau Excel ou CSV. Les calculs restent sur cet appareil.','Choose a check, then add an Excel or CSV file. Calculations run on this device.')}</p><div class="checkList">${intents.map(m=>bt('about:'+m,names()[m],m,'choice')).join('')}</div><div class="end">${pasteBtn()}${bt('upload',t('Importer','Import'),'upload','primary')}</div>`,true);break
  case 'theme':if(dia.classList.contains('navDrawer')&&dia.open)dia.close();theme=theme==='light'?'dark':'light';save('theme',theme);nav();break
  case 'lang':lang=lang==='fr'?'en':'fr';save('lang',lang);if(param){let u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u)}show(page,false);break
@@ -575,7 +577,7 @@ function act(a,x,y){
  case 'paste':paste();break
  case 'clear':modal(t('Fermer la session ?','End session?'),`<p>${t('Les éléments temporaires et fichiers ouverts seront retirés de cette page. Les échanges enregistrés resteront disponibles dans Historique.','This removes temporary content and files from this page. Saved conversations stay in History.')}</p><div class="end">${bt('close',t('Annuler','Cancel'),'','light')}${bt('erase',t('Fermer la session','End session'),'delete','primary')}</div>`);break
  case 'erase':clear();break
- case 'remove':files.splice(+x,1);if(files.length){if(!active().length)files[0].enabled=true;reset();show('setup',false)}else clear();break
+ case 'remove':files.splice(+x,1);if(files.length){if(!active().length)files[0].enabled=true;reset();show('setup',false)}else{reset();k=question=asof='';h=24;show('home')}break
  case 'first':files.unshift(...files.splice(+x,1));reset();show('setup',false);break
  case 'preview':preview(files[+x]);break
  case 'interpret':suggest();break
@@ -605,7 +607,7 @@ document.addEventListener('change',e=>{
  if(f.dataset.col){
   const [i,key]=f.dataset.col.split(':'),s=active()[+i]
   if(f.value==='')delete s.map[key];else s.map[key]=+f.value
-  f.nextElementSibling.textContent=(s.rows[0][s.map[key]]||'').slice(0,55)
+  f.nextElementSibling.textContent=(s.rows[0]?.[s.map[key]]||'').slice(0,55)
  }
  if(f.dataset.cond){const [i,key]=f.dataset.cond.split(':');rules[i][key]=f.value;if(key==='op')conditions()}
  if(f.dataset.metric!=null)metrics=$$('[data-metric]:checked').map(el=>+el.dataset.metric)
@@ -628,13 +630,13 @@ await startBackupLogin()
 await Promise.race([reminders.refresh().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,750))])
 const firstPage=new URLSearchParams(location.search).get('view')
 const launchGuide=new URLSearchParams(location.search).get('guide')
-show(spaces().some(([k])=>k===firstPage)?firstPage:'home')
+show(spaces().some(([k])=>k===firstPage)||['toolbox','decision','learn','reels'].includes(firstPage)?firstPage:'home')
 projectUI.handleHash()
 if(new URLSearchParams(location.search).get('account')==='1'&&!dia.open)show('vault')
 if(launchGuide&&!dia.open&&!location.hash&&!new URLSearchParams(location.search).has('oauth')){
  if(launchGuide==='all')show('reels')
  else if(launchGuide==='help')show('learn')
- else if(launchGuide==='practice')practice(ctx)
+ else if(launchGuide==='practice')show('decision')
  else if(films.includes(launchGuide)){filmKey=launchGuide;show('film')}
  if(dia.open||['reels','learn','film'].includes(page)){
   const u=new URL(location.href);u.searchParams.delete('guide')

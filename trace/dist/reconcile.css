@@ -1,0 +1,70 @@
+/* Snapshot comparison and its resolution check share one document scrollbar. */
+.rcTool{--rc-done:#087862;--rc-check:#ad590a;--rc-open:#8189a2}
+.rcTool .rcImport,.rcTool .rcTop,.rcTool .rcRate,.rcTool .rcLegend{
+ display:flex;align-items:center;gap:12px;flex-wrap:wrap
+}
+.rcTool .rcImport .filepick{padding:10px 15px;border-radius:11px;gap:8px;min-height:44px;background:var(--pale);color:var(--blue)}
+.rcTool .rcImport .filepick:has(input:disabled){opacity:.7;cursor:progress}
+.rcTool .rcSample button{padding:6px 0;color:var(--blue);text-align:left;white-space:normal;font-size:.95rem}
+.rcTool .rcSelected{overflow-wrap:anywhere;color:var(--rc-done)}
+.rcTool .rcSelected .icon{margin-right:5px;vertical-align:middle}
+.rcTool .rcPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rcTool #controls>.two{gap:16px}
+.rcTool #controls>.toolSource{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}
+.rcTool .toolSource,.rcTool #statusBox,.rcTool #insights,.rcTool .two{min-width:0}
+.rcTool #statusBox .statusGrid{max-height:none;overflow:visible}
+.rcTool #statusBox .statusGrid label{overflow-wrap:anywhere}
+.rcTool #controls select{padding-inline-end:30px}
+.rcTool #insights{scroll-margin-block-start:12px}
+.rcTool #insights:focus{outline:none}
+.rcTool #insights .two{scroll-margin-block-start:12px}
+.rcTool #insights .toolBar span{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.rcTool #insights .toolKpis{border:0;padding:0}
+.rcTool #insights .toolKpis>div{background:var(--low)}
+.rcTool #insights .toolKpis b{color:var(--ink)}
+.rcSummary{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,25px);background:var(--paper)}
+.rcSummary .rcTop{justify-content:space-between}
+.rcSummary .rcTop h3{margin:0;font-size:1.1rem;line-height:1.35}
+.rcSummary .rcTarget{display:flex;align-items:center;gap:10px;font-size:.92rem}
+.rcTool .rcTarget input[type=number]{width:6.25rem;font-weight:600;min-height:40px;padding:7px 10px}
+.rcTool .rcTarget input[aria-invalid=true]{border-color:var(--danger)}
+.rcTool #rcVerdict{color:var(--ink);font-size:1rem;line-height:1.45;display:grid;gap:10px;font-variant-numeric:tabular-nums}
+.rcTool .rcRate strong{font-size:clamp(1.48rem,3vw,2.05rem);letter-spacing:-.05em;line-height:1.22}
+.rcTool .rcRate span{font-size:.875rem;line-height:1.4;border-radius:24px;padding:5px 10px;font-weight:650;color:var(--rc-check);background:#fff1dd}
+.rcTool [data-result=met] .rcRate span{background:#e2f6ef;color:var(--rc-done)}
+.rcTool [data-result=missed] .rcRate span{background:#ffe9e9;color:#9e2626}
+.rcTool .rcScale{display:flex;height:12px;margin:6px 2px 3px;border-radius:5px;background:var(--rc-open);position:relative}
+.rcScale i:first-child{background:var(--rc-done);border-radius:5px 0 0 5px}
+.rcScale i:nth-child(2){background:repeating-linear-gradient(120deg,#ffbe72 0 4px,var(--rc-check) 4px 6px)}
+.rcScale b{position:absolute;top:-5px;bottom:-5px;width:3px;transform:translateX(-50%);border-radius:2px;background:var(--ink);box-shadow:0 0 0 1px var(--paper)}
+.rcTool .rcLegend{gap:5px 22px;font-size:.9rem;color:var(--muted)}
+.rcLegend b{color:var(--ink)}
+.rcLegend span::before{content:"";display:inline-block;width:.62rem;height:.62rem;margin-right:6px;border-radius:3px;background:var(--rc-done)}
+.rcLegend span:nth-child(2)::before{background:var(--rc-check)}
+.rcLegend span:nth-child(3)::before{background:var(--rc-open)}
+.rcTool #rcReview{justify-self:start;white-space:normal;text-align:left;min-height:44px}
+[data-theme=dark] .rcTool{--rc-done:#5bd7b5;--rc-check:#ffbc74;--rc-open:#666}
+[data-theme=dark] .rcTool .toolSource{background:#000}
+[data-theme=dark] .rcTool .rcScale i:nth-child(2){background:repeating-linear-gradient(120deg,var(--rc-check) 0 4px,#9c560c 4px 6px)}
+[data-theme=dark] .rcTool #rcVerdict .rcRate span{background:#161616}
+[data-theme=dark] .rcTool [data-result=missed] .rcRate span{color:#ffa3a3}
+@media(min-width:641px) and (max-width:980px),(max-width:390px){
+ .rcTool .rcPair{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:720px){
+ .rcTool .rcImport{align-items:flex-start;flex-direction:column;gap:8px}
+ .rcTool .rcTop,.rcTool .rcRate{gap:8px}
+ .rcTool #insights .line button{justify-content:flex-start;white-space:normal;text-align:left}
+ .rcTool #insights .toolKpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rcTool .rcLegend{display:grid}
+ .rcTool .rcLegend span{overflow-wrap:anywhere}
+}
+@media(max-width:420px){
+ .rcTool #statusBox .statusGrid label{grid-template-columns:minmax(0,1fr)}
+ .rcTool #controls>.two{grid-template-columns:minmax(0,1fr)}
+ .rcTool .toolSource{padding:11px}
+}
+
+.rcTool #rcPasteBox[hidden]{display:none}
+.rcTool #rcPasteBox{display:grid;gap:12px;margin:12px 0}
+.rcTool #rcText{width:100%;min-height:110px;resize:vertical;font:inherit;line-height:1.45}

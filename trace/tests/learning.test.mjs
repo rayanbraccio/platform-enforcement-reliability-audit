@@ -11,7 +11,7 @@ test('Help covers matching topics and all eight films in both languages',()=>{
  assert.deepEqual(topics.map(x=>x.items.length),translated.map(x=>x.items.length))
  for(const sections of [topics,translated]){
   const content=sections.flatMap(x=>x.items)
-  assert.equal(new Set(content.map(x=>x.title)).size,28)
+  assert.equal(new Set(content.map(x=>x.title)).size,31)
   assert.deepEqual([...new Set(content.map(x=>x.film).filter(Boolean))].sort(),
    ['connections','documents','home','projects','results','routines','setup','simulation'])
   for(const item of content)assert.ok(item.steps.length>=1&&item.steps.length<=3)
@@ -24,6 +24,9 @@ test('Help searches across sections with accent, punctuation and case folding',(
  assert.equal(searchLearning(topics,'airtable jeton',0)[0].title,'Comment ouvrir une table Airtable ?')
  assert.equal(searchLearning(topics,'12 mo capture')[0].title,'Comment lire une capture d’écran ?')
  assert.equal(searchLearning(topics,'zxcvuypqkk').length,0)
+ assert.match(searchLearning(topics,'suivi résolution')[0].title,/comparer deux suivis/)
+ assert.match(searchLearning(topics,'cellule vide')[0].title,/vérification locale/)
+ assert.match(searchLearning(learningTopics(en),'dashboard')[0].title,/create a dashboard/)
  assert.equal(searchLearning(learningTopics(en),'missed deadline').length,2)
 })
 

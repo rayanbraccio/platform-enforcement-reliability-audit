@@ -4,11 +4,17 @@
 
 Ask a work question, check a screenshot or investigate an export in English or French. Core analysis works without files or an account.
 
-## Trace 10 · Get started
+## Trace 11 · Get started
 
-[Try three cases](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=practice) · [Search help](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=help) · [Watch the eight tutorials](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=all)
+[Check a resolution target](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=decision) · [Search help](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=help) · [Watch the eight tutorials](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=all)
 
-Pick the late case, then move the deadline from 24 to 32 hours. The training exercise uses Trace’s own calculation code and stays separate from your work. Eight short videos use real screen captures of the French app. Follow along in either language, jump to any step, or read the steps without playing the video. The task pages keep the navigation in view. The optional dark theme uses black backgrounds. Search the bilingual help centre for terms like screenshot, Excel, Airtable or backup.
+Start with a question or attach a source. Choose **Standard AI**, **In-depth AI** or **On device**, then **Analyse**. Find the full catalogue in [All tools](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=toolbox).
+
+**Can we confirm 80% of cases were resolved?** The example starts with 100 open cases. A later report shows 78 resolutions among 95 records. Five cases are missing. The confirmed rate is 78%, and the upper bound is 83%. Try marking two of the missing cases as resolved and watch the verdict change. These assumptions stay separate from your work.
+
+For your own data, choose **Compare snapshots** and paste or import the two tables, oldest first. Check how the statuses are mapped. Set a target and open the uncertain cases to see which IDs need follow-up. The report includes the target and the verdict. The dashboard also accepts pasted tables. Import from the home page to check for blank cells, repeated rows and ambiguous headers. The local check shows its coverage when a large table is only partially inspected.
+
+Eight short videos use real screen captures of the French app. Follow along in either language, jump to any step, or read the steps without playing the video. The task pages keep the navigation in view. The optional dark theme uses black backgrounds. Search the bilingual help centre for terms like screenshot, Excel, Airtable or backup.
 
 The [backup settings](https://trace.nurturingravioli64.chatgpt.site/?lang=en&account=1) include encrypted file transfer without an account. [Optional managed sign-in](docs/backup-login.md) for Google, email and text messages requires provider configuration. [Connections](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=connections) shows which methods are ready. Product icons are embedded locally, with source links in their modules. They identify compatible products and remain the property of their respective owners.
 
@@ -78,10 +84,10 @@ IDs retain leading zeroes when stored as text. Matching is case-sensitive and tr
 | Mode | Best for | Processing |
 | --- | --- | --- |
 | On-device analysis | Supported calculations, deadlines and workload | Your browser |
-| Analyse with AI | Open questions, summaries, actions and visual interpretation | Gemma 4 on Cloudflare Workers AI |
-| In-depth analysis | A closer review of text, figures or corrected transcripts | GPT-OSS 120B on the same Cloudflare account, text only, higher quota usage |
+| Standard AI | Open questions, summaries, actions and visual interpretation | Gemma 4 on Cloudflare Workers AI |
+| In-depth AI | A closer review of text, figures or corrected transcripts | GPT-OSS 120B on the same Cloudflare account, text only, higher quota usage |
 
-**Try a calculation without a file.** Choose **On device** and paste either example.
+**Try a calculation without a file.** Paste either example, choose **On device** and select **Analyse**.
 
 - “Team A had 2 errors out of 10. Team B had 3 errors out of 90. What is the overall error rate?” For distinct groups using the same definition, the [combined rate](dist/brief.mjs) is 5 errors in 100 cases, or **5%**.
 - “Our team of 5 must process 800 cases by Friday. We receive 100 new requests per day. 4 working days, including new requests.” The [required pace](dist/capacity.mjs) is **60 cases per person per day**. This assumes all five people are available each day. Specify working days and whether new arrivals count.
@@ -142,11 +148,17 @@ See [OCR credits](dist/vendor/ocr/NOTICE.txt). The [training notes](training/REA
 
 ## En français
 
-### Trace 10 · Première utilisation
+### Trace 11 · Première utilisation
 
-[Essayer sur trois dossiers](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=practice) · [Aide et exemples](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=help) · [Huit tutoriels vidéo](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=all)
+[Vérifier un objectif de résolution](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=decision) · [Aide et exemples](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=help) · [Huit tutoriels vidéo](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=all)
 
-Repérez le dossier en retard, puis changez le délai. L’exercice utilise le moteur de calcul de Trace et reste séparé de vos données. Les fiches d’aide expliquent chaque geste. Les huit vidéos utilisent des captures de la vraie interface en français. Cliquez sur une étape pour revoir le passage ou suivez les consignes écrites sans lancer la vidéo. Les écrans de travail gardent le menu à portée de main. Le thème sombre utilise un fond noir.
+Posez une question ou joignez un fichier. Choisissez **IA standard**, **IA approfondie** ou **En local**, puis **Analyser**. Retrouvez les autres fonctions dans [Tous les outils](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=toolbox).
+
+**Peut-on confirmer que 80 % des dossiers ont été résolus ?** Sur 100 dossiers ouverts au départ, 95 figurent dans le dernier relevé et 78 sont résolus. Il en manque cinq. Le taux de résolution est donc compris entre 78 % et 83 %. Dans l’exemple fictif, marquez deux des dossiers absents comme résolus pour voir le verdict changer. Vos propres données restent séparées.
+
+Pour vos fichiers, choisissez **Comparer deux suivis**. Collez ou importez les deux tableaux du plus ancien au plus récent, puis vérifiez le sens des statuts. Modifiez l’objectif et affichez les dossiers à vérifier. L’objectif et le verdict sont repris dans le rapport. Le tableau de bord accepte aussi les données collées. Depuis l’accueil, l’import signale les cellules vides, les lignes répétées et les titres ambigus. Pour les gros tableaux, le nombre de lignes vérifiées est indiqué si le contrôle est partiel.
+
+Les fiches d’aide expliquent chaque geste. Les huit vidéos utilisent des captures de la vraie interface en français. Cliquez sur une étape pour revoir le passage ou suivez les consignes écrites sans lancer la vidéo. Les écrans de travail gardent le menu à portée de main. Le thème sombre utilise un fond noir.
 
 Ouvrez [Compte et sauvegardes](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&account=1) pour transférer un fichier chiffré sans compte. Les accès supplémentaires aux sauvegardes par Google, e-mail et SMS nécessitent une [configuration côté fournisseur](docs/backup-login.md). La page [Connexions](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=connections) distingue les méthodes disponibles de celles à activer.
 

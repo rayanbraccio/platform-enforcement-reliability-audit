@@ -2,6 +2,7 @@ import {officeLogos} from './office-logos.mjs'
 import {make,comparison,dashboard,briefText,action,chatReport,defaultStatus,templateRequest,url} from './reports.mjs'
 import {guess} from './data.mjs'
 import {parseFile} from './parse.mjs'
+import {resolutionCounts,assessmentPanel,bindAssessment} from './reconcile.mjs'
 const $=q=>document.querySelector('#dialog '+q)
 const saveFile=(blob,name)=>{
  const a=document.createElement('a')
@@ -95,12 +96,22 @@ export function tools({document:editDocument,saveReport,t,lang,esc,ic,bt,opt,mod
  function dashboardUI(compare=false){
   const title=compare?t('Comparer deux suivis','Compare snapshots'):t('Tableau de bord','Dashboard')
   const sources=[...files()]
-  let maps=[],classes=new Map(),values=[],report,mode='sum',busy=false
+  let maps=[],classes=new Map(),values=[],report,mode='sum',busy=false,target=80
   const sideLabels=compare?[t('Avant','Before'),t('Après','After')]:[t('Tableau','Table')]
-  modal(title,`<div class="studio">
-    <p class="hint">${compare?t('Retrouvez les dossiers rouverts, résolus ou absents à partir d’un identifiant commun. Choisissez un fichier ou un onglet par période.','Find reopened, resolved or missing cases with a common ID. Choose a file or sheet per period.'):t('Choisissez un tableau, une catégorie et la mesure à explorer.','Select a table, category and metric to explore.')}</p>
-    <div class="line"><label class="light filepick">${ic('upload')} ${t('Ajouter des fichiers','Add files')}<input type="file" id="toolFiles" multiple accept=".csv,.tsv,.xlsx"></label><span class="hint">Excel, CSV, TSV · ${t('sur cet appareil','on this device')}</span></div>
-    <div id="controls"></div>${err()}<div id="insights"></div>
+  modal(title,`<div class="studio rcTool">
+    <p>${compare?t('Choisissez deux relevés, du plus ancien au plus récent. Chacun doit contenir un identifiant et un statut par dossier.','Select two snapshots, oldest first. Each needs a case ID and a status for each case.'):t('Choisissez un tableau. Trace regroupe les lignes par catégorie et calcule les résultats sur votre appareil.','Choose a table. Trace groups rows by category and calculates the results on this device.')}</p>
+    <div class="rcImport">
+     <label class="light filepick">${ic('upload')}<span id="rcPick"></span><input type="file" id="toolFiles" multiple accept=".csv,.tsv,.xlsx"></label>
+     ${button('rcPaste',t('Coller un tableau','Paste a table'),'copy')}
+     <span class="hint">Excel, CSV, TSV · ${t('Lecture locale','On device')}</span>
+    </div>
+    <div id="rcPasteBox" hidden>
+      <label>${t('Collez les lignes avec les titres de colonnes','Paste rows including column headers')}
+       <textarea id="rcText" rows="4" spellcheck="false" placeholder="${compare?t('ID ; Statut','ID ; Status'):t('Équipe ; Volume','Team ; Volume')}"></textarea>
+      </label>
+      <div class="actions">${button('rcAdd',t('Ajouter le tableau','Add table'),'add','primary')}${button('rcCancel',t('Annuler','Cancel'),'','text')}</div>
+    </div>
+    <div id="controls"></div>${err()}<div id="insights" tabindex="-1"></div>
   </div>`,true)
   const area=$('.studio')
   const ready=()=>sources.length>=sideLabels.length
@@ -110,20 +121,24 @@ export function tools({document:editDocument,saveReport,t,lang,esc,ic,bt,opt,mod
   }
   function controls(){
    if(!ready()){
-    $('#controls').innerHTML=`<div class="emptyTool">${esc(sources[0]?.source||'')}<p>${t('Tableaux à ajouter','Tables needed')} · ${sideLabels.length-sources.length}</p></div>`;return
+    $('#rcPick').textContent=compare?(sources.length?t('Ajouter le deuxième relevé','Add second snapshot'):t('Choisir mes relevés','Choose snapshots')):t('Choisir un fichier','Choose a file')
+    $('#controls').innerHTML=!compare?'':sources.length?`<p class="rcSelected">${ic('check')}${t('Premier relevé','First snapshot')} · ${esc(sources[0].source)}</p>`:`<div class="rcSample">${bt('decision',t('Essayer avec des données fictives','Try sample data'),'','text')}</div>`
+    return
    }
+   $('#rcPick').textContent=t('Ajouter un fichier','Add a file')
    const choices=sources.map((s,i)=>[i,(i+1)+' · '+s.source])
    $('#controls').innerHTML=`<div class="${compare?'two':''}">${sideLabels.map((label,i)=>{
     const m=maps[i]??=match(i,sources[i])
     const cols=sources[m.index].headers.map((h,n)=>[n,h])
     return `<section class="toolSource">${select('source'+i,label,choices,m.index)}
-    ${compare?select('id'+i,t('Identifiant commun','Common ID'),cols,m.id)+select('status'+i,t('Statut','Status'),cols,m.status):select('group'+i,t('Regrouper par','Group by'),cols,m.group)}
-    ${select('amount'+i,compare?t('Mesure à comparer','Measure to compare'):t('Indicateur','Metric'),[[-1,compare?t('Aucune','None'):t('Nombre de lignes','Row count')],...cols],m.amount)}
+    ${compare?'<div class="rcPair">'+select('id'+i,t('Identifiant','Case ID'),cols,m.id)+select('status'+i,t('Statut','Status'),cols,m.status)+'</div>':select('group'+i,t('Regrouper par','Group by'),cols,m.group)}
+    ${select('amount'+i,compare?t('Mesure à comparer (facultatif)','Metric to compare (optional)'):t('Indicateur','Metric'),[[-1,compare?t('Aucune','None'):t('Nombre de lignes','Row count')],...cols],m.amount)}
     ${!compare&&m.amount>=0?select('mode',t('Calcul','Calculation'),[['sum',t('Somme','Sum')],['avg',t('Moyenne','Mean')]],mode):''}</section>`
    }).join('')}</div><div id="statusBox"></div>${compare?button('runCompare',t('Comparer les dossiers','Compare cases'),'compare','primary'):''}`
    for(const [i,m] of maps.entries()){
-    $('#source'+i).onchange=e=>{maps[i]=match(+e.target.value,sources[+e.target.value]);controls()}
-    for(const k of compare?['id','status','amount']:['group','amount'])$('#'+k+i).onchange=e=>{m[k]=+e.target.value;controls()}
+    const update=e=>{const id=e.target.id;controls();$('#'+id)?.focus({preventScroll:true})}
+    $('#source'+i).onchange=e=>{maps[i]=match(+e.target.value,sources[+e.target.value]);update(e)}
+    for(const k of compare?['id','status','amount']:['group','amount'])$('#'+k+i).onchange=e=>{m[k]=+e.target.value;update(e)}
    }
    if($('#mode'))$('#mode').onchange=e=>{mode=e.target.value;controls()}
    $('#insights').innerHTML='';$('#toolError').textContent=''
@@ -143,23 +158,29 @@ export function tools({document:editDocument,saveReport,t,lang,esc,ic,bt,opt,mod
     if((maps[0].amount>=0)!==(maps[1].amount>=0))return error(t('Sélectionnez une mesure dans les deux tableaux ou dans aucun.','Choose a metric for both tables or neither.'))
     $('#toolError').textContent=''
     report=comparison(sides,maps,classes,lang())
-    renderReport();$('#insights').scrollIntoView({block:'start',behavior:'smooth'})
+    renderReport(resolutionCounts(sides,maps,classes))
+    $('#insights').focus({preventScroll:true})
+    $('#insights').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
    }
   }
-  function renderReport(){
+  function renderReport(counts){
    const r=report,{headers,rows}=r.table,max=Math.max(1e-8,...r.bars.map(b=>Math.abs(b.value)))
    const filters=r.bars.map((b,i)=>[i,b.label+' ('+b.value+')'])
-   $('#insights').innerHTML=`<div class="toolKpis">${r.kpis.map(k=>`<div><span>${esc(k.label)}</span><b>${esc(num(k.value))}</b></div>`).join('')}</div>
+   const pending=counts?.pending
+   if(pending?.size)filters.unshift(['pending',t('Clôtures à vérifier','Uncertain outcomes')+' ('+pending.size+')'])
+   const review=counts?assessmentPanel(counts,target,t,button):''
+   $('#insights').innerHTML=`${review}<div class="toolKpis">${r.kpis.map(k=>`<div><span>${esc(k.label)}</span><b>${esc(num(k.value))}</b></div>`).join('')}</div>
     <div class="line">${button('output',t('Exporter et planifier','Export and plan'),'download','primary')}${button('keepReport',t('Enregistrer','Save'),'folder','light')}${button('toAi',t('Préparer une synthèse IA','Prepare AI summary'),'ai','light')}</div>
     <p>${esc(r.sections[0].body)}</p>${compare?`<p class="hint">${esc(r.sections[1].body)}</p>`:''}
     <h3>${esc(r.chartTitle)}${!compare&&rows.length>8?' · Top 8':''}</h3>
     ${r.bars.map((x,i)=>`<button class="toolBar" type="button" data-bar="${i}"><span>${esc(x.label)}</span><i><u style="width:${Math.abs(x.value)*100/max}%;background:var(--${x.value<0?'muted':'blue'})"></u></i><b>${num(x.value)}</b></button>`).join('')}
     <div class="two">${compare?select('change',t('Évolution','Change'),[['',t('Toutes','All')],...filters],''):''}${field('find',compare?t('Rechercher un ID','Find an ID'):t('Rechercher un groupe','Find a group'),'',100,'search')}</div>
     <div id="slice"></div><p class="hint">${t('Les filtres ci-dessus servent à explorer le détail. Le rapport couvre tous les résultats.','These filters help explore the details. Reports cover all results.')}</p>`
+   if(counts)bindAssessment(counts,r,{$,t,esc,num,lang:lang(),setTarget:n=>target=n})
    let start=0
    function slice(){
     const val=$('#find').value.trim().toLowerCase(),k=$('#change')?.value
-    const list=rows.filter(row=>(!k||r.bars[+k].label===row[1])&&String(row[0]).toLowerCase().includes(val))
+    const list=rows.filter(row=>(k==='pending'?pending.has(row[0]):!k||r.bars[+k].label===row[1])&&String(row[0]).toLowerCase().includes(val))
     $('#slice').innerHTML=`<div class="scroll"><table><thead><tr>${headers.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${list.slice(start,start+10).map(row=>`<tr>${row.map(s=>`<td>${esc(num(s)??'—')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
      <div class="line">${button('previous',t('Précédent','Previous'),'','small')}<span>${list.length?start+1:0}–${Math.min(start+10,list.length)} / ${num(list.length)}</span>${button('nextPage',t('Suivant','Next'),'','small')}</div>`
     $('#previous').disabled=!start;$('#nextPage').disabled=start+10>=list.length
@@ -169,6 +190,11 @@ export function tools({document:editDocument,saveReport,t,lang,esc,ic,bt,opt,mod
    const filter=()=>{start=0;slice()}
    $('#find').oninput=filter
    if(compare)$('#change').onchange=filter
+   if($('#rcReview'))$('#rcReview').onclick=()=>{
+    $('#find').value='';$('#change').value='pending';filter()
+    $('#change').focus({preventScroll:true})
+    $('#change').closest('.two').scrollIntoView({block:'start'})
+   }
    $('#insights').querySelectorAll('[data-bar]').forEach((el,i)=>el.onclick=()=>{
     if(compare)$('#change').value=String(i)
     else $('#find').value=r.bars[i].label
@@ -176,8 +202,8 @@ export function tools({document:editDocument,saveReport,t,lang,esc,ic,bt,opt,mod
    })
    slice()
    $('#output').onclick=()=>{
-    const old=area.parentElement.scrollTop
-    exportReport(r,()=>{modal(title,'',true);document.getElementById('dialog').append(area);area.parentElement.scrollTop=old})
+    const old=window.scrollY
+    exportReport(r,()=>{modal(title,'',true);document.getElementById('dialog').append(area);window.scrollTo(0,old);$('#output').focus({preventScroll:true})})
    }
    $('#keepReport').onclick=()=>saveReport(r)
    $('#toAi').onclick=()=>{
@@ -185,24 +211,46 @@ export function tools({document:editDocument,saveReport,t,lang,esc,ic,bt,opt,mod
     attach([],value,t('Rédige un bilan pour mon équipe et recommande deux actions sans supposer les causes.','Write an update for my team with two recommended actions. Do not assume causes.'),r.title)
    }
   }
-  $('#toolFiles').onchange=async e=>{
-   if(busy)return
-   const field=e.target
-   busy=true;field.disabled=true
+  const uploadControl=$('#toolFiles'),box=$('#rcPasteBox'),toggle=$('#rcPaste'),input=$('#rcText'),add=$('#rcAdd'),cancel=$('#rcCancel')
+  toggle.setAttribute('aria-controls',box.id)
+  toggle.setAttribute('aria-expanded','false')
+  function showPaste(open){
+   box.hidden=!open; toggle.setAttribute('aria-expanded',String(open))
+   $('#toolError').textContent=''
+   if(open)input.focus()
+   else toggle.focus({preventScroll:true})
+  }
+  toggle.onclick=()=>showPaste(box.hidden)
+  cancel.onclick=()=>{input.value='';showPaste(false)}
+  add.onclick=()=>{
+   if(!input.value.trim()){input.focus();return error(t('Collez les lignes de votre tableau.','Paste your table rows.'))}
+   return loadSources([new File([input.value],t('Tableau','Table')+'-'+(sources.length+1)+'.csv')],true)
+  }
+  uploadControl.onchange=()=>loadSources(Array.from(uploadControl.files))
+  async function loadSources(incoming,pasted=false){
+   if(busy||!incoming.length)return
+   busy=true
+   for(const el of [uploadControl,toggle,input,add,cancel])el.disabled=true
    try{
     const added=[]
     let count=sources.reduce((n,s)=>n+s.rows.length,0)
-    for(const f of field.files)for(const s of await parseFile(f,lang())){
+    for(const f of incoming)for(const s of await parseFile(f,lang())){
      count+=s.rows.length
      if(count>100000||sources.length+added.length>=12)throw Error(t('Maximum de 100 000 lignes et 12 tableaux.','Limit of 100,000 rows and 12 tables.'))
      added.push({...s,source:f.name+(/\.xlsx$/i.test(f.name)?' · '+s.name:'')})
     }
     if(!area.isConnected)return
+    $('#toolError').textContent=''
+    if(pasted){input.value='';box.hidden=true;toggle.setAttribute('aria-expanded','false')}
     sources.push(...added)
     if(added.length&&ready())for(let j=0;j<Math.min(added.length,sideLabels.length);j++)maps[sideLabels.length-1-j]=match(sources.length-1-j,sources.at(-1-j))
     controls()
    }catch(e){if(area.isConnected)error(e.message)}
-   finally{busy=false;field.value='';field.disabled=false}
+   finally{
+    busy=false;uploadControl.value=''
+    for(const el of [uploadControl,toggle,input,add,cancel])el.disabled=false
+    if(pasted&&area.isConnected)(!box.hidden?input:ready()?$('#source0'):toggle)?.focus({preventScroll:true})
+   }
   }
   controls()
  }

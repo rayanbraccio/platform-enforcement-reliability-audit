@@ -1,0 +1,16 @@
+#main .traceQuality{
+  min-width:0;margin:14px 0 20px;padding:14px 16px;
+  border:1px solid var(--line);border-radius:16px;background:var(--paper);
+  color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+#main .traceQuality h3{display:flex;align-items:center;gap:8px;margin:0;font-size:1rem;line-height:1.35;letter-spacing:-.025em}
+#main .traceQuality .icon{color:#08745a}
+#main .traceQuality.checkNeeded .icon{color:#ab5008}
+#main .traceQuality p,#main .traceQuality span{font-size:.875rem;line-height:1.46;color:var(--muted)}
+#main .traceQuality p{margin:6px 0 0}
+#main .traceQuality ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:11px 20px;margin:12px 0 0;padding:0;list-style:none}
+#main .traceQuality li{display:grid;gap:2px;align-content:start;margin:0;padding:0;min-width:0}
+#main .traceQuality strong{font-size:.9375rem;line-height:1.35}
+[data-theme=dark] #main .traceQuality{background:#000}
+[data-theme=dark] #main .traceQuality .icon{color:#6de1c2}
+[data-theme=dark] #main .traceQuality.checkNeeded .icon{color:#ffc081}
