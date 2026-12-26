@@ -26,8 +26,8 @@
 .rcSummary .rcTop{justify-content:space-between}
 .rcSummary .rcTop h3{margin:0;font-size:1.1rem;line-height:1.35}
 .rcSummary .rcTarget{display:flex;align-items:center;gap:10px;font-size:.92rem}
-.rcTool .rcTarget input[type=number]{width:6.25rem;font-weight:600;min-height:40px;padding:7px 10px}
-.rcTool .rcTarget input[aria-invalid=true]{border-color:var(--danger)}
+.rcTool .rcTarget input[type=number],.rcTool #rcTrialCount{width:6.25rem;font-weight:600;min-height:44px;padding:7px 10px}
+.rcTool .rcSummary input[aria-invalid=true]{border-color:var(--danger)}
 .rcTool #rcVerdict{color:var(--ink);font-size:1rem;line-height:1.45;display:grid;gap:10px;font-variant-numeric:tabular-nums}
 .rcTool .rcRate strong{font-size:clamp(1.48rem,3vw,2.05rem);letter-spacing:-.05em;line-height:1.22}
 .rcTool .rcRate span{font-size:.875rem;line-height:1.4;border-radius:24px;padding:5px 10px;font-weight:650;color:var(--rc-check);background:#fff1dd}
@@ -43,6 +43,17 @@
 .rcLegend span:nth-child(2)::before{background:var(--rc-check)}
 .rcLegend span:nth-child(3)::before{background:var(--rc-open)}
 .rcTool #rcReview{justify-self:start;white-space:normal;text-align:left;min-height:44px}
+.rcTool #rcTrial:not([hidden]){
+ display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin-top:3px;
+ padding:12px clamp(10px,2vw,18px);border:1px dashed var(--line);border-radius:12px;background:var(--low);
+ color:var(--ink);font-size:.94rem;line-height:1.45;font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+.rcTool #rcTrialTitle{font-size:.87rem;color:var(--muted)}
+.rcTool .rcTrialInputs{display:flex;align-items:center;gap:12px}
+.rcTool #rcTrialRange{flex:1;min-width:0;margin:0;padding:0;border:0;min-height:44px;accent-color:var(--blue);background:transparent;cursor:pointer}
+.rcTool #rcTrialRange:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.rcTool #rcTrialCount{width:5.8rem;min-width:0;font-size:1rem}
+.rcTool #rcTrialResult{font-weight:600}
 [data-theme=dark] .rcTool{--rc-done:#5bd7b5;--rc-check:#ffbc74;--rc-open:#666}
 [data-theme=dark] .rcTool .toolSource{background:#000}
 [data-theme=dark] .rcTool .rcScale i:nth-child(2){background:repeating-linear-gradient(120deg,var(--rc-check) 0 4px,#9c560c 4px 6px)}

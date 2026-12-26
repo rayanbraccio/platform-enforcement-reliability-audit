@@ -1,13 +1,16 @@
 import {audit} from './assurance.mjs'
 import {brief} from './brief.mjs'
+import {workload,clarifyDaily} from './workload-followup.mjs'
 import {numeric,normalize} from './data.mjs'
 
 // Only a single, explicit target change can inherit a previous cohort.
 // No answer from a generative model is ever parsed as source evidence.
 export function calc(text,lang='fr',previous=''){
+  const flow=workload(text,lang,previous)
+  if(flow)return flow
   let b
   const change=text.trim().toLowerCase().match(/^(?:et (?:à |pour |si (?:notre |l[’'])?(?:objectif|cible) (?:passait à|était de|était fixé à) )?|what (?:about |if (?:the |our )?(?:target|goal) (?:is|were|was) )?|(?:objectif|target|goal) *(?:de |of |: *)?)(\d+(?:[,.]\d+)?) *% *[?.!]*$/)
-  if(change&&previous&&previous.match(/%/g)?.length===1){
+  if(change&&typeof previous==='string'&&previous.match(/%/g)?.length===1){
     const base=audit(previous,lang)
     if(base&&['Objectif et données manquantes','Target and missing data'].includes(base.title)){
       b=audit(previous.replace(/\d+(?:[,.]\d+)? *%/,change[1]+' %'),lang)
@@ -15,6 +18,8 @@ export function calc(text,lang='fr',previous=''){
     }
   }
   b??=brief(text,lang)
+  const clarification=clarifyDaily(text,lang,b)
+  if(clarification)return clarification
   if(b.verified||['Rythme nécessaire','Required pace','Taux global','Overall rate'].includes(b.title))return {b,proof:[b.summary,...b.facts,...b.questions].join(' ')}
   const checked=['Charge de travail','Workload','Évolution','Change','Objectif','Target','Part du total','Share of total'].includes(b.title)
   return {b,proof:checked?[b.summary,...b.facts].join(' '):''}

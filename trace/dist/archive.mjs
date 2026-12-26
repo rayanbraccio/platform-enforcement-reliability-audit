@@ -6,7 +6,7 @@ export function snapshot(turn){
   const {q,answer,proof='',at,online,picture,deep,truncated}=turn
   if(!validTime(at)||!answer?.trim())throw Error('invalid')
   return {q:check(q,6000),answer:check(answer,100000),proof:check(proof,30000),at,
-    online:online===true,picture:picture===true,deep:deep===true,truncated:truncated===true}
+    online:online===true,picture:picture===true,deep:deep===true,...(turn.review===true&&online===true&&deep===true?{review:true}:{}),truncated:truncated===true}
 }
 export function archiveText(records){
   return JSON.stringify({format:'trace-conversations-v1',exportedWith:'https://trace.nurturingravioli64.chatgpt.site/',conversations:records.map(r=>({

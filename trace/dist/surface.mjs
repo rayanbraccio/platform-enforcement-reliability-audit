@@ -22,28 +22,21 @@ export function previewCase(t,bt,ic){
  ${bt('decision',t('Voir les 5 dossiers','Review the 5 cases'),'','caseTry11')}
  </section>`
 }
-export function shell({t,bt,ic,composer}){
- const tile=(key,type,title,detail)=>bt(key,`<i aria-hidden="true">${artTile(type)}</i><span><b>${title}</b><small>${detail}</small></span>`,'','shortcut11 '+type)
- return `<div class="hub startHub desk11">
+export function shell({t,bt,composer}){
+ const sample=(id,art,name,detail)=>bt('example:'+id,`<i aria-hidden="true">${artTile(art)}</i><span><b>${name}</b><small>${detail}</small></span>`,'','example13')
+ return `<div class="hub startHub desk11 focus13">
  <div class="welcome12">
- <h1 id="startTitle11">${t('Repérez les dossiers à traiter <span>en priorité</span>','See which cases <span>need attention first</span>')}</h1>
- <p>${t('Trace signale les retards et les dossiers manquants dans vos tableaux de suivi. Partagez le bilan avec votre équipe en PDF ou en Excel.','Trace checks your spreadsheets for overdue and missing cases. Share the findings with your team as a PDF or Excel report.')}</p>
+ <h1 id="startTitle11">${t('De vos données à <span>un plan d’action</span>','Turn your data into <span>an action plan</span>')}</h1>
+ <p>${t('Posez une question à Trace pour vérifier vos chiffres, tester un scénario ou préparer un bilan pour votre équipe.','Ask Trace a question to check your figures, test a scenario or prepare a report for your team.')}</p>
  </div>
  <div id="dueReviews" hidden></div>
- <div class="launch12">
- <section class="entry11" aria-labelledby="askTitle12">
- <div class="intro11"><h2 id="askTitle12">${t('Votre question','Your question')}</h2>
- ${bt('ideas',t('Exemples','Examples'),'lamp','seeIdeas','aria-expanded="false" aria-controls="ideas10"')}</div>
- <div class="startChatBox">${composer}</div></section>
- ${previewCase(t,bt,ic)}
- </div>
- <section class="direct12" aria-labelledby="directTitle12">
- <h2 id="directTitle12">${t('Accès directs','Quick tools')}</h2>
- <div class="fast11">
- ${tile('compare-files','compare',t('Comparer deux suivis','Compare snapshots'),t('Identifiez les dossiers rouverts, résolus ou absents.','Find cases that went missing, reopened or closed between two dates.'))}
- ${tile('dashboard','dashboard',t('Créer un tableau de bord','Create a dashboard'),t('Suivez les commandes par produit ou par région.','See order volumes by team, product or region.'))}
- ${tile('sim-tab:capacity','target',t('Planifier la charge de travail','Plan workload'),t('Calculez combien de tickets traiter par jour pour finir à temps.','Estimate how many tickets to handle each day to meet your deadline.'))}
- </div></section>
+ <section class="entry11" aria-labelledby="startTitle11"><div class="startChatBox">${composer}</div></section>
+ <section class="try13" aria-labelledby="tryTitle13">
+ <h2 id="tryTitle13">${t('Essayer un exemple','Try an example')}</h2>
+ <div>${sample(0,'dashboard',t('Analyser','Analyse'),t('Objectif atteint ?','Did we hit our target?'))}
+ ${sample(2,'target',t('Simuler','Simulate'),t('Peut-on finir à temps ?','Can we finish on time?'))}
+ ${sample(4,'checks',t('Agir','Act'),t('Que dire à l’équipe ?','What should I tell the team?'))}</div>
+ </section>
  <section id="recentProjects"></section>
  <section id="recentArea" hidden><div class="sectionTop"><h2>${t('Analyses récentes','Recent analyses')}</h2>${bt('log-open',t('Historique','History'),'history','small')}</div><div id="recentChats"></div></section>
  </div>`

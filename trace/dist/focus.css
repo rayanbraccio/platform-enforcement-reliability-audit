@@ -1,0 +1,168 @@
+/* One workspace, one primary action. */
+@media screen{
+ #main .desk11.focus13{max-width:836px;padding:clamp(54px,11vh,124px) 0 100px}
+ #main .focus13 .welcome12{text-align:center;margin:0 auto 30px}
+ #main .focus13 .welcome12 h1{font-size:clamp(2rem,3.55vw,2.95rem);letter-spacing:-.06em;line-height:1.13}
+ #main .focus13 .welcome12 p{max-width:57ch;margin:15px auto 0;text-wrap:balance;font-size:1.13rem;line-height:1.5}
+ #main .focus13 #drop.prompt11{padding:24px;border-radius:24px;box-shadow:0 12px 35px #322c710a,0 2px 6px #322c7106}
+ #main .focus13 #drop.prompt11:focus-within{border-color:var(--blue)}
+ #main .focus13 .prompt11 #prompt{min-height:84px;font-size:1.1rem;max-height:none;line-height:1.6}
+ #main .focus13 .prompt11 #prompt::placeholder{opacity:.88}
+ #main .focus13 .sourceHint12{font-size:.875rem}
+ #main .focus13 .entryBar11{justify-content:space-between;margin:0}
+ #main .focus13 .submit11{width:auto;padding:0;border:0;gap:12px}
+ #main .focus13 .submit11 button.primary{min-width:122px}
+ #main .focus13 .inputs11 button{background:var(--low)}
+ #main .focus13 .minor11{padding:14px 6px 0}
+ #main .try13{margin:36px 0 14px}
+ #main .try13 h2{color:var(--muted);font-size:.95rem;letter-spacing:-.019em;font-weight:500;line-height:1.5;margin:0 0 11px 3px}
+ .try13>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ #main .example13{display:flex;align-items:center;justify-content:flex-start;gap:11px;padding:16px 13px;border-radius:18px;text-align:left;white-space:normal;border:1px solid var(--line);background:var(--paper);font-weight:500;color:var(--ink);min-height:80px}
+ .example13 span{display:grid;gap:3px;min-width:0}
+ .example13 b{font-size:1rem}
+ .example13 small{color:var(--muted);font-size:.89rem;line-height:1.4;font-weight:400}
+ .example13 i{display:flex;flex:none;width:39px}
+ .example13 i svg{width:100%;height:auto}
+ @media(hover:hover) and (pointer:fine){#main .example13:enabled:hover{background:var(--paper);border-color:var(--blue)}}
+ @media(prefers-reduced-motion:no-preference){.example13 i{transition:transform .22s ease-out}.example13:hover i{transform:translateY(-2px) rotate(-6deg)}}
+ #main .focus13:has(#review13:not([hidden]),#paste,#attached:not(:empty)) .try13{display:none}
+ #main #drop:has(#review13:not([hidden])) :is(.submit11,.inputs11,.sourceHint12){display:none}
+ #main #drop:has(#review13:not([hidden]))+.minor11 #modeHint11{display:none}
+ #main #review13[hidden]{display:none}
+ #main #review13{display:grid;gap:12px;margin:9px 0 0;padding-top:18px;border-top:1px solid var(--line);min-width:0;scroll-margin-block:15px}
+ #main #review13>h2{font-size:1.16rem;margin:0;outline:none}
+ #main #review13 :is(label,p){margin:0;line-height:1.5;font-size:.95rem;overflow-wrap:anywhere;white-space:pre-wrap}
+ #main #review13 .dataReview{background:var(--low);padding:13px;border-radius:13px;min-width:0}
+ #main #review13 h3{font-size:.94rem;margin-bottom:4px}
+ #review13 img{max-width:100%;height:auto}
+ #main #review13 .end,#main #paste .end{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;margin:0}
+ #main #paste{margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+ #main #paste p{margin:0;font-size:.97rem}
+ #main #paste textarea{margin:13px 0;width:100%;min-height:116px}
+ #main .response .asked{white-space:normal;line-height:1.55;border:none;border-radius:15px;padding:14px 18px;font-weight:500}
+ #main .response .asked .dataReview{font-weight:400;padding:0}
+ #main .conversation .response .prose :is(p,h3){max-width:72ch;margin-right:auto}
+ #main .response .prose p:first-child{font-weight:600}
+ .quick13,.trial13>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+ .quick13{font-size:.9rem;color:var(--muted);margin:7px 0 0}
+ #main .quick13 button{font-size:.91rem;min-height:38px;padding:4px 3px;color:var(--blue)}
+ #main .quick13 [role=status]:empty{display:none}
+ .trial13{background:var(--low);border-radius:18px;margin-block:18px;padding:15px 18px;line-height:1.5}
+ .trial13>div{margin:8px 0}
+ #main .trial13 input{width:96px;font-size:1rem;padding:8px 10px}
+ #main .trial13 button{color:var(--blue)}
+ .trial13 output{font-size:.96rem}
+ #dialog .explain>h3:not(:first-child){padding-top:16px;border-top:1px solid var(--line);margin-top:22px}
+ #main .prompt11 #prompt{max-height:none}
+ [data-theme=dark] #main .focus13 #drop.prompt11{box-shadow:none;background:#000;border-color:#393939}
+ [data-theme=dark] #main .focus13 #drop.prompt11:focus-within{border-color:var(--blue)}
+}
+@media screen and (max-width:1000px){
+ #main .focus13 .welcome12 h1{font-size:clamp(1.9rem,4.6vw,2.58rem)}
+}
+@media screen and (max-width:770px){
+ #main .desk11.focus13{padding-top:clamp(28px,6vh,60px)}
+ #main .focus13 .welcome12{margin-bottom:20px}
+ #main .focus13 .welcome12 p{font-size:1rem;margin-top:11px}
+ #main .focus13 #drop.prompt11{padding:16px;border-radius:20px}
+ #main .focus13 .prompt11 #prompt{font-size:1rem;min-height:85px;line-height:1.5}
+ #main .focus13 .submit11{width:100%;padding-top:10px;border-top:1px solid var(--line);gap:5px}
+ #main .focus13 .minor11{padding:11px 2px 0;gap:7px}
+ #main .try13{margin-top:25px}
+ .try13>div{gap:7px}
+ #main .example13{gap:8px;padding:13px 10px}
+ .example13 i{width:32px}
+}
+@media screen and (max-width:620px){
+ #main .focus13 .welcome12{text-align:left}
+ #main .focus13 .welcome12 p{margin-inline:0;text-wrap:pretty}
+ #main .focus13 .welcome12 h1{font-size:clamp(1.8rem,7.5vw,2.15rem)}
+ #main .focus13 .welcome12 h1 span{display:block}
+ #main .focus13 .submit11 button.primary{min-width:0}
+ #main .try13 h2{font-size:.92rem;margin:0 0 6px}
+ .try13>div{display:block}
+ #main .example13{padding:10px 0 10px 1px;border-radius:0;gap:10px;width:100%;background:transparent;min-height:50px;border:none;border-bottom:1px solid var(--line)}
+ #main .example13 span{flex:auto;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+ .example13 b{font-size:.95rem}
+ .example13 small{font-size:.875rem}
+ #main .focus13 .inputs11{flex-wrap:wrap}
+ #main .response .replyTools{margin:10px 0 4px;gap:5px}
+ #main .replyTools .light{padding:8px 9px;font-size:.88rem}
+ #main .quick13{gap:3px 8px}
+ #main .quick13>span:first-child{display:none}
+ #main .review13 .end button{min-height:43px;padding-inline:11px}
+ #main #review13 .end{justify-content:space-between}
+ #main .trial13{padding:13px}
+}
+@media screen and (max-width:380px){
+ #main .focus13 #drop.prompt11{padding:13px}
+ .example13 i{width:26px}
+ #main .example13 span{display:grid;gap:1px}
+}
+
+/* The guide docks alongside the page on wide screens. */
+@media print{#coach13{display:none!important}}
+@media screen{
+ body{padding-bottom:80px}
+ #coach13{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(21px,env(safe-area-inset-bottom));z-index:8;color:var(--ink);font-size:.96rem;line-height:1.45;max-width:calc(100vw - 24px)}
+ #coach13 button{min-height:42px;font-size:.92rem;line-height:1.35;white-space:normal}
+ #coach13 .launch13{min-height:50px;display:inline-flex;align-items:center;gap:8px;color:white;background:#5045df;border:1px solid #ffffff36;border-radius:30px;padding:10px 18px 10px 13px;font-size:.96rem;box-shadow:0 6px 19px #4433b829}
+ #coach13 .launch13:hover{background:#4037ca}
+ #coach13 .panel13{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 40px #16164d1a;width:min(378px,100%);max-height:calc(100dvh - 44px);overflow:hidden}
+ #coach13.expanded13{width:378px}
+ #coach13 .top13{display:flex;align-items:center;gap:9px;padding:9px 14px 9px 21px;color:var(--blue);border-bottom:1px solid var(--line)}
+ #coach13 .top13 strong{font-size:1.02rem;letter-spacing:-.03em;color:var(--ink)}
+ #coach13 .top13 button{padding:9px;min-width:42px;margin-left:auto;border-radius:50%;background:var(--low)}
+ #coach13 .body13{padding:18px 20px;overflow:auto;overscroll-behavior:contain}
+ #coach13 h2,#coach13 h3{margin:0 0 7px;font-size:1.14rem;line-height:1.32;letter-spacing:-.032em}
+ #coach13 p{margin:0 0 12px;line-height:1.48;font-size:.95rem;overflow-wrap:anywhere;white-space:pre-wrap}
+ #coach13 .suggest13,#coach13 .user13{background:var(--pale);color:var(--blue);text-align:left;border-radius:15px;padding:11px 14px;width:100%;margin-bottom:13px;font-weight:600}
+ #coach13 .user13{font-weight:500;font-size:.89rem}
+ #coach13 ol{display:grid;list-style:none;padding:0;gap:10px;margin:15px 0}
+ #coach13 li{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;font-size:.92rem;line-height:1.45}
+ #coach13 li span{background:var(--low);border-radius:50%;color:var(--muted);font-size:.82rem;display:grid;place-items:center;min-height:24px;font-weight:600}
+ #coach13 li[aria-current] span{background:#5045df;color:#fff}
+ #coach13 li.past13 span{color:var(--green)}
+ #coach13 .steps13>button{width:100%;justify-content:center}
+ #coach13 .finish13,#coach13 .restart13{color:var(--blue);font-size:.9rem}
+ #coach13 form{display:grid;gap:10px;margin:4px 0 0}
+ #coach13 textarea{width:100%;line-height:1.45;min-height:76px;font-size:1rem;padding:11px 13px;border-radius:14px;resize:vertical;color:var(--ink);background:var(--paper)}
+ #coach13 .ask13{display:flex;gap:8px;flex-wrap:wrap}
+ #coach13 .ask13 button{flex:auto;padding-inline:11px}
+ #coach13 .private13{font-size:.82rem;color:var(--muted);margin:0}
+ #coach13 .warn13{font-size:.9rem;color:var(--muted)}
+ #coach13 .answer13{border-left:2px solid var(--blue);padding-left:12px}
+ #coach13 .restart13{width:100%;margin:12px auto -6px;border-radius:0;border-top:1px solid var(--line)}
+ @media(prefers-reduced-motion:no-preference){#coach13 .launch13:hover svg{transform:rotate(-9deg)}#coach13 .launch13 svg{transition:transform .19s ease}}
+}
+@media screen and (min-width:1270px){
+ body.guided13{padding-right:398px}
+ body.guided13 #main .focus13 .welcome12 h1{font-size:clamp(2rem,2.85vw,2.65rem)}
+ body.guided13 .try13>div{gap:9px}
+ body.guided13 #main .example13{gap:7px;padding:12px 9px}
+ body.guided13 .example13 i{width:30px}
+ body.guided13 #main .focus13 .entryBar11{gap:8px}
+ body.guided13 #coach13.expanded13{top:14px;bottom:14px;right:14px}
+ body.guided13 #coach13 .panel13{height:100%;max-height:100%;box-shadow:none}
+}
+@media screen and (max-width:720px){
+ #coach13{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+ #coach13 .panel13{max-height:calc(100dvh - 30px - env(safe-area-inset-bottom))}
+ #coach13 .body13{padding:15px}
+ #coach13 .launch13{min-height:48px;padding:9px 12px;gap:6px;font-size:.89rem}
+ #coach13 .launch13 svg{width:24px}
+ #coach13 .top13{padding-block:6px}
+ body:has(#main :is(input,textarea):focus) #coach13:not(.expanded13){display:none}
+}
+
+#coach13 .refine13{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px}
+#coach13 .refine13 button{color:var(--blue);font-size:.84rem;padding:4px 1px}
+#coach13 .after13{border-radius:11px;background:var(--low);padding:10px;font-size:.92rem}
+@media screen and (max-width:720px){
+ #coach13.expanded13{width:min(378px,calc(100% - 24px))}
+ #coach13:not(.expanded13) .launch13{min-width:46px;padding:8px 11px;gap:4px}
+ #coach13 .launch13 span{font-size:.8rem}
+ #coach13:not(.expanded13) .launch13 svg{width:21px}
+}
+#main #drop #offer13{align-self:flex-start;border-radius:12px;padding:8px 11px;color:var(--blue);background:var(--pale);margin-bottom:10px;font-size:.92rem;text-align:left;white-space:normal}
+#main #drop:has(#review13:not([hidden])) #offer13{display:none}

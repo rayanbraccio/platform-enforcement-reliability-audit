@@ -1,20 +1,26 @@
-# Trace · Data analysis and team follow-up
+# Trace · From operational data to an action plan
 
 **[Open Trace in English](https://trace.nurturingravioli64.chatgpt.site/?lang=en) · [Ouvrir Trace en français](https://trace.nurturingravioli64.chatgpt.site/?lang=fr)**
 
-Trace helps teams identify overdue tickets, check which cases disappeared between reports and share a summary in PDF or Excel. Ask a question with just a few figures, paste rows from a spreadsheet, or attach a screenshot. Core analysis works without an account.
+Trace helps teams check their figures, test a decision and share an action plan. Bring a question, a screenshot or a table. The on-device tools work without an account.
 
-## Trace 12 · Get started
+## Trace 13 · Get started
 
 [Check a resolution target](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=decision) · [Search help](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=help) · [Watch the eight tutorials](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=all)
 
-Try **Examples** and select the question about 120 tickets. Choose **On device**, then **Analyse**. With 30 tickets handled and 20 arriving daily, it takes 12 days to clear the queue at a steady pace.
+Choose **Simulate** under the question box, then **Analyse**. With 120 pending tickets, 20 new tickets and 30 handled each day, 70 would remain after five days. Increase the pace to 45 in the answer and check the new daily buffer. The forecast assumes steady daily flows. **Use these figures** prepares a new question. It does not change the original report.
 
-For your own analysis, start with a question or attach a source. Choose **Standard AI**, **In-depth AI** or **On device**, then **Analyse**. Find the full catalogue in [All tools](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=toolbox).
+**AI guide** at the bottom right can help you choose from 13 paths. Try “I want to optimise a process”, then **Open tool**. You can refine the task to focus on errors or deadlines. The guide recognises when a supported screen, input or result is present. It only marks a problem solved when you say so. The tab remembers the tool and step. **Guide me** works locally. **Ask AI** sends the typed guide question and step instructions to Gemma 4 via Cloudflare, excluding other field values, files and chat history.
+
+**Decision review** asks GPT-OSS 120B to test assumptions, raise an objection and say what evidence would change a recommendation. For recognised workload deadlines, Trace computes the last feasible and first infeasible pace. The AI selects a risk to investigate and can supply a qualitative question. If the risk selection is unusable, Trace labels the fallback advice. Review the content before sending. Download an answer directly as PDF, Excel, Word or PowerPoint, or open **Export answer** to customise the report.
+
+For your own analysis, start with a question or attach a source. Choose **Standard AI**, **In-depth AI**, **Decision review** or **On device**, then **Analyse**. Find the full catalogue in [All tools](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=toolbox).
 
 **Can we confirm 80% of cases were resolved?** The example starts with 100 open cases. A later report shows 78 resolutions among 95 records. Five cases are missing. The confirmed rate is 78%, and the upper bound is 83%. Try marking two of the missing cases as resolved and watch the verdict change. These assumptions stay separate from your work.
 
-For your own data, choose **Compare snapshots** and paste or import the two tables, oldest first. Check how the statuses are mapped. Set a target and open the uncertain cases to see which IDs need follow-up. The report includes the target and the verdict. The dashboard also accepts pasted tables. Import from the home page to check for blank cells, repeated rows and ambiguous headers. The local check shows its coverage when a large table is only partially inspected.
+For your own data, choose **All tools → Compare snapshots** and paste or import the two tables, oldest first. Check how the statuses are mapped. Set a target and open the uncertain cases to see which IDs need follow-up. The report includes the target and the verdict. The dashboard also accepts pasted tables. Import from the home page to check for blank cells, repeated rows and ambiguous headers. The local check shows its coverage when a large table is only partially inspected.
+
+In the comparison, set a target. Trace shows how many cases would need to be confirmed as resolved or still open to settle the question. Moving the slider changes only the simulation. The observed result, AI summary and exports keep the actual counts.
 
 Eight short videos use real screen captures of the French app. Follow along in either language, jump to any step, or read the steps without playing the video. The task pages keep the navigation in view. The optional dark theme uses black backgrounds. Search the bilingual help centre for terms like screenshot, Excel, Airtable or backup.
 
@@ -88,6 +94,7 @@ IDs retain leading zeroes when stored as text. Matching is case-sensitive and tr
 | On-device analysis | Supported calculations, deadlines and workload | Your browser |
 | Standard AI | Open questions, summaries, actions and visual interpretation | Gemma 4 on Cloudflare Workers AI |
 | In-depth AI | A closer review of text, figures or corrected transcripts | GPT-OSS 120B on the same Cloudflare account, text only, higher quota usage |
+| Decision review | Challenge assumptions and find evidence that would change the decision | GPT-OSS 120B, text only |
 
 **Try a calculation without a file.** Paste either example, choose **On device** and select **Analyse**.
 
@@ -122,6 +129,8 @@ The [rule engine](dist/engine.mjs) runs locally. A [bilingual classifier](traini
 
 ## Reproduce the checks
 
+The [20 bilingual synthetic cases](tests/analyst-eval.mjs) cover local arithmetic and clarification behaviour. They do not measure language model quality, live performance or competitors.
+
 From the `trace/` directory, use Node.js 20+, curl and Python 3. Run the four fetch commands once to retrieve verified dependencies. The hosted app already includes them. Use a virtual environment for the font and document validation tools.
 
 ```sh
@@ -131,6 +140,7 @@ node fetch-pdfjs.mjs
 node fetch-pdf.mjs
 node fetch-pptx.mjs
 node --test tests/*.test.mjs
+node tests/analyst-eval.mjs --details
 node tests/report-pdf.mjs /tmp/trace-pdf
 python3 tests/check-pdf.py /tmp/trace-pdf
 python3 tests/check_excel.py
@@ -150,19 +160,23 @@ See [OCR credits](dist/vendor/ocr/NOTICE.txt). The [training notes](training/REA
 
 ## En français
 
-### Trace 12 · Première utilisation
+### Trace 13 · Première utilisation
 
 [Vérifier un objectif de résolution](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=decision) · [Aide et exemples](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=help) · [Huit tutoriels vidéo](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=all)
 
-Trace aide les équipes à repérer les retards, à retrouver les dossiers absents d’un suivi et à partager un bilan en PDF ou en Excel.
+Trace aide les équipes à vérifier leurs chiffres, à tester une décision et à partager un plan d’action. Commencez par une question, un tableau ou une capture. Les outils locaux fonctionnent sans compte.
 
-Pour un premier essai, ouvrez **Exemples** et sélectionnez la question sur les 120 tickets. Choisissez **En local**, puis **Analyser**. Avec 30 tickets traités et 20 reçus par jour, le retard se résorbe en 12 jours à rythme constant.
+Choisissez **Simuler** dans les exemples de l’accueil, puis **Analyser**. Sur 120 tickets en attente, avec 20 arrivées et 30 traitements par jour, il en resterait 70 après cinq jours. Passez à 45 traitements par jour sous la réponse pour tester la marge. Le calcul suppose des rythmes constants. **Reprendre ces chiffres** prépare une nouvelle question sans modifier le résultat initial.
 
-Pour analyser votre situation, posez une question ou joignez un fichier. Choisissez **IA standard**, **IA approfondie** ou **En local**, puis **Analyser**. Retrouvez les autres fonctions dans [Tous les outils](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=toolbox).
+Le **Guide IA**, en bas à droite, accompagne 13 parcours. Essayez « Je veux optimiser un processus », puis choisissez **Ouvrir l’outil**. Vous pouvez aussi préciser que vous voulez réduire les erreurs ou revoir les délais. Le guide repère les étapes visibles dans Trace. Vous seul confirmez que le problème est résolu. L’onglet retient l’outil et le numéro d’étape. **Me guider** fonctionne en local. **Demander à l’IA** transmet la question du guide et l’étape à Gemma 4 sur Cloudflare, sans les autres champs, les fichiers ni l’historique.
+
+**Contre-analyse** demande à GPT-OSS 120B d’identifier les hypothèses, une objection et la preuve qui pourrait faire changer la décision. Quand Trace reconnaît les volumes et le délai, le calcul local distingue le seuil acceptable de la première cadence insuffisante. L’IA choisit un risque à examiner et peut proposer une question qualitative. Si ce choix est inutilisable, Trace signale le recours au conseil local. Vérifiez le contenu avant envoi. Sous la réponse, téléchargez directement le PDF, le classeur Excel, le document Word ou la présentation PowerPoint. **Exporter la réponse** donne accès aux réglages avancés.
+
+Pour analyser votre situation, posez une question ou joignez un fichier. Choisissez **IA standard**, **IA approfondie**, **Contre-analyse** ou **En local**, puis **Analyser**. Retrouvez les autres fonctions dans [Tous les outils](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=toolbox).
 
 **Peut-on confirmer que 80 % des dossiers ont été résolus ?** Sur 100 dossiers ouverts au départ, 95 figurent dans le dernier relevé et 78 sont résolus. Il en manque cinq. Le taux de résolution est donc compris entre 78 % et 83 %. Dans l’exemple fictif, marquez deux des dossiers absents comme résolus pour voir le verdict changer. Vos propres données restent séparées.
 
-Pour vos fichiers, choisissez **Comparer deux suivis**. Collez ou importez les deux tableaux du plus ancien au plus récent, puis vérifiez le sens des statuts. Modifiez l’objectif et affichez les dossiers à vérifier. L’objectif et le verdict sont repris dans le rapport. Le tableau de bord accepte aussi les données collées. Depuis l’accueil, l’import signale les cellules vides, les lignes répétées et les titres ambigus. Pour les gros tableaux, le nombre de lignes vérifiées est indiqué si le contrôle est partiel.
+Pour vos fichiers, choisissez **Tous les outils → Comparer deux suivis**. Collez ou importez les deux tableaux du plus ancien au plus récent, puis vérifiez le sens des statuts. Modifiez l’objectif et affichez les dossiers à vérifier. L’objectif et le verdict sont repris dans le rapport. Le tableau de bord accepte aussi les données collées. Depuis l’accueil, l’import signale les cellules vides, les lignes répétées et les titres ambigus. Pour les gros tableaux, le nombre de lignes vérifiées est indiqué si le contrôle est partiel.
 
 Les fiches d’aide expliquent chaque geste. Les huit vidéos utilisent des captures de la vraie interface en français. Cliquez sur une étape pour revoir le passage ou suivez les consignes écrites sans lancer la vidéo. Les écrans de travail gardent le menu à portée de main. Le thème sombre utilise un fond noir.
 
@@ -171,6 +185,8 @@ Ouvrez [Compte et sauvegardes](https://trace.nurturingravioli64.chatgpt.site/?la
 [Confidentialité](https://trace.nurturingravioli64.chatgpt.site/privacy.html) · [Conditions d’utilisation](https://trace.nurturingravioli64.chatgpt.site/terms.html)
 
 **Aucun fichier n’est obligatoire.** Décrivez la situation, puis choisissez le traitement adapté.
+
+La comparaison précise combien de dossiers doivent être confirmés résolus ou encore ouverts pour trancher. Le curseur modifie uniquement le scénario. Les exports et la synthèse IA conservent les chiffres observés.
 
 ### Vérifier le résultat d’une action
 

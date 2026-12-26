@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {shell} from '../dist/surface.mjs'
+import {shell,previewCase} from '../dist/surface.mjs'
 import {catalogue,matches} from '../dist/toolbox.mjs'
 import {decisionResult} from '../dist/decision.mjs'
 
@@ -8,30 +8,31 @@ const fr=(a,b)=>a,en=(a,b)=>b
 const bt=(key,content,icon,cls)=>`<button data-action="${key}" class="${cls}">${content}</button>`
 const entry=t=>shell({t,bt,ic:()=>'',composer:'<textarea></textarea>'})
 
-test('One input area and three shortcuts in each language, all present in the tool catalogue',()=>{
+test('One composer and three inline sample questions in each language, with a full separate catalogue',()=>{
  for(const t of [fr,en]){
   const home=entry(t)
   assert.equal(home.match(/<textarea>/g).length,1)
   assert.equal(home.match(/<h1 /g).length,1)
   assert.doesNotMatch(home,/quiz|miniPop|data-action="practice"/i)
-  const shortcuts=Array.from(home.matchAll(/data-action="([^"]+)" class="shortcut11/g),m=>m[1])
-  assert.deepEqual(shortcuts,['compare-files','dashboard','sim-tab:capacity'])
+  const shortcuts=Array.from(home.matchAll(/data-action="([^"]+)" class="example13/g),m=>m[1])
+  assert.deepEqual(shortcuts,['example:0','example:2','example:4'])
+  assert.doesNotMatch(home,/caseArt11|<dialog|class="shortcut11/)
   const actions=catalogue(t).flatMap(([,items])=>items.map(([a])=>a))
   assert.equal(new Set(actions).size,actions.length)
-  for(const a of [...shortcuts,'decision','paste','upload'])assert.ok(actions.includes(a))
+  for(const a of ['compare-files','dashboard','sim-tab:capacity','decision','paste','upload'])assert.ok(actions.includes(a))
  }
- assert.match(entry(fr),/Repérez les dossiers à traiter/)
- assert.match(entry(en),/See which cases/)
+ assert.match(entry(fr),/De vos données à/)
+ assert.match(entry(en),/Turn your data into/)
 })
 
-test('Visitors can see the purpose, example finding and output formats before entering any data',()=>{
+test('The purpose and three examples are visible without secondary windows',()=>{
  for (const [t,problem,outcome,cta] of [
-  [fr,'retards et les dossiers manquants','78 résolutions','Voir les 5 dossiers'],
-  [en,'overdue and missing cases','78 resolutions','Review the 5 cases']
+  [fr,'vérifier vos chiffres','Peut-on finir à temps','Que dire à l’équipe'],
+  [en,'check your figures','Can we finish on time','What should I tell the team']
  ]){
   const home=entry(t),lead=home.split('<textarea>')[0]
   assert.ok(lead.includes(problem))
-  assert.match(lead,/PDF.*Excel/)
+  assert.match(lead,/plan d’action|action plan/)
   assert.ok(home.includes(outcome))
   assert.ok(home.includes(cta))
   assert.equal((home.match(/<small>.+?<\/small>/g)||[]).length,3)
@@ -41,7 +42,7 @@ test('Visitors can see the purpose, example finding and output formats before en
 test('Case preview counts match the observed data before user assumptions',()=>{
  const initial=decisionResult()
  for(const t of [fr,en]){
-  const home=entry(t).split('<figure class="caseArt11">')[1].split('</figure>')[0]
+  const home=previewCase(t,bt,()=>'').split('<figure class="caseArt11">')[1].split('</figure>')[0]
   assert.equal(home.match(/<rect /g).length,initial.total)
   for(const [cls,n] of [['done',initial.closed],['open',initial.open],['missing',initial.unknown]]){
    assert.equal(home.split('<rect ').slice(1).filter(cell=>cell.split('/>')[0].includes('class="'+cls+'"')).length,n)

@@ -18,6 +18,36 @@ export function tools({document:editDocument,saveReport,t,lang,esc,ic,bt,opt,mod
  const err=()=>'<div id="toolError" class="issue" role="alert"></div>'
  const error=s=>{const el=$('#toolError');if(el){el.textContent=s;el.scrollIntoView({block:'nearest'})}}
  const brand=()=>`<a href="${url(lang())}" rel="noopener noreferrer" target="_blank" style="color:var(--blue);font-weight:700">${t('Exporté avec Trace','Exported with Trace')} ↗</a>`
+ async function reportFile(format,r,options){
+  let blob
+  switch(format){
+   case 'pdf':blob=await (await import('./report-pdf.mjs')).pdf(r);break
+   case 'xlsx':blob=await (await import('./excel.mjs')).excel(r,options);break
+   case 'docx':blob=new Blob([(await import('./word.mjs')).buildWord(r)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});break
+   case 'pptx':blob=await (await import('./slides.mjs')).slides(r);break
+   default:throw Error('format')
+  }
+  if(!blob?.size)throw Error('empty')
+  const title=r.title.replace(/[^\p{L}\d-]+/gu,'-').replace(/^-|-$/g,'').slice(0,65)
+  return {blob,name:'Trace-'+title+'-'+r.created.slice(0,10)+'.'+format}
+ }
+ async function quickExport(items,format,buttonEl){
+  if(!buttonEl?.isConnected||buttonEl.disabled)return
+  const area=buttonEl.closest('.quick13'),status=area?.querySelector('[role=status]')
+  if(!status||area.ariaBusy==='true')return
+  const current=()=>area.isConnected&&buttonEl.closest('.quick13')===area&&status.isConnected
+  area.ariaBusy='true';buttonEl.disabled=true
+  status.textContent=t('Préparation…','Preparing…')
+  try{
+   if(!items?.length)throw Error('empty')
+   const {blob,name}=await reportFile(format,chatReport(items,lang()))
+   if(!current())return
+   saveFile(blob,name)
+   status.textContent=t('Fichier prêt. Consultez vos téléchargements.','File ready. Check your downloads.')
+  }catch{
+   if(current())status.textContent=t('Création du fichier impossible. Réessayez ou choisissez un autre format.','Could not create the file. Try again or choose another format.')
+  }finally{buttonEl.disabled=false;area.ariaBusy='false'}
+ }
  async function download(el,format,r,options){
   const area=el.closest('.studio')
   if(area.ariaBusy==='true')return
@@ -25,12 +55,9 @@ export function tools({document:editDocument,saveReport,t,lang,esc,ic,bt,opt,mod
   area.ariaBusy='true';el.disabled=true;el.innerHTML='<i class="spin"></i> '+t('Préparation…','Preparing…')
   $('#toolError').textContent=''
   try{
-   const fn=format==='docx'?async r=>new Blob([(await import('./word.mjs')).buildWord(r)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}):format==='pdf'?(await import('./report-pdf.mjs')).pdf:format==='xlsx'?(await import('./excel.mjs')).excel:(await import('./slides.mjs')).slides
-   const blob=await fn(r,options)
-   if(!blob?.size)throw Error('empty')
-   const name=r.title.replace(/[^\p{L}\d-]+/gu,'-').replace(/^-|-$/g,'').slice(0,65)
+   const {blob,name}=await reportFile(format,r,options)
    if(area.isConnected&&document.getElementById('dialog').open){
-    saveFile(blob,'Trace-'+name+'-'+r.created.slice(0,10)+'.'+format)
+    saveFile(blob,name)
     area.querySelector('[role=status]').textContent=t('Fichier prêt. Consultez vos téléchargements.','File ready. Check your downloads.')
    }
   }catch(e){if(area.isConnected)error(t('Création impossible. Réduisez la sélection ou réessayez avec un navigateur récent.','Unable to generate. Reduce the selection or retry in a current browser.')+' '+String(e.message).slice(0,140))}
@@ -254,6 +281,6 @@ export function tools({document:editDocument,saveReport,t,lang,esc,ic,bt,opt,mod
   }
   controls()
  }
- return {templates,brand,exportReport,dashboardUI,saveChat:items=>saveReport(chatReport(items,lang())),chat:(items,whole)=>exportReport(chatReport(items,lang()),null,whole),
+ return {templates,brand,quickExport,exportReport,dashboardUI,saveChat:items=>saveReport(chatReport(items,lang())),chat:(items,whole)=>exportReport(chatReport(items,lang()),null,whole),
   request:(text,proceed)=>{const spec=templateRequest(text,lang());if(!spec)return false;templates(spec,proceed);return true}}
 }
