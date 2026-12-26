@@ -6,7 +6,7 @@ Les analyses locales et les fichiers chiffrés .trace fonctionnent sans compte. 
 
 1. Utilisez un projet Supabase dédié à Trace. Désactivez les comptes anonymes et les fournisseurs inutilisés. Demandez la confirmation de l’adresse ou du numéro. Définissez l’URL du site sur `https://trace.nurturingravioli64.chatgpt.site/`.
 2. Dans **Authentication → URL Configuration**, ajoutez précisément `https://trace.nurturingravioli64.chatgpt.site/?account=1&trace_login=google` à la liste des redirections si Google est activé. Aucun joker.
-3. Configurez chaque méthode sélectionnée avant de l’afficher. Les pages officielles ci-dessous détaillent les paramètres côté fournisseur.
+3. Configurez chaque méthode sélectionnée avant de l’activer. Les pages officielles ci-dessous détaillent les paramètres côté fournisseur.
 
 | Méthode | Mise en service |
 | --- | --- |
@@ -22,11 +22,11 @@ Dans les réglages du site, renseignez uniquement les trois valeurs suivantes. L
 | `TRACE_AUTH_PUBLISHABLE_KEY` | Clé publique commençant par `sb_publishable_`. Ne jamais utiliser une clé secrète ou service_role. |
 | `TRACE_AUTH_METHODS` | Liste séparée par des virgules. Par exemple `email,google`. Ajoutez `phone` uniquement après avoir configuré les SMS. |
 
-La liste sert à afficher les options. Désactivez toute méthode indésirable chez Supabase, y compris les inscriptions que vous ne souhaitez pas accepter. Configurez des limites d’envoi et des alertes avant d’ouvrir les inscriptions. Le formulaire ne prend actuellement pas en charge les défis CAPTCHA. Ne journalisez ni l’en-tête `X-Trace-Access` ni les paramètres de retour.
+Les options restent visibles dans Connexions et Compte et sauvegardes. Seules les méthodes configurées et présentes dans la liste deviennent cliquables. Désactivez toute méthode indésirable chez Supabase, y compris les inscriptions que vous ne souhaitez pas accepter. Configurez des limites d’envoi et des alertes avant d’ouvrir les inscriptions. Le formulaire ne prend actuellement pas en charge les défis CAPTCHA. Ne journalisez ni l’en-tête `X-Trace-Access` ni les paramètres de retour.
 
 ## Vérification de bout en bout
 
-1. Déconnectez le compte ChatGPT et ouvrez [Compte et sauvegardes](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&account=1). Les choix dont la configuration est vide restent masqués.
+1. Déconnectez le compte ChatGPT et ouvrez [Compte et sauvegardes](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&account=1). Les choix dont la configuration est vide restent visibles et sont signalés comme indisponibles. Vérifiez aussi [Connexions](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=connections).
 2. Utilisez un compte de test autorisé et des données fictives. Pour Google, enregistrez d’abord les changements, car la page est rechargée. Le code court e-mail ou SMS se saisit sur le site.
 3. Sauvegardez, déconnectez-vous puis restaurez dans un autre navigateur avec le même compte et la même phrase secrète. Vérifiez qu’un autre utilisateur ne voit pas la copie, que la sauvegarde ChatGPT est inchangée et qu’un code expiré est refusé.
 4. Supprimez la copie de test depuis le compte concerné. Supprimer la copie ne supprime pas l’identité du fournisseur. Pour une demande de suppression de compte, traitez la sauvegarde et l’identité avant de désactiver le projet.

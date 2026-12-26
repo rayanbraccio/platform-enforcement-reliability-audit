@@ -40,7 +40,8 @@ export function connections(ctx){
  function render(){
   $('#main').innerHTML=`<div class="hub startConnect">
   <h1>${t('Connexions','Connections')}</h1>
-  <p class="intro">${t('Prévisualisez vos données en lecture seule, puis choisissez ce que vous voulez analyser.','Preview your data in read-only mode, then choose what to analyse.')}</p>
+  <section id="traceAccess"></section>
+  <div class="sourcesHeading"><h2>${t('Importer mes données','Import my data')}</h2><p>${t('Vérifiez l’aperçu avant l’import. Trace ne modifie aucune source.','Check the preview before importing. Trace leaves the source unchanged.')}</p></div>
   <section id="savedSources" hidden></section><div id="oauthNotice" role="status"></div>
   <section class="providerGrid" aria-label="${t('Sources disponibles','Available sources')}">${providers().map(([key,title,desc])=>`<article class="sourceCard source-${key}">
    ${providerArt(key)}
@@ -51,11 +52,11 @@ export function connections(ctx){
    <h2>${t('Tableau confidentiel ?','Working with private data?')}</h2>
    <p>${t('Analysez un fichier Excel ou CSV sur cet appareil sans le publier sur le Web.','Analyse an Excel or CSV file on this device without publishing it on the web.')}</p></div>
    ${bt('upload',t('Importer un fichier privé','Import a private file'),'upload','light')}</div>
-  <details class="sourceSafety"><summary>${t('Où sont conservés mes accès ?','Where are my credentials stored?')}</summary>
+  <section class="sourceSafety"><h3>${t('Où sont conservés mes accès ?','Where are my credentials stored?')}</h3>
    <p>${t('Par défaut, un jeton de lecture est temporaire. Si vous mémorisez une source, Trace conserve sa référence et chiffre le jeton saisi dans ce navigateur. Ces accès sont exclus des sauvegardes.','Read tokens are temporary by default. If you save a source, Trace keeps its reference and encrypts the token you entered in this browser. Backups exclude these credentials.')}</p>
    <p>${t('Évitez les profils partagés. Pour couper l’accès, retirez la source ici, puis révoquez l’autorisation chez le fournisseur. Les relevés déjà enregistrés restent dans vos projets.','Avoid shared browser profiles. To end access, remove the source here and revoke permission with your provider. Your existing snapshots stay in your projects.')}</p>
-  </details></div>`
-  refreshSaved();providersUI()
+  </section></div>`
+  ctx.access?.($('#traceAccess'));refreshSaved();providersUI()
  }
  async function providersUI(){
   const main=$('.startConnect')

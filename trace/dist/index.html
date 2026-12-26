@@ -6,6 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Analysez vos données, suivez les dossiers récurrents et partagez un plan d’action avec votre équipe.">
 <meta name="theme-color" content="#ffffff">
+<script>try{const theme=localStorage.getItem('trace.theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=theme;document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#000000':'#ffffff'}catch{}</script>
 <link rel="manifest" href="trace.webmanifest">
 <title>Trace · Espace de travail</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -31,6 +32,8 @@
 <link rel="stylesheet" href="learning.css">
 <link rel="stylesheet" href="practice.css">
 <link rel="stylesheet" href="backup-login.css">
+<link rel="stylesheet" href="flow.css">
+<link rel="stylesheet" href="black.css">
 <link rel="modulepreload" href="app.mjs">
 <script type="module">
 const main=document.getElementById('main')

@@ -7,7 +7,7 @@ let access=null,callbackFailed=false,generation=0
 
 async function options(){
  const res=await fetch('/api/backup-options',{...noStore,mode:'same-origin',credentials:'same-origin',signal:AbortSignal.timeout(6000)})
- if(!res.ok)return null
+ if(!res.ok)throw Error('offline')
  const {url,key,methods}=await res.json()
  if(typeof url!=='string'||!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url)||
     typeof key!=='string'||!/^sb_publishable_[A-Za-z0-9_-]{20,128}$/.test(key)||!Array.isArray(methods))return null
@@ -22,13 +22,13 @@ async function post(config,path,body,bearer){
  if(!response.ok)throw Error(response.status===429?'limited':response.status>=500?'offline':'rejected')
  return response
 }
-function accept(config,{access_token,expires_in,expires_at},run){
+function accept(config,{access_token,expires_in,expires_at},run,method){
  if(run!==generation||typeof access_token!=='string'||access_token.length>8192||
    !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(access_token))throw Error('rejected')
  // Bound local use to one hour even if a provider is configured for longer.
  const until=Math.min(Date.now()+1000*Math.min(3600,Number(expires_in)),expires_at==null?Infinity:1000*Number(expires_at))
  if(!Number.isFinite(until)||until<=Date.now())throw Error('expired')
- access={config,token:access_token,until}
+ access={config,token:access_token,until,method}
 }
 export function getBackupToken(){
  if(access&&access.until<=Date.now())access=null
@@ -75,40 +75,72 @@ export async function startBackupLogin(){
   const config=await options()
   if(config?.url!==issuer||!config?.methods.includes('google'))throw Error('disabled')
   const res=await post(config,'token?grant_type=pkce',{auth_code:codes[0],code_verifier:verifier})
-  accept(config,await res.json(),run)
+  accept(config,await res.json(),run,'google')
   callbackFailed=false
  }catch{callbackFailed=true}
 }
 
-export async function mountBackupLogin(root,{t,esc,googleIcon},refresh){
- if(!root?.isConnected||getBackupToken())return
- const config=await options().catch(()=>null)
- if(!config||!root.isConnected||getBackupToken())return
+// Keep unavailable methods visible as information, never as inert actions.
+// Account identity and option availability are separate checks. An untrusted
+// configuration must never make a credential form or redirect reachable.
+export async function mountBackupLogin(root,{t,esc,googleIcon,chatIcon,compact=false,account=null,offline=false},refresh){
+ if(!root?.isConnected)return
+ let unavailable=offline
+ const config=offline?null:await options().catch(()=>{unavailable=true;return null})
+ if(!root.isConnected)return
  const host=document.createElement('div')
  host.className='backupLogin'
  root.append(host)
- const label={google:t('Continuer avec Google','Continue with Google'),email:t('Code par e-mail','Email code'),phone:t('Code par SMS','Text message code')}
+ const linked=account?.signedIn,source=linked?(account.via==='supabase'?access?.method:'chatgpt'):''
+ const label={chatgpt:'ChatGPT',google:'Google',email:t('E-mail','Email'),phone:t('Téléphone · SMS','Phone · SMS')}
+ const action={chatgpt:t('Se connecter','Sign in'),google:t('Continuer avec Google','Continue with Google'),email:t('Code par e-mail','Email code'),phone:t('Code par SMS','SMS code')}
+ const icon=name=>{
+  const src=name==='google'?googleIcon:name==='chatgpt'?chatIcon:null
+  if(src)return '<img alt="" width="24" height="24" src="'+esc(src)+'">'
+  const path=name==='phone'?'M8 2.5h8q2 0 2 2v15q0 2-2 2H8q-2 0-2-2v-15q0-2 2-2ZM10 5h4M11 18.5h2':'M4 5h16q1 0 1 1v12q0 1-1 1H4q-1 0-1-1V6q0-1 1-1ZM3 6l9 7 9-7'
+  return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'
+ }
+ const mark='<svg aria-hidden="true" class="icon blArrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>'
+ function card(m){
+  const on=source===m,enabled=m==='chatgpt'?!offline:config?.methods.includes(m)
+  const usable=enabled&&!linked&&!getBackupToken()
+  const status=on?t('Connecté','Signed in'):!enabled?(unavailable?t('Indisponible','Unavailable'):t('Non activé','Not enabled')):linked?t('Autre accès','Other method'):action[m]
+  const content='<span class="blMark">'+icon(m)+'</span><span class="blText"><strong>'+label[m]+'</strong><small>'+status+'</small></span>'
+  const attrs='class="blTile" data-method="'+m+'"'
+  if(!usable)return '<div '+attrs+' data-state="'+(on?'active':'inactive')+'">'+content+'</div>'
+  if(m==='chatgpt')return '<a '+attrs+' aria-label="'+t('Se connecter avec ChatGPT','Sign in with ChatGPT')+'" href="/signin-with-chatgpt?return_to='+encodeURIComponent(compact?'/?view=connections':'/?account=1')+'" target="_top">'+content+mark+'</a>'
+  return '<button '+attrs+' type="button" aria-label="'+action[m]+'" data-way="'+m+'">'+content+mark+'</button>'
+ }
  const warning=t('La connexion a échoué. Recommencez depuis cet onglet.','Sign-in failed. Try again from this tab.')
  const failure=(e,verify=false)=>e.message==='limited'?t('Trop de tentatives. Patientez avant de réessayer.','Too many attempts. Wait before trying again.'):
   e.message==='rejected'&&verify?t('Code refusé ou expiré. Vérifiez le dernier code reçu ou demandez-en un autre.','Code rejected or expired. Check your latest code or request a new one.'):
   t('Connexion impossible. Vérifiez vos informations et votre réseau, puis réessayez.','Unable to sign in. Check your details and connection, then try again.')
  const alert=msg=>{host.querySelector('[role=alert]').textContent=msg}
  function pick(focus=false){
-  host.innerHTML='<div class="blRule">'+t('Autres accès aux sauvegardes','Other ways to access backups')+'</div>'+
-   (config.methods.includes('google')?'<p>'+t('Google ouvre une nouvelle page. Enregistrez d’abord votre travail en cours.','Google opens a new page. Save any work in progress first.')+'</p>':'')+
-   config.methods.map(m=>'<button class="light" type="button" data-way="'+m+'">'+
-    (m==='google'&&googleIcon?'<img width="20" height="20" alt="" src="'+esc(googleIcon)+'">':'')+label[m]+'</button>').join('')+
-   '<p>'+t('Les sauvegardes ChatGPT sont séparées. Revenez avec le même compte pour retrouver votre copie.','ChatGPT backups are separate. Return with the same account to retrieve your copy.')+'</p><p role="alert"></p>'
-  const buttons=host.querySelectorAll('button')
-  for(const button of buttons)button.onclick=async()=>{
+  host.innerHTML='<div class="blTiles">'+['chatgpt',...allowed].map(card).join('')+'</div>'+
+   '<p class="blHint">'+t('ChatGPT accepte Google, Apple, Microsoft ou l’e-mail selon votre compte. Gmail et Gemini utilisent votre compte Google.','With ChatGPT, use Google, Apple, Microsoft or email depending on your account. Gmail and Gemini use your Google account.')+'</p>'+
+   (config&&!linked?'<p>'+t('Les sauvegardes ChatGPT sont séparées. Utilisez toujours le même compte pour retrouver votre copie.','ChatGPT backups are separate. Use the same account to retrieve your copy.')+'</p>':'')+
+   '<p role="alert"></p>'
+  const buttons=host.querySelectorAll('button[data-way]')
+  for(const button of buttons)button.onclick=()=>{
    const way=button.dataset.way
-   if(way!=='google'){promptFor(way);return}
-   if(!window.confirm(t('Google va ouvrir une nouvelle page. Les fichiers et les modifications non enregistrées de cet onglet seront perdus. Continuer ?','Google will open a new page. Imported files and unsaved changes in this tab will be lost. Continue?')))return
-   for(const b of buttons)b.disabled=true
-   try{await google(config)}catch{for(const b of buttons)b.disabled=false;alert(warning)}
+   if(!host.isConnected||linked||getBackupToken()||!config?.methods.includes(way))return
+   if(way==='google')leaveForGoogle()
+   else promptFor(way)
   }
-  if(focus)buttons[0].focus()
+  if(focus)host.querySelector('[data-way="'+focus+'"]')?.focus()
   if(callbackFailed){callbackFailed=false;alert(warning)}
+ }
+ function leaveForGoogle(){
+  host.innerHTML='<div class="blForm"><p>'+t('Google va ouvrir une nouvelle page. Enregistrez votre travail avant de quitter cet onglet. Les fichiers importés et les modifications non enregistrées seront perdus.','Google will open a new page. Save your work first. Imported files and unsaved changes in this tab will be lost.')+'</p><p role="alert"></p><button class="primary" type="button">'+action.google+'</button><button type="button" class="text">'+t('Retour','Back')+'</button></div>'
+  const [send,back]=host.querySelectorAll('button')
+  back.onclick=()=>pick('google')
+  back.focus()
+  send.onclick=async()=>{
+   if(send.disabled||!host.isConnected)return
+   send.disabled=back.disabled=true
+   try{await google(config)}catch{send.disabled=back.disabled=false;alert(warning)}
+  }
  }
  function promptFor(method,address=''){
   const phone=method==='phone',verify=!!address
@@ -123,7 +155,7 @@ export async function mountBackupLogin(root,{t,esc,googleIcon},refresh){
    '<button class="text" type="button">'+(verify?t('Modifier ou redemander un code','Edit or request another code'):t('Retour','Back'))+'</button></form>'
   const form=host.querySelector('form'),field=form.querySelector('input'),[send,back]=form.querySelectorAll('button')
   field.focus()
-  back.onclick=()=>verify?promptFor(method):pick(true)
+  back.onclick=()=>verify?promptFor(method):pick(method)
   form.onsubmit=async event=>{
    event.preventDefault()
    if(send.disabled||!host.isConnected)return
@@ -142,7 +174,7 @@ export async function mountBackupLogin(root,{t,esc,googleIcon},refresh){
     const result=await post(config,'verify',{[method]:address,type:phone?'sms':'email',token:value})
     const data=await result.json()
     if(!host.isConnected)return
-    accept(config,data,run)
+    accept(config,data,run,method)
     field.value=''
     await refresh()
    }catch(e){

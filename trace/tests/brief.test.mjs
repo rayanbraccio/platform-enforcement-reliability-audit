@@ -20,6 +20,21 @@ test('Queue forecast accounts for incoming demand and requires matching periods'
     assert.equal(summary('120 tickets en attente. '+s),'120 dossiers en attente.')
   }
 })
+test('Count-first queue rates share an explicit period only within a clause',()=>{
+  const q='120 tickets en attente. '
+  const result=brief(q+'20 arrivent et 30 sont traités par jour. Combien de jours pour vider la file ?')
+  assert.match(result.summary,/12 jours/)
+  assert.match(result.facts[0],/10 dossiers par jour/)
+  assert.match(summary(q+'30 tickets sont traités et 20 tickets arrivent chaque jour.'),/12 jours/)
+  assert.match(summary('120 tickets pending. 20 arrive and 30 are processed per day.','en'),/12 days/)
+  for(const text of ['20 arrivent et 30 sont traités.', '20 arrivent. 30 sont traités par jour.',
+    '20 arrivent par semaine et 30 sont traités par jour.', '20 arrivent à échéance et 30 sont traités par jour.',
+    '20 arrivent et 30 commandes sont traitées par jour.', '10 à 20 arrivent et 30 sont traités par jour.',
+    '20,5 arrivent et 30 sont traités par jour.', '20 arrivent et 30 % sont traités par jour.',
+    '20 arrivent et 25 arrivent et 30 sont traités par jour.']){
+    assert.equal(summary(q+text),'120 dossiers en attente.',text)
+  }
+})
 test('Share, reversed share, goal and OCR-style KPI lines',()=>{
   assert.equal(summary('Sur 200 commandes, 18 en retard'),'18 / 200 = 9 %')
   assert.equal(summary('12 late orders out of 80','en'),'12 / 80 = 15 %')

@@ -57,7 +57,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
   function answer(x,i){
     return `<article id="turn-${i}" class="response" tabindex="-1">
     <div class="asked">${esc(x.q||t('Analyser les éléments joints','Analyse the attachments'))}
-    ${x.src?`<details><summary>${t('Sources utilisées','Sources used')}</summary><p>${esc(x.src)}</p></details>`:''}
+    ${x.src?`<section class="dataReview"><h3>${t('Sources utilisées','Sources used')}</h3><p>${esc(x.src)}</p></section>`:''}
     ${x.restored?`<small>${t('Échange restauré · sans les pièces jointes','Restored chat · attachments excluded')}</small>`:''}${x.picture&&!x.restored?`<small>${t('Image incluse','Image included')}</small>`:''}</div>
     <div class="line">${brow(x.online?(x.deep?'GPT-OSS 120B':'Gemma 4'):t('Analyse locale','On-device analysis'))}<time class="hint">${esc(new Date(x.at).toLocaleString(lang(),{dateStyle:'short',timeStyle:'short'}))}</time>${bt('copyreply:'+i,t('Copier','Copy'),'copy','small')}</div>
     ${x.proof?`<aside class="proof"><strong>${t('Calcul local','Local calculation')}</strong><p>${esc(x.proof)}</p></aside>`:''}
@@ -70,7 +70,8 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
   function composer(){
 
     return `<section id="drop" class="composer">
-      ${!thread.length?`<div class="chatTop"><h2>${ic('aura')}${t('Assistant IA','AI assistant')}</h2>${bt('ideas',t('Exemples','Examples'),'lamp','seeIdeas')}</div>`:''}
+      ${!thread.length?`<div class="chatTop"><h2>${ic('aura')}${t('Assistant IA','AI assistant')}</h2>${bt('ideas',t('Exemples','Examples'),'lamp','seeIdeas','aria-expanded="false" aria-controls="ideas10"')}</div>
+      <div id="ideas10" hidden>${examples().map(([l],i)=>bt('example:'+i,l,'','ideaChip')).join('')}</div>`:''}
       <label class="sr" for="prompt">${thread.length?t('Poursuivre l’analyse','Continue the analysis'):t('Votre question','Your question')}</label>
       <textarea id="prompt" rows="3" maxlength="6000" placeholder="${thread.length?t('Posez une question de suivi…','Ask a follow-up question…'):t('Ex. Quels dossiers risquent de dépasser le délai cette semaine ?','Which cases could miss their deadline this week?')}">${esc(draft)}</textarea>
       <div id="attached">${cards()}</div>
@@ -86,7 +87,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
   }
   function home(){
     return thread.length?`<div class="wrap conversation"><div class="line"><h1>${t('Votre analyse','Your analysis')}</h1>${bt('log-new',t('Nouvelle analyse','New analysis'),'add','light')}</div>${thread.map(answer).join('')}${composer()}</div>`:
-    shell({t,bt,ic,heading:t('Espace de travail','Workspace'),composer:composer()})
+    shell({t,bt,ic,heading:t('Votre espace','Your workspace'),composer:composer()})
   }
   function status(msg){
     issue=msg
@@ -147,7 +148,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
       status(t('Texte trop long pour l’IA. Réduisez le texte ou désactivez les derniers échanges.','Too much text. Shorten it or turn off conversation history.'));return
     }
     live={data,pic}
-    const block=(name,body)=>body?`<details ${masked?'open':''}><summary>${name}</summary><p>${esc(body)}</p></details>`:''
+    const block=(name,body)=>body?`<section class="dataReview"><h3>${name}</h3><p>${esc(body)}</p></section>`:''
     modal(t('Envoyer à l’IA ?','Send to AI?'),`<div class="explain confirm"><p>${deep?'GPT-OSS 120B':'Gemma 4'} ${t('sur Cloudflare recevra uniquement les éléments ci-dessous. Retirez les informations confidentielles avant l’envoi.','on Cloudflare will receive only the items below. Remove confidential information before sending.')}</p>
       <label class="inline"><input type="checkbox" id="mask-request" ${masked?'checked':''}>${t('Masquer les coordonnées et identifiants détectés','Mask detected contact details and IDs')}</label>
       <p class="hint">${t('Masquage local des e-mails, de certains téléphones et références. Les images sont exclues si activé. Vérifiez le résultat, notamment les noms et les chiffres.','On-device masking of emails, some phone numbers and references. When enabled, images are excluded. Review the result, especially names and numbers.')}</p>
@@ -199,7 +200,11 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     addTurn({q,src,online:false,answer:msg})
   }
   function dispatch(a,x){
-    if(a==='ideas'){modal(t('Exemples de questions','Example questions'),`<div class="ideasList">${examples().map(([l,s],i)=>bt('example:'+i,`<b>${l}</b><span>${esc(s)}</span>`,'','starter')).join('')}</div><div class="prFoot">${bt('learn',t('Aide et exemples','Help and examples'),'info','text')}${bt('practice',t('Essayer sur 3 dossiers','Try it with 3 cases'),'table','light')}</div>`);return true}
+    if(a==='ideas'){
+     const root=$('#ideas10')
+     if(root){root.hidden=!root.hidden;$('#drop [data-act="ideas"]').setAttribute('aria-expanded',String(!root.hidden))}
+     return true
+    }
     if(a==='savereply'){studio.saveChat([thread[+x]]);return true}
     if(a==='exportreply'){studio.chat([thread[+x]],false);return true}
     if(a==='exportchat'){studio.chat(thread,true);return true}
@@ -214,7 +219,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
       case 'zoom':modal(item.name,`<img class="enlarged" src="${item.url}" alt="${esc(item.name)}">`,true);break
       case 'convert':paste(asTable(item.text)||item.text);break
       case 'example':
-        document.getElementById('dialog').close()
+        if($('#ideas10')){$('#ideas10').hidden=true;$('#drop [data-act="ideas"]').setAttribute('aria-expanded','false')}
         if(draft.trim()&&!examples().some(([,s])=>s===draft)){note(t('Videz le texte pour essayer un exemple.','Clear your text to try an example.'));break}
         draft=examples()[+x][1];$('#prompt').value=draft;$('#prompt').focus();status('');break
       case 'copyreply':{

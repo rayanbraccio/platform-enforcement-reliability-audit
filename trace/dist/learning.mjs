@@ -1,7 +1,11 @@
+import {calc} from './context.mjs'
 import {guideInfo} from './guides.mjs'
 
 // The help centre reads its own catalogue only. It never searches the workspace.
 const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim()
+const promptFor=(t,n)=>t(
+ `Nous avons 120 tickets en attente. L’équipe en traite 30 par jour et en reçoit ${n}. Combien de jours faut-il ?`,
+ `We have 120 tickets pending, we handle 30 and receive ${n} per day. How many days will it take?`)
 export function learningTopics(t){
  const sections=[]
  const group=(fr,en)=>sections.push({name:t(fr,en),items:[]})
@@ -9,18 +13,21 @@ export function learningTopics(t){
   section.items.push({title,steps,film,index:clean([section.name,title,...steps,tags].join(' '))})
  }
  group('Débuter','Start here')
- topic('','exemple prompt question sans fichier no file chat start',
-  ['Que puis-je demander sans fichier ?','Sur l’accueil, écrivez votre situation, quelques chiffres et le résultat attendu.','Essayez « Nous avons 120 tickets en attente. L’équipe en traite 30 par jour et en reçoit 20. Combien de jours faut-il ? »','Choisissez « En local ». Vérifiez le calcul. Le stock baisse de 10 tickets par jour. À ce rythme, il faut 12 jours.'],
-  ['What can I ask without a file?','On the home page, describe the situation, give a few numbers and say what you need.','Try “We have 120 tickets pending, we handle 30 and receive 20 per day. How many days will it take?”','Choose On device. Check the calculation. The queue shrinks by 10 tickets a day. At that rate it takes 12 days.'])
- topic('home','excel xlsx csv tsv copier coller spreadsheet tableau import',
+ topic('home','exemple prompt question sans fichier no file chat start',
+  ['Que puis-je demander sans fichier ?','Sur l’accueil, écrivez votre situation, quelques chiffres et le résultat attendu.',`Essayez « ${promptFor(t,20)} »`,'Choisissez « En local ». Vérifiez le calcul. Le stock baisse de 10 tickets par jour. À ce rythme, il faut 12 jours.'],
+  ['What can I ask without a file?','On the home page, describe the situation, give a few numbers and say what you need.',`Try “${promptFor(t,20)}”`,'Choose On device. Check the calculation. The queue shrinks by 10 tickets a day. At that rate it takes 12 days.'])
+ topic('setup','excel xlsx csv tsv copier coller spreadsheet tableau import',
   ['Comment importer mon premier tableau ?','Donnez un nom à chaque colonne sur la première ligne. Gardez une ligne par dossier.','Sur l’accueil, choisissez « Joindre » pour ouvrir un fichier Excel ou CSV. Vous pouvez aussi copier les cellules avec les titres, choisir « Coller un tableau » puis « Ajouter le tableau ».','Pour poser une question, choisissez « Analyser les chiffres avec l’IA ». Pour repérer des retards précis, choisissez « Délais dépassés » dans « Contrôle à effectuer ».'],
   ['How do I import a spreadsheet?','Put the column names in the first row. Keep one row per case.','On the home page, choose Attach to open an Excel or CSV file. Or copy cells including their headings, choose Paste a table and then Add table.','To ask a question, choose Analyse figures with AI. To find specific late cases, select Missed deadlines under Check to run.'])
  topic('','ocr screenshot capture image jpg png photo',
   ['Comment lire une capture d’écran ?','Recadrez la zone utile et masquez les informations privées. Choisissez « Joindre ». Vous pouvez ajouter jusqu’à 4 images de 12 Mo chacune.','Attendez la lecture du texte et corrigez les erreurs, surtout dans les chiffres.','Pour faire examiner un graphique, cochez « Joindre aussi le visuel à l’IA ». Vérifiez l’image dans l’aperçu avant de confirmer l’envoi.'],
   ['How can I read a screenshot?','Crop the image and hide private details. Choose Attach. You can add up to 4 images of 12 MB each.','Wait for the text to appear and correct any mistakes, especially in numbers.','For a chart, select Also send the visual to AI. Verify the image in the preview before sending it.'])
- topic('simulation','objectif cible KPI simulation taux',
-  ['Puis-je tester un objectif sans tableau ?','Dans « Intelligence », ouvrez « Tester un objectif ». Indiquez 100 dossiers au total, dont 76 favorables et 8 inconnus.','Fixez l’objectif à 80 % et choisissez « Simuler ».','Entre 76 et 84 dossiers pourraient être favorables. Pour atteindre 80 %, il faut au moins 4 résultats favorables parmi les 8 encore inconnus.'],
-  ['Can I check a target without a table?','In Intelligence, choose Check a target. Enter 100 total cases, including 76 confirmed positive and 8 unknown.','Set the target to 80% and select Run simulation.','Between 76 and 84 cases could be positive. To reach 80%, at least 4 of the 8 unknown cases need to be positive.'])
+ topic('','objectif cible KPI simulation taux',
+  ['Puis-je tester un objectif sans tableau ?','Dans « Simulations », ouvrez « Tester un objectif ». Indiquez 100 dossiers au total, dont 76 favorables et 8 inconnus.','Fixez l’objectif à 80 % et choisissez « Simuler ».','Entre 76 et 84 dossiers pourraient être favorables. Pour atteindre 80 %, il faut au moins 4 résultats favorables parmi les 8 encore inconnus.'],
+  ['Can I check a target without a table?','In Simulations, choose Check a target. Enter 100 total cases, including 76 confirmed positive and 8 unknown.','Set the target to 80% and select Run simulation.','Between 76 and 84 cases could be positive. To reach 80%, at least 4 of the 8 unknown cases need to be positive.'])
+ topic('simulation','capacité disponible planifier charge par personne jour staffing simulation',
+  ['Combien de dossiers restera-t-il vendredi ?','Dans « Simulations », choisissez « Planifier une charge ». Saisissez le nombre de dossiers en attente et les arrivées par jour.','Renseignez l’effectif, les jours travaillés et la capacité par personne et par jour. Choisissez « Simuler ».','Comparez le volume restant à votre objectif. Modifiez l’effectif pour essayer une autre organisation.'],
+  ['How many cases will still be open on Friday?','In Simulations, choose the workload planning card. Enter the open cases and daily arrivals.','Enter the team size, working days and cases per person per day. Select Simulate.','Compare the remaining cases with your target. Change the team size to try another plan.'])
  topic('','pdf lecture extrait scan texte ocr page',
   ['Comment lire un PDF scanné ?','Choisissez « Joindre » et sélectionnez un PDF de 12 Mo maximum. Précisez la première et la dernière page, jusqu’à 8 pages consécutives par extrait.','Choisissez « Extraire le texte ». Si le résultat est incomplet, cochez « Lire chaque page comme une image » puis relancez l’extraction.','Relisez les chiffres et retirez les passages confidentiels. Choisissez « Joindre cet extrait » pour ajouter le texte à votre question.'],
   ['How do I read a scanned PDF?','Choose Attach and select one PDF up to 12 MB. Set the first and last pages, up to 8 consecutive pages per excerpt.','Choose Extract text. If parts are missing, select Read every page as an image and extract the text again.','Check the numbers and remove private passages. Choose Attach excerpt to add the text to your question.'])
@@ -41,13 +48,13 @@ export function learningTopics(t){
   ['Mon tableau ne s’ouvre pas. Que faire ?','Vérifiez le format. Trace lit les fichiers .xlsx, .csv et .tsv. Si vous avez un ancien fichier .xls, ouvrez-le dans votre tableur et enregistrez une copie en .xlsx.','Pour un classeur volumineux, exportez uniquement la feuille utile en CSV. Visez moins de 12 Mo et 128 colonnes au maximum.','Une session accepte jusqu’à 12 tableaux et 100 000 lignes en tout. Pour un petit extrait, utilisez « Coller un tableau » avec les titres de colonnes.'],
   ['My spreadsheet will not open. What should I do?','Check the format. Trace reads .xlsx, .csv and .tsv files. If you have an older .xls file, open it in a spreadsheet app and save a copy as .xlsx.','For a large workbook, export only the sheet you need as CSV. Aim for under 12 MB and no more than 128 columns.','A session accepts up to 12 tables and 100,000 rows in total. For a small extract, use Paste a table and include column headings.'])
  group('Connexions','Connections')
- topic('','jeton token accès connexion export importer Notion',
+ topic('connections','jeton token accès connexion export importer Notion',
   ['Comment lire une page Notion sans jeton ?','Dans Notion, exportez la page en Markdown et CSV. Décompressez l’archive.','Dans « Connexions », choisissez « Lire depuis Notion », puis « Ouvrir un export Notion sans jeton ». Sélectionnez un fichier .md, .txt ou .csv.','Pour un accès direct par jeton, autorisez la lecture de la page dans Notion. Un filtre de vue ne limite pas la lecture de la base.'],
   ['How do I read a Notion page without a token?','In Notion, export the page as Markdown and CSV. Unzip the archive.','In Connections, choose Read from Notion, then Open a Notion export without a token. Select a .md, .txt or .csv file.','For direct access with a token, grant read access to that page in Notion. A view filter does not restrict database reads.'])
  topic('','oauth API token clé jeton lien url Airtable',
   ['Comment ouvrir une table Airtable ?','Dans « Connexions », sélectionnez « Lire depuis Airtable ». Si un jeton est demandé, suivez le lien « Gérer les accès sur Airtable ».','Limitez le jeton à la base voulue et au droit de lecture data.records:read. Saisissez-le uniquement dans « Jeton de lecture ».','Ajoutez le lien de la table et choisissez « Afficher l’aperçu ». La lecture peut inclure les lignes cachées par un filtre. Pour limiter les données, importez un fichier CSV préparé à part.'],
   ['How do I open an Airtable table?','In Connections, select Read from Airtable. If a token is required, follow Manage access in Airtable.','Restrict it to the relevant base with data.records:read permission only. Enter it only in Read token.','Add the table link and choose Show preview. Reads can include rows hidden by a filter. To limit the data, import a separate CSV containing only the rows you need.'])
- topic('connections','google sheets lien refusé accès denied permission privé',
+ topic('','google sheets lien refusé accès denied permission privé',
   ['Pourquoi mon lien Google Sheets est-il refusé ?','« Coller un lien publié » attend le lien CSV d’une feuille déjà publiée. Il contient « /d/e/ » puis « /pub ». Un simple lien de partage ne convient pas.','Pour une feuille privée, gardez-la privée. Téléchargez-la au format Excel ou CSV puis choisissez « Importer un fichier privé » dans « Connexions ».'],
   ['Why is my Google Sheets link rejected?','Paste a published link needs the CSV link of an already published sheet. It includes “/d/e/” and “/pub”. A standard sharing link will not work.','Keep private sheets private. Download the data as Excel or CSV and choose Import a private file in Connections.'])
  topic('','trello board json cartes',
@@ -57,7 +64,7 @@ export function learningTopics(t){
  topic('projects','projet agenda relevé comparer suivi history snapshot',
   ['Comment suivre les mêmes dossiers chaque semaine ?','Choisissez « Nouveau projet », donnez-lui un nom puis sélectionnez « Créer le projet ».','Choisissez « Ajouter un relevé ». Vérifiez la date, la référence de chaque dossier et les statuts qui signifient ouvert ou clos. Enregistrez le relevé.','La semaine suivante, ajoutez un second relevé avec les mêmes références. Un dossier absent du nouveau tableau ne prouve pas sa résolution.'],
   ['How do I track the same cases each week?','Select New project, enter a name and choose Create project.','Select Add snapshot. Review the date, case IDs and which statuses mean open or closed. Save the snapshot.','Next week, add a second snapshot with the same IDs. A case missing from the new table does not prove it was resolved.'])
- topic('projects','collaboration invitation lien inviter partage share',
+ topic('','collaboration invitation lien inviter partage share',
   ['Que verront mes collègues si je partage un projet ?','Dans le projet, ouvrez « Partager ». Relisez le nom, l’objectif, la synthèse, les actions et les commentaires. Les relevés détaillés restent privés.','Choisissez « Activer le partage » puis copiez le lien « Lecture seule » pour une simple consultation. Donnez le lien de modification uniquement aux personnes qui doivent intervenir.','Toute personne disposant du lien peut l’utiliser. Le partage expire après 30 jours sans modification.'],
   ['What will colleagues see in a shared project?','Open Share in the project. Review the name, goal, brief, tasks and comments. Detailed snapshots stay private.','Choose Enable sharing and copy the View only link for readers. Give the editor link only to people who need to make changes.','Anyone with the link can use it. Sharing expires after 30 days without changes.'])
  topic('documents','compte rendu document word brouillon notes meeting minutes',
@@ -70,9 +77,12 @@ export function learningTopics(t){
  topic('','historique history retrouver chat données export json sauvegarde copie restore',
   ['Où retrouver mes conversations ?','Laissez « Enregistrer sur cet appareil » coché. Ouvrez « Historique » dans le même profil de navigateur et cherchez un mot de la conversation.','Avant de changer d’appareil ou de vider le navigateur, utilisez « Sauvegarder tout ». Gardez le fichier JSON en lieu sûr. Dans le nouvel historique, choisissez « Restaurer ».','Les fichiers et les transcriptions brutes ne sont pas inclus. Les réponses peuvent reprendre des données privées. Conservez les originaux séparément.'],
   ['Where are my conversations?','Leave Keep this chat on this device checked. Open History in the same browser profile and search for a word from the conversation.','Before switching devices or clearing browser data, choose Back up all. Keep the JSON file safe. On the new device, choose Restore in History.','Files and raw transcripts are excluded. Replies may contain private details. Keep original files separately.'])
- topic('','sauvegarde restaurer connexion compte téléphone Google Gmail ChatGPT e-mail mot de passe login password backups SMS',
-  ['Comment changer d’appareil sans perdre mon travail ?','Ouvrez « Compte et sauvegardes » avec l’icône du profil. Dans « Fichier chiffré », choisissez « Télécharger ». Gardez la phrase secrète séparément.','Transférez le fichier .trace sur l’autre appareil. Choisissez « Restaurer un fichier », saisissez la phrase et vérifiez le contenu avant de confirmer.','Pour utiliser le stockage en ligne, choisissez le même compte sur les deux appareils. La sauvegarde est manuelle. Les pièces jointes restent sur l’appareil d’origine.'],
-  ['How do I move my work to another device?','Open Account and backups using the profile icon. Choose Download under Encrypted file. Keep the passphrase separately.','Move the .trace file to your other device. Choose Restore file, enter the passphrase and review the contents before confirming.','For online storage, use the same account on both devices. Backups are manual. Original attachments stay on the first device.'])
+ topic('','connexion compte inscription login Google ChatGPT Gemini Claude SMS e-mail téléphone',
+  ['Comment me connecter à Trace ?','Vous pouvez travailler sans compte. Pour sauvegarder en ligne, ouvrez « Connexions » et choisissez une méthode active dans « Accès aux sauvegardes ».','La mention « Non activé » signifie que cette méthode directe est indisponible. Avec ChatGPT, choisissez une des options proposées pour votre compte.','Pour Gmail ou Gemini, utilisez votre compte Google. Claude ne sert pas à vous identifier dans Trace. Pour restaurer une sauvegarde, reprenez le même compte et le même mode de connexion.'],
+  ['How do I sign in to Trace?','You can work without an account. For online backups, open Connections and choose an active sign-in method under backup access.','Not enabled means that direct sign-in method is unavailable. With ChatGPT, choose a method offered for your account.','For Gmail or Gemini, use your Google account. Claude is not a Trace sign-in provider. Use the same account and sign-in method to restore a backup.'])
+ topic('','sauvegarde restaurer connexion compte téléphone Google Gmail Gemini ChatGPT e-mail email mot de passe login password backups SMS',
+  ['Comment changer d’appareil sans perdre mon travail ?','Ouvrez « Compte et sauvegardes » avec l’icône du profil. Dans « Fichier chiffré », choisissez « Télécharger ». Gardez la phrase secrète séparément.','Transférez le fichier .trace sur l’autre appareil. Choisissez « Restaurer un fichier », saisissez la phrase et vérifiez le contenu avant de confirmer.','Pour le stockage en ligne, sauvegardez manuellement et reconnectez-vous avec le même compte. Une sauvegarde via ChatGPT est distincte d’une sauvegarde via Google en direct, même avec la même adresse. Gardez les fichiers originaux.'],
+  ['How do I move my work to another device?','Open Account and backups using the profile icon. Choose Download under Encrypted file. Keep the passphrase separately.','Move the .trace file to your other device. Choose Restore file, enter the passphrase and review the contents before confirming.','For online storage, back up manually and use the same account on both devices. Your ChatGPT and direct Google backups are separate even if you use the same email. Keep your original files.'])
  topic('','confidentialité sécurité vie privée local en ligne anonymiser cloudflare privacy',
   ['Quelles données quittent mon appareil ?','Pour les calculs simples, utilisez « En local ». Les contrôles de tableaux importés et la lecture du texte des images se font aussi sur cet appareil.','« Analyser avec l’IA » affiche un aperçu avant l’envoi à Cloudflare. Vérifiez le texte, les chiffres, les échanges récents et toute image jointe. Retirez les éléments sensibles, même si le masquage est activé.','Les sources en ligne, le partage et les sauvegardes de compte nécessitent aussi des échanges avec un serveur. Consultez « Confidentialité » pour les détails.'],
   ['What leaves my device?','Choose On device for simple calculations. Imported table checks and text extraction from images also run locally.','Analyse with AI shows a preview before sending data to Cloudflare. Check the text, numbers, recent messages and any image. Remove sensitive details even when masking is enabled.','Online sources, sharing and account backups also use a server. See Privacy for details.'])
@@ -101,34 +111,133 @@ export function searchLearning(sections,query,category=0){
  return sections.flatMap(section=>section.items).filter(item=>words.every(word=>item.index.includes(word)))
 }
 
-export function openLearning({t,modal,esc,ic}){
- const topics=learningTopics(t),icon=key=>ic?ic(key):''
- let selected=0
- const answer=({title,steps,film})=>{
-  const list=steps.length===1?`<p>${esc(steps[0])}</p>`:`<ol>${steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>`
-  const info=film&&guideInfo(film,t)
-  const watch=info?`<button type="button" class="learnWatch" data-act="film:${film}">${icon('play9')}<span>${esc(info.title)} · ${info.duration} s</span></button>`:''
-  return `<details><summary>${esc(title)}</summary><div class="learnAnswer">${list}${watch}</div></details>`
- }
- modal(t('Aide et exemples','Help and examples'),`<div class="learnHub">
-  <div class="learnStart">
-   <button type="button" data-act="practice"><span>${icon('table')}</span><span><b>${t('Essayer sur 3 dossiers','Try it with 3 cases')}</b><small>${t('Exercice guidé sans fichier','Guided exercise, no file needed')}</small></span>${icon('arrow')}</button>
-   <button type="button" data-act="reels"><span>${icon('scenes')}</span><span><b>${t('Voir les tutoriels','Watch tutorials')}</b><small>${t('24 secondes par sujet','24 seconds per topic')}</small></span>${icon('arrow')}</button>
+// The example uses just the numbers on the card. It does not touch the user's
+// draft, files, browser history or account, even when the daily count changes.
+export function workloadExample(t,received){
+ const question=promptFor(t,received)
+ const report=calc(question,t('fr','en')).b
+ return {question,summary:report.summary,reason:report.facts[0]}
+}
+
+const perPage=5
+export function openLearning({t,esc,ic}){
+ const main=document.querySelector('#main')
+ const icon=key=>ic?ic(key):''
+ const topics=learningTopics(t),symbols=['lamp','table','plugs','team','shield','notes']
+ const first=topics[0].items[0]
+ let selected=0,current=0,items=[]
+ const move=(key,label)=>`<button type="button" class="learn${key}" aria-label="${label}" title="${label}" aria-controls="learnAnswer">${icon('arrow')}</button>`
+ const action=(key,symbol,title)=>`<button type="button" data-act="${key}">${icon(symbol)}${esc(title)}</button>`
+ main.innerHTML=`<div class="hub learnHub">
+  <div class="learnHead">
+   <h1>${t('Aide et exemples','Help and examples')}</h1>
+   <div class="learnSearch">${icon('search')}<input type="search" autocomplete="off" spellcheck="false" aria-label="${t('Rechercher dans toute l’aide','Search all help topics')}" placeholder="${t('Rechercher…','Search help…')}" aria-controls="learnResults"></div>
   </div>
-  <div class="learnSearch">${icon('search')}<input type="search" autocomplete="off" spellcheck="false" aria-label="${t('Rechercher dans toute l’aide','Search all help topics')}" placeholder="${t('Rechercher…','Search help…')}" aria-controls="learnResults"></div>
-  <div class="learnFilters" role="group" aria-label="${t('Rubriques','Topics')}">${topics.map(({name},i)=>`<button type="button" data-section="${i}" aria-pressed="${i===0}">${esc(name)}</button>`).join('')}</div>
-  <div class="learnStatus" role="status" aria-atomic="true"></div>
-  <div id="learnResults"></div></div>`,true)
- const hub=document.querySelector('#dialog .learnHub')
- const search=hub.querySelector('input'),filters=hub.querySelectorAll('[data-section]'),count=hub.querySelector('.learnStatus'),results=hub.querySelector('#learnResults')
+  <div class="learnFilters" role="group" aria-label="${t('Rubriques','Topics')}">
+   ${topics.map(({name},i)=>`<button type="button" data-section="${i}" aria-pressed="${i===0}" aria-controls="learnResults">${icon(symbols[i])}${esc(name)}</button>`).join('')}
+  </div>
+  <div id="learnResults">
+   <div class="learnTopics">
+    <div class="learnCaption"><h2>Questions</h2><span class="learnStatus" role="status" aria-atomic="true"></span></div>
+    <div class="learnList" role="group" aria-label="${t('Choisir une question','Choose a question')}"></div>
+    <div class="learnTools">${action('practice','table',t('Essayer sur 3 dossiers','Try it with 3 cases'))}${action('reels','scenes',t('Voir les tutoriels','View tutorials'))}</div>
+   </div>
+   <section class="learnSheet" aria-labelledby="learnTitle">
+    <div class="learnTop">
+     <strong class="learnLabel"></strong>
+     <div class="learnMove">
+      ${move('Prev',t('Question précédente','Previous question'))}
+      <span></span>
+      ${move('Next',t('Question suivante','Next question'))}
+     </div>
+    </div>
+    <div id="learnAnswer"></div>
+   </section>
+   <div class="learnEmpty" role="status" hidden>
+   ${icon('search')}<p>${t('Aucune fiche trouvée. Essayez un mot comme « Excel » ou « capture ».','No matching guide. Try a word such as “Excel” or “screenshot”.')}</p>
+   <button type="button">${t('Effacer la recherche','Clear search')}</button>
+   </div>
+  </div>
+ </div>`
+ const find=q=>main.querySelector(q)
+ const search=find('.learnSearch input'),filters=main.querySelectorAll('[data-section]')
+ const count=find('.learnStatus'),index=find('.learnList'),sheet=find('.learnSheet')
+ const label=find('.learnLabel'),paging=find('.learnMove'),position=find('.learnMove span')
+ const answer=find('#learnAnswer'),empty=find('.learnEmpty')
+ const example=(item)=>`<p>${esc(item.steps[0])}</p>
+  <div class="learnDemo">
+   <div class="learnChange">
+    <strong>${t('Tickets reçus par jour','New tickets per day')}</strong>
+    <div role="group" aria-label="${t('Changer le nombre de tickets reçus par jour','Change the number of tickets received per day')}">
+     ${[10,20,25,30].map(n=>`<button type="button" data-received="${n}" aria-pressed="${n===20}">${n}</button>`).join('')}
+    </div>
+   </div>
+   <div class="learnQuote"></div>
+   <div class="learnOutcome" role="status" aria-atomic="true"></div>
+  </div>
+  <p>${t('Pour refaire ce calcul, copiez la question sur l’accueil et choisissez « En local ».','To repeat the calculation, copy the question to the home page and choose On device.')}</p>`
+ function runExample(n){
+  const {question,summary,reason}=workloadExample(t,n)
+  for(const button of answer.querySelectorAll('[data-received]'))button.setAttribute('aria-pressed',String(+button.dataset.received===n))
+  find('.learnQuote').textContent=t('« '+question+' »','“'+question+'”')
+  find('.learnOutcome').innerHTML=`<b>${esc(summary)}</b><span>${esc(reason)}</span>`
+ }
+ function paint(){
+  const item=items[current]
+  const category=topics.findIndex(s=>s.items.includes(item))
+  const {title,steps,film}=item
+  const list=item===first?example(item):steps.length===1?`<p>${esc(steps[0])}</p>`:`<ol>${steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>`
+  const info=film&&guideInfo(film,t)
+  const watch=info?'<div class="learnWatch">'+action('film:'+film,'play9',info.title)+'</div>':''
+  sheet.dataset.tone=category
+  label.innerHTML=icon(symbols[category])+esc(topics[category].name)
+  paging.hidden=items.length===1
+  position.textContent=(current+1)+' / '+items.length
+  answer.innerHTML=`<h2 id="learnTitle" tabindex="-1" aria-live="polite">${esc(title)}</h2>${list}${watch}`
+  if(item===first)runExample(20)
+  const start=Math.floor(current/perPage)*perPage
+  const end=Math.min(items.length,start+perPage)
+  index.innerHTML=items.slice(start,end).map((other,i)=>`<button type="button" data-help-item="${start+i}" aria-controls="learnAnswer"${other===item?' aria-current="true"':''}><span>${esc(other.title)}</span>${icon('arrow')}</button>`).join('')
+  count.textContent=items.length>perPage?(start+1)+'–'+end+t(' sur ',' of ')+items.length:String(items.length)
+ }
  function update(){
-  const query=clean(search.value),items=searchLearning(topics,query,selected)
+  const query=clean(search.value)
+  items=searchLearning(topics,query,selected)
+  current=0
   filters.forEach((f,i)=>f.setAttribute('aria-pressed',String(!query&&selected===i)))
-  count.textContent=!query?'':items.length===0?t('Aucun résultat. Essayez « tableau » ou choisissez une rubrique.','No results. Try “table” or choose a topic.'):items.length===1?t('1 résultat','1 result'):items.length+t(' résultats',' results')
-  results.innerHTML=items.map(answer).join('')
-  if(query&&items.length===1)results.querySelector('details').open=true
+  sheet.hidden=!items.length
+  empty.hidden=!!items.length
+  if(!items.length){
+   count.textContent=t('Aucun résultat','No results')
+   index.innerHTML=answer.innerHTML=''
+   return
+  }
+  paint()
+ }
+ function moveTo(i,read){
+  if(!items.length)return
+  current=(i+items.length)%items.length
+  paint()
+  // An index entry may sit below the answer on a phone. Focus the new heading
+  // there so that readers never have to hunt for what changed above the fold.
+  if(read){
+   const heading=find('#learnTitle')
+   heading.focus({preventScroll:true})
+   if(sheet.getBoundingClientRect().top<0)sheet.scrollIntoView({block:'start'})
+  }
+ }
+ find('.learnPrev').onclick=()=>moveTo(current-1,false)
+ find('.learnNext').onclick=()=>moveTo(current+1,false)
+ index.onclick=e=>{
+  const button=e.target.closest('button[data-help-item]')
+  if(button)moveTo(+button.dataset.helpItem,true)
+ }
+ answer.onclick=e=>{
+  const button=e.target.closest('button[data-received]')
+  if(button)runExample(+button.dataset.received)
  }
  filters.forEach((f,i)=>f.addEventListener('click',()=>{selected=i;search.value='';update()}))
  search.addEventListener('input',update)
+ find('.learnEmpty button').onclick=()=>{search.value='';update();search.focus()}
  update()
 }

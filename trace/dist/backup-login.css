@@ -1,16 +1,66 @@
-.backupLogin,.backupLogin .blForm,.backupLogin .blForm label{
- display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;
-}
-.backupLogin{margin-top:5px}
-.backupLogin .blRule{color:var(--muted);font-size:.83rem;font-weight:600;display:flex;align-items:center;gap:12px}
-.backupLogin .blRule:after{content:"";flex:1;height:1px;background:var(--line)}
-.backupLogin button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:43px;white-space:normal;line-height:1.35;font-size:.9rem;border-radius:10px}
-.backupLogin button:disabled{opacity:.7;cursor:progress}
-.backupLogin button img{background:white;border-radius:4px;object-fit:contain}
-.backupLogin .blForm label{font-size:.9rem;font-weight:600;gap:6px}
+/* Shared panel for Connections and Backups. Measure the panel, not the
+   viewport, so collapsing the sidebar keeps every access method readable. */
+.vault-access{container:access / inline-size;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:22px 24px}
+.vault-short{margin-block:23px 26px;padding:18px 22px}
+.vault-access .vault-heading,.vault-access .vault-profile,.vault-saved,.vault-alert{display:flex;align-items:center;justify-content:space-between;gap:6px 18px;flex-wrap:wrap}
+.vault-heading h2{font-size:1.24rem;line-height:1.3}
+.vault-heading .vault-manage{flex-direction:row-reverse;font-size:.88rem;color:var(--blue);min-height:34px;font-weight:600;gap:6px}
+.vault-heading .vault-manage .icon{width:16px;height:16px}
+.vault-heading .vault-manage:hover{text-decoration:underline;text-underline-offset:4px}
+.vault-access p{font-size:.92rem;line-height:1.45;overflow-wrap:anywhere;margin:0}
+.vault-access>.vault-now:not(:empty){margin-top:11px}
+.vault-alert p{color:var(--danger)}
+.vault-id{display:flex;align-items:center;min-width:0;gap:7px;overflow-wrap:anywhere}
+.vault-id .icon{color:var(--good);width:18px}
+.vault-profile :is(a,button){min-height:36px;color:var(--blue);font-size:.9rem;display:inline-flex;align-items:center}
+.vault-saved{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.backupLogin{margin-top:16px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.backupLogin .blTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.backupLogin .blTile{display:flex;justify-content:flex-start;align-items:center;min-height:70px;gap:11px;padding:12px 13px;border-radius:13px;border:1px solid var(--line);background:var(--low);color:var(--ink);font-size:.96rem;line-height:1.25;min-width:0;white-space:normal;text-align:left;overflow-wrap:anywhere;letter-spacing:-.02em}
+.backupLogin :is(button,a).blTile{background:var(--pale);border-color:transparent;transition:box-shadow .16s ease,border-color .16s ease}
+.backupLogin :is(button,a).blTile:is(:focus-visible,:hover){border-color:var(--soft);box-shadow:0 3px 7px #1411440c}
+.blTile[data-state=active]{border-color:color-mix(in srgb,var(--good) 48%,var(--line));background:color-mix(in srgb,var(--good) 9%,var(--paper))}
+.blTile .blMark{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:var(--paper);color:var(--blue)}
+.blTile[data-method=chatgpt] .blMark,.blTile[data-method=google] .blMark{background:white}
+.blTile[data-method=phone] .blMark{color:var(--good)}
+.blTile .blMark img{width:26px;height:26px;object-fit:contain}
+.blTile .blText{display:grid;gap:4px;min-width:0}
+.blTile small{font-size:.815rem;line-height:1.32;color:var(--muted);font-weight:400;letter-spacing:-.018em}
+.blTile .blArrow{margin-left:auto;width:17px;height:17px;color:var(--blue)}
+:is(a,button).blTile small{color:var(--blue);font-weight:600}
+.blTile[data-state=active] small{color:var(--good);font-weight:600}
+.backupLogin p{font-size:.845rem;line-height:1.5}
+.backupLogin .blForm,.backupLogin .blForm label{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;min-width:0}
+.backupLogin .blForm{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--low);max-width:510px}
+.backupLogin .blForm button{min-height:43px;white-space:normal;line-height:1.35;font-size:.91rem;border-radius:10px}
+.backupLogin .blForm button:disabled{opacity:.7;cursor:progress}
+.backupLogin .blForm label{font-size:.91rem;font-weight:600;gap:7px}
 .backupLogin input{font-size:1rem;font-weight:400;padding:11px 12px;width:100%;min-width:0;border-radius:9px;border:1px solid var(--line);background:var(--paper)}
-.backupLogin p{font-size:.86rem;line-height:1.55;overflow-wrap:anywhere;margin:0}
 .backupLogin [role=alert]{color:var(--danger)}
 .backupLogin [role=alert]:empty{display:none}
-
-.vaultFAQ{margin:18px 0 0;font-size:.88rem}.vaultFAQ summary{font-weight:600;line-height:1.55}.vault-profile b{min-width:0;overflow-wrap:anywhere}
+@media(min-width:721px) and (prefers-reduced-motion:no-preference){
+ .blTile .blArrow{transition:transform .18s ease}
+ .blTile:is(:hover,:focus-visible) .blArrow{transform:translateX(2px)}
+}
+@container access (max-width:860px){
+ .backupLogin .blTiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+}
+@container access (max-width:500px){
+ .backupLogin .blTile{gap:7px;padding:11px 10px;font-size:.91rem}
+ .blTile .blMark{width:30px;height:30px;border-radius:9px}
+ .blTile .blMark img{width:22px;height:22px}
+ .blTile .blArrow{display:none}
+ .vault-heading .vault-manage{min-height:40px}
+}
+@container access (max-width:315px){
+ .backupLogin .blTiles{grid-template-columns:minmax(0,1fr);gap:7px}
+ .backupLogin .blTile{padding:9px 12px;min-height:55px;gap:10px}
+ .blTile .blArrow{display:block}
+ .blTile .blText{gap:2px}
+ .backupLogin .blForm{padding:12px}
+}
+@media(max-width:600px){
+ .vault-access{padding:16px}
+ .vault-short{margin-block:17px 20px}
+ .vault-access .vault-heading{gap:0}
+}

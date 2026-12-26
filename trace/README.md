@@ -4,13 +4,13 @@
 
 Ask a work question, check a screenshot or investigate an export in English or French. Core analysis works without files or an account.
 
-## Trace 9 · Get started
+## Trace 10 · Get started
 
 [Try three cases](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=practice) · [Search help](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=help) · [Watch the eight tutorials](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=all)
 
-Pick the late case, then move the deadline from 24 to 32 hours. The training exercise uses Trace’s own calculation code and stays separate from your work. The illustrated tutorials have four chapters, playback controls and transcripts. Search the bilingual help centre for terms like screenshot, Excel, Airtable or backup.
+Pick the late case, then move the deadline from 24 to 32 hours. The training exercise uses Trace’s own calculation code and stays separate from your work. Eight short videos use real screen captures of the French app. Follow along in either language, jump to any step, or read the steps without playing the video. The task pages keep the navigation in view. The optional dark theme uses black backgrounds. Search the bilingual help centre for terms like screenshot, Excel, Airtable or backup.
 
-The [backup settings](https://trace.nurturingravioli64.chatgpt.site/?lang=en&account=1) include encrypted file transfer without an account. [Optional managed sign-in](docs/backup-login.md) for Google, email and text messages requires provider configuration. Product icons are embedded locally, with source links in their modules. They identify compatible products and remain the property of their respective owners.
+The [backup settings](https://trace.nurturingravioli64.chatgpt.site/?lang=en&account=1) include encrypted file transfer without an account. [Optional managed sign-in](docs/backup-login.md) for Google, email and text messages requires provider configuration. [Connections](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=connections) shows which methods are ready. Product icons are embedded locally, with source links in their modules. They identify compatible products and remain the property of their respective owners.
 
 ## Trace 8 · Check the outcome
 
@@ -142,13 +142,13 @@ See [OCR credits](dist/vendor/ocr/NOTICE.txt). The [training notes](training/REA
 
 ## En français
 
-### Trace 9 · Première utilisation
+### Trace 10 · Première utilisation
 
-[Essayer sur trois dossiers](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=practice) · [Aide et exemples](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=help) · [Huit tutoriels animés](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=all)
+[Essayer sur trois dossiers](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=practice) · [Aide et exemples](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=help) · [Huit tutoriels vidéo](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=all)
 
-Repérez le dossier en retard, puis changez le délai. L’exercice utilise le moteur de calcul de Trace et reste séparé de vos données. Les 26 fiches d’aide décrivent les gestes, les erreurs courantes et les mots à connaître. Vous pouvez lire la transcription de chaque tutoriel ou avancer par chapitre.
+Repérez le dossier en retard, puis changez le délai. L’exercice utilise le moteur de calcul de Trace et reste séparé de vos données. Les fiches d’aide expliquent chaque geste. Les huit vidéos utilisent des captures de la vraie interface en français. Cliquez sur une étape pour revoir le passage ou suivez les consignes écrites sans lancer la vidéo. Les écrans de travail gardent le menu à portée de main. Le thème sombre utilise un fond noir.
 
-Ouvrez [Compte et sauvegardes](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&account=1) pour transférer un fichier chiffré sans compte. Les accès supplémentaires aux sauvegardes par Google, e-mail et SMS nécessitent une [configuration côté fournisseur](docs/backup-login.md). Les boutons restent masqués avant activation.
+Ouvrez [Compte et sauvegardes](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&account=1) pour transférer un fichier chiffré sans compte. Les accès supplémentaires aux sauvegardes par Google, e-mail et SMS nécessitent une [configuration côté fournisseur](docs/backup-login.md). La page [Connexions](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=connections) distingue les méthodes disponibles de celles à activer.
 
 [Confidentialité](https://trace.nurturingravioli64.chatgpt.site/privacy.html) · [Conditions d’utilisation](https://trace.nurturingravioli64.chatgpt.site/terms.html)
 

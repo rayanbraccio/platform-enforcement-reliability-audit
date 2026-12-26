@@ -207,9 +207,9 @@ function download(bytes){
  setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
 export function vault(ctx){
- const {t,esc,ic,bt,sq,lang,modal,note,show}=ctx
+ const {t,esc,ic,bt,sq,lang,note,show}=ctx
  const byId=id=>document.getElementById(id)
- let remote=null
+ let remote=null,rendered=null,refreshId=0
  const when=n=>new Date(n).toLocaleString(lang(),{dateStyle:'medium',timeStyle:'short'})
  const size=n=>Math.ceil(n/1024).toLocaleString(lang())+t(' Ko',' KB')
  function errorText(error){
@@ -221,7 +221,7 @@ export function vault(ctx){
    empty:t('Enregistrez d’abord un projet, une conversation ou un document.','Save a project, conversation or document first.'),
    crypto:t('Le chiffrement nécessite un navigateur récent et une connexion HTTPS.','Encryption requires a modern browser and HTTPS.'),
    unlock:t('Phrase secrète incorrecte ou sauvegarde endommagée. Aucune donnée ajoutée.','Incorrect passphrase or damaged backup. Nothing was added.'),
-   stale:t('Le compte ou la sauvegarde a changé. Fermez cette fenêtre et vérifiez la version actuelle.','Account or backup changed. Close this window and review the current version.'),
+   stale:t('Le compte ou la sauvegarde a changé. Revenez aux sauvegardes pour vérifier la version actuelle.','Account or backup changed. Return to backups and check the current version.'),
    login:t('Reconnectez-vous au compte pour continuer.','Please sign in again to continue.'),
    offline:t('Compte inaccessible. Vérifiez votre connexion ou utilisez un fichier local.','Account unavailable. Check your connection or use a local file.'),
    partial:t('Restauration partielle. Vérifiez le stockage du navigateur et les éléments déjà ajoutés avant de réessayer.','Partial restore. Check browser storage and the items already added before retrying.')
@@ -233,102 +233,122 @@ export function vault(ctx){
   [data.chats.length,t('Conversations','Chats')],
   [data.drafts.length,t('Documents','Documents')]
  ].map(([n,label])=>'<div><dt>'+label+'</dt><dd>'+n.toLocaleString(lang())+'</dd></div>').join('')+'</dl>'
- function accountView(o){
-  if(!o.signedIn)return `<p>${t('Connectez-vous pour déposer une copie chiffrée et la retrouver sur un autre appareil.','Sign in to store an encrypted copy and retrieve it on another device.')}</p>
-   <div class="vault-buttons"><a class="light" href="/signin-with-chatgpt?return_to=%2F%3Faccount%3D1" target="_top"><img class="brandInline" width="24" height="24" alt="" src="${chatIcon}">${t('Se connecter avec ChatGPT','Sign in with ChatGPT')}</a></div>
-   <details class="vaultFAQ"><summary>${t('Puis-je utiliser mon compte Google ou mon e-mail ?','Can I use Google or email?')}</summary><p>${t('Choisissez « Se connecter avec ChatGPT » et utilisez votre méthode habituelle sur l’écran suivant, par exemple Google, Apple, Microsoft ou votre e-mail. Pour travailler sans compte, utilisez le fichier chiffré.','Choose “Sign in with ChatGPT” and use your usual method on the next screen, such as Google, Apple, Microsoft or email. To work without an account, use the encrypted file.')}</p></details>
-   <div id="backupMethods"></div>`
-  return `<div class="vault-profile"><b>${esc(o.email)}</b>${o.via==='supabase'?bt('vault-end',t('Déconnexion','Sign out'),'','text'):`<a href="/signout-with-chatgpt" target="_top">${t('Déconnexion','Sign out')}</a>`}</div>
-   ${o.via==='supabase'?'<p>'+t('Connexion temporaire pour les sauvegardes. Rechargez la page pour quitter cette session.','Temporary sign-in for backups. Reloading this tab ends the session.')+'</p>':''}
-   <p>${o.size?esc(when(o.savedAt))+' · '+esc(size(o.size)):t('Aucune sauvegarde sur ce compte.','No backup on this account.')}</p>
-   <div class="vault-buttons">${bt('vault-push',o.size?t('Remplacer','Replace'):t('Sauvegarder','Back up'),'upload','light')}${o.size?bt('vault-pull',t('Restaurer','Restore'),'download','light')+sq('vault-delete','delete',t('Supprimer la sauvegarde du compte','Delete account backup')):''}</div>`
+ function accountView(o,compact){
+  const copy=o.size?esc(when(o.savedAt))+' · '+esc(size(o.size)):t('Aucune sauvegarde sur ce compte.','No backup on this account.')
+  const session=o.via==='supabase'?t('La session se termine si vous rechargez cet onglet.','Reloading this tab ends the session.'):''
+  return `<div class="vault-profile"><span class="vault-id">${ic('check')}<b>${esc(o.email)}</b></span>${o.via==='supabase'?bt('vault-end',t('Déconnexion','Sign out'),'','text'):`<a href="/signout-with-chatgpt" target="_top">${t('Déconnexion','Sign out')}</a>`}</div>
+   ${session?'<p>'+session+'</p>':''}
+   ${compact?'':`<div class="vault-saved"><p>${copy}</p>
+   <div class="vault-buttons">${bt('vault-push',o.size?t('Remplacer','Replace'):t('Sauvegarder','Back up'),'upload','primary')}${o.size?bt('vault-pull',t('Restaurer','Restore'),'download','light')+sq('vault-delete','delete',t('Supprimer la sauvegarde du compte','Delete account backup')):''}</div></div>`}`
  }
- async function refresh(){
-  const target=byId('vaultAccount')
-  if(!target)return
+ // Reuse the same login controls and source of truth on Connections and Backups.
+ // Prevent requests from a previous view from replacing a newer login.
+ async function access(root,compact=true){
+  if(!root?.isConnected)return
+  rendered={root:new WeakRef(root),compact}
+  const run=++refreshId
   remote=null
-  target.innerHTML='<p role="status">'+t('Vérification du compte…','Checking account…')+'</p>'
-  try{
-   const o=await accountRequest()
-   if(!target.isConnected)return
-   if(!o.signedIn&&getBackupToken())void endBackupLogin()
-   remote=o;target.innerHTML=accountView(o)
-   if(!o.signedIn)await mountBackupLogin(byId('backupMethods'),{t,esc,ic,googleIcon},refresh)
-  }catch{target.innerHTML='<p>'+errorText(Error('offline'))+'</p>'+bt('vault-refresh',t('Réessayer','Retry'),'reset','small')}
+  root.innerHTML=`<div class="vault-access${compact?' vault-short':''}">
+   <div class="vault-heading"><h2>${t('Accès aux sauvegardes','Backup access')}</h2>
+   ${compact?bt('vault-open',t('Gérer mes sauvegardes','Manage backups'),'arrow','vault-manage'):''}</div>
+   ${compact?'<p>'+t('Les analyses et les fichiers locaux restent accessibles sans compte.','Local files and analysis work without an account.')+'</p>':''}
+   <div class="vault-now"><p role="status">${t('Vérification du compte…','Checking account…')}</p></div>
+   <div class="vault-choices"></div>
+  </div>`
+  const panel=root.querySelector('.vault-now'),methods=root.querySelector('.vault-choices')
+  let o=null,offline=false
+  try{o=await accountRequest()}catch{offline=true}
+  if(!root.isConnected||run!==refreshId)return
+  if(o&&!o.signedIn&&getBackupToken())void endBackupLogin()
+  remote=o
+  if(offline)panel.innerHTML=`<div class="vault-alert"><p>${errorText(Error('offline'))}</p>${bt('vault-refresh',t('Réessayer','Retry'),'reset','small')}</div>`
+  else panel.innerHTML=o.signedIn?accountView(o,compact):''
+  await mountBackupLogin(methods,{t,esc,ic,googleIcon,chatIcon,compact,account:o,offline},refresh)
+ }
+ function refresh(){
+  const root=rendered?.root.deref()
+  if(root?.isConnected)return access(root,rendered.compact)
  }
  function render(){
   byId('main').innerHTML=`<div class="hub vault-hub">
-   <h1>${t('Sauvegardes','Backups')}</h1>
-   <p class="vault-lead">${t('Emportez votre travail sur un autre appareil. Chaque sauvegarde est manuelle et chiffrée dans ce navigateur.','Take your work to another device. Each backup is manual and encrypted in this browser.')}</p>
-   <section class="vault-summary"><h2>${t('Dans ce navigateur','In this browser')}</h2><div id="vaultStats" role="status">…</div></section>
+   <h1>${t('Compte et sauvegardes','Account and backups')}</h1>
+   <p class="vault-lead">${t('Créez une copie chiffrée pour changer d’appareil ou garder une trace de votre travail. La sauvegarde est manuelle.','Create an encrypted copy to move devices or keep a record of your work. Backups are manual.')}</p>
+   <section id="vaultAccount"></section>
+   <p role="status" id="vaultResult"></p>
    <div class="vault-grid">
     <section class="vault-card"><h2>${ic('archive')}${t('Fichier chiffré','Encrypted file')}</h2>
-     <p>${t('Conservez un fichier .trace sur votre appareil ou sur un support de votre choix. Aucun compte requis.','Keep a .trace file on your device or a drive of your choice. No account required.')}</p>
+     <p>${t('Sans compte. Téléchargez un fichier .trace puis ouvrez-le sur l’appareil de votre choix.','No account needed. Download a .trace file and open it on another device.')}</p>
      <div class="vault-buttons">${bt('vault-export',t('Télécharger','Download'),'download','primary')}${bt('vault-import',t('Restaurer un fichier','Restore file'),'upload','light')}</div></section>
-    <section class="vault-card"><h2>${ic('person')}${t('Compte','Account')}</h2><div id="vaultAccount"></div></section>
+    <section class="vault-card"><h2>${ic('folder')}${t('Dans ce navigateur','In this browser')}</h2><div id="vaultStats" role="status">…</div>
+     <p>${t('Les copies incluent les relevés, les actions et les notes. Les pièces jointes, les liens de partage et les accès aux sources sont exclus.','Copies include snapshots, tasks and notes. Attachments, sharing links and source credentials are excluded.')}</p></section>
    </div>
    <div class="vault-foot">${ic('lock')}<div><b>${t('Gardez votre phrase secrète en lieu sûr.','Keep your passphrase safe.')}</b>
-    <p>${t('Trace ne peut pas la récupérer. La limite est de 10 Mo par sauvegarde. Une seule copie est conservée sur le compte.','Trace cannot recover it. The limit is 10 MB per backup. Your account holds one copy.')}</p>
-    <details><summary>${t('Quelles données sont incluses ?','What is included?')}</summary>
-     <p>${t('Les projets enregistrés incluent les relevés, les bilans détaillés, les actions et les notes. Les conversations et documents enregistrés sont aussi inclus. Les pièces jointes, les liens d’accès et les adresses de connexion aux sources sont exclus.','Saved projects include snapshots, detailed reports, actions and notes. Saved chats and documents are included too. Attachments, access links and source connection addresses are excluded.')}</p>
-     <p>${t('Les copies restaurées sont indépendantes. Les partages existants continuent sur l’appareil d’origine. La déconnexion du compte ne supprime pas les données du navigateur.','Restored copies are independent. Existing shares stay on the original device. Signing out leaves local browser data in place.')}</p>
-    </details></div></div>
-   <p role="status" id="vaultResult"></p>
+    <p>${t('Trace ne peut pas la récupérer. Une sauvegarde de 10 Mo maximum par compte. La déconnexion conserve les données locales.','Trace cannot recover it. Each account holds one backup of up to 10 MB. Signing out leaves your local data in place.')}</p>
+   </div></div>
   </div>`
   const target=byId('vaultStats')
-  readBackup().then(data=>{target.innerHTML=stats(data)}).catch(e=>{target.textContent=errorText(e)})
-  refresh()
+  readBackup().then(data=>{if(target.isConnected)target.innerHTML=stats(data)}).catch(e=>{if(target.isConnected)target.textContent=errorText(e)})
+  return access(byId('vaultAccount'),false)
  }
- function finished(message){
-  byId('dialog').close()
-  render()
-  byId('vaultResult').textContent=message
+ function finished(message,form){
+  if(form.isConnected){
+   render()
+   byId('vaultResult').textContent=message
+   byId('main').focus()
+  }
   note(message)
  }
- // One short-lived form per operation. Inputs are never copied to global state.
+ // The backup form lives in the workspace. Its secret fields exist only
+ // while that step is open. Navigating away must not revive the form.
  function prompt(title,content,submit,run,danger=false){
-  modal(title,`<form id="vaultForm" class="vault-form">${content}
-   <p role="alert"></p><button class="${danger?'vault-danger':'primary'}" type="submit">${submit}</button></form>`)
-  const dialog=byId('dialog'),form=byId('vaultForm'),alert=form.querySelector('[role=alert]')
-  const submitButton=form.querySelector('[type=submit]')
-  const block=e=>e.preventDefault()
-  const clear=()=>{form.reset();form.onsubmit=null;form.remove()}
-  dialog.addEventListener('close',clear,{once:true})
+  byId('main').innerHTML=`<div class="hub vault-hub vault-step">
+    <h1>${title}</h1>
+    <form id="vaultForm" class="vault-form">${content}
+     <p role="alert"></p>
+     <div class="vault-buttons"><button class="${danger?'vault-danger':'primary'}" type="submit">${submit}</button>
+     <button class="light" type="button">${t('Annuler','Cancel')}</button></div>
+    </form></div>`
+  const form=byId('vaultForm'),alert=form.querySelector('[role=alert]')
+  const submitButton=form.querySelector('[type=submit]'),cancel=form.querySelector('[type=button]')
+  const clear=()=>{form.reset();form.onsubmit=null;cancel.onclick=null}
+  cancel.onclick=()=>{clear();render();byId('main').focus()}
   form.onsubmit=async e=>{
    e.preventDefault()
-   if(submitButton.disabled)return
-   const inputs=new FormData(form),controls=[...dialog.querySelectorAll('button,input')]
+   if(submitButton.disabled||!form.isConnected)return
+   const inputs=new FormData(form),controls=form.querySelectorAll('button,input')
    controls.forEach(x=>x.disabled=true)
    alert.textContent=''
    submitButton.textContent=t('Traitement…','Working…')
-   dialog.addEventListener('cancel',block)
    try{
-    const next=await run(inputs)
-    if(form.isConnected&&dialog.open&&next){
-     dialog.removeEventListener('close',clear)
-     clear();dialog.close()
-     // Wait for this dialog's close event before attaching the next handler.
-     dialog.addEventListener('close',()=>{if(!dialog.open)next()},{once:true})
-    }
+    const next=await run(inputs,form)
+    const active=form.isConnected
+    clear()
+    if(active&&next)next()
    }catch(error){
     alert.textContent=errorText(error)
-    if(['stale','login','offline'].includes(error.message))refresh()
+    if(['stale','login','offline'].includes(error.message)){
+     form.reset()
+     submitButton.hidden=true
+     form.onsubmit=event=>event.preventDefault()
+     cancel.textContent=t('Revenir aux sauvegardes','Back to backups')
+    }
    }finally{
-    dialog.removeEventListener('cancel',block)
     submitButton.textContent=submit
     controls.forEach(x=>x.disabled=false)
    }
   }
-  form.querySelector('input')?.focus()
+  window.scrollTo(0,0)
+  const first=form.querySelector('input')||cancel
+  first.focus()
  }
  function preview(data){
   prompt(t('Vérifier la sauvegarde','Review backup'),
    `<p>${esc(when(data.at))}</p>${stats(data)}<p>${t('Les éléments seront ajoutés sur cet appareil sans écraser les données existantes. Les projets restaurés seront privés et indépendants.','Items will be added to this device without overwriting existing data. Restored projects will be private, independent copies.')}</p>`,
-   t('Ajouter sur cet appareil','Add to this device'),async()=>{
+   t('Ajouter sur cet appareil','Add to this device'),async(_,form)=>{
     const result=await restoreBackup(data)
     document.dispatchEvent(new Event('trace:history'))
     const n=result.projects+result.chats+result.drafts
-    finished(n?t(`Éléments ajoutés · ${n}`,`Items added · ${n}`):t('Ces éléments sont déjà présents.','These items are already here.'))
+    finished(n?t(`Éléments ajoutés · ${n}`,`Items added · ${n}`):t('Ces éléments sont déjà présents.','These items are already here.'),form)
    })
  }
  function operation(action){
@@ -337,9 +357,9 @@ export function vault(ctx){
   if(action==='delete'){
    return prompt(t('Supprimer la sauvegarde ?','Delete backup?'),
     `<p>${esc(account.email)} · ${esc(when(account.savedAt))}</p><p>${t('La copie du compte sera supprimée définitivement. Les fichiers et les données de cet appareil seront conservés.','The account copy will be permanently deleted. Files and data on this device will remain.')}</p>`,
-    t('Supprimer définitivement','Delete permanently'),async()=>{
+    t('Supprimer définitivement','Delete permanently'),async(_,form)=>{
      await accountRequest('DELETE',account)
-     finished(t('Sauvegarde du compte supprimée.','Account backup deleted.'))
+     finished(t('Sauvegarde du compte supprimée.','Account backup deleted.'),form)
     },true)
   }
   const save=action==='push'||action==='export'
@@ -352,23 +372,24 @@ export function vault(ctx){
   prompt(save?t('Créer une sauvegarde','Create backup'):t('Ouvrir une sauvegarde','Open backup'),
    destination+warning+fields,
    save?(cloud?(account.size?t('Chiffrer et remplacer','Encrypt and replace'):t('Chiffrer et sauvegarder','Encrypt and back up')):t('Chiffrer et télécharger','Encrypt and download')):t('Déchiffrer et vérifier','Decrypt and review'),
-   async form=>{
-    const password=form.get('password')
+   async (fields,form)=>{
+    const password=fields.get('password')
     if(save){
-     if(password!==form.get('confirm'))fail('mismatch')
+     if(password!==fields.get('confirm'))fail('mismatch')
      const bytes=await sealBackup(await readBackup(),password)
+     if(!form.isConnected)return
      if(cloud)await accountRequest('PUT',account,bytes)
      else download(bytes)
-     finished((cloud?t('Copie sauvegardée sur le compte','Account backed up'):t('Téléchargement lancé','Download started'))+' · '+size(bytes.length))
+     finished((cloud?t('Copie sauvegardée sur le compte','Account backed up'):t('Téléchargement lancé','Download started'))+' · '+size(bytes.length),form)
     }else{
-     const file=form.get('backup')
+     const file=fields.get('backup')
      if(file&&file.size>vaultLimit)fail('large')
      const data=await unlockBackup(cloud?await accountRequest('GET',account):await file.arrayBuffer(),password)
      return ()=>preview(data)
     }
    })
  }
- return {render,dispatch(a){
+ return {render,access,dispatch(a){
   if(!a.startsWith('vault-'))return false
   if(a==='vault-open')show('vault')
   else if(a==='vault-refresh')refresh()

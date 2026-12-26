@@ -14,13 +14,13 @@ function fixture(t,config=conf){
   set innerHTML(val){
    this.html=val
    this.buttons=[...val.matchAll(/data-way="([a-z]+)"/g)].map(([,way])=>({dataset:{way},focus(){}}))
-   if(!this.buttons.length)this.buttons=[{},{}]
+   if(!this.buttons.length&&/class="blForm"/.test(val))this.buttons=[{focus(){}},{focus(){}}]
   },
-  querySelector(sel){return sel==='input'?input:sel==='form'?this:msg},
+  querySelector(sel){return sel==='input'?input:sel==='form'?this:sel.startsWith('[data-way')?this.buttons.find(b=>sel.includes(b.dataset.way)):msg},
   querySelectorAll(){return this.buttons}
  }
  const root={isConnected:true,append(host){this.host=host}}
- const globals={window:{confirm:()=>true},location:loc,history:{state:{},replaceState(state,title,url){loc.href=String(url)}},
+ const globals={location:loc,history:{state:{},replaceState(state,title,url){loc.href=String(url)}},
   document:{createElement(){return element}},sessionStorage:{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)},
   fetch:async(path,params)=>{
    requests.push({path,params})
@@ -35,15 +35,19 @@ function fixture(t,config=conf){
  }
  return {element,root,requests,loc,saved,msg,
   submit(value){input.value=value;return element.onsubmit({preventDefault(){}})},
-  mount:()=>mountBackupLogin(root,ctx,()=>{refreshes++}),
+  mount:(overrides={})=>mountBackupLogin(root,{...ctx,...overrides},()=>{refreshes++}),
   count:()=>refreshes}
 }
 
-test('Backup identity stays invisible without a trusted, enabled service',async t=>{
+test('Unconfigured methods remain visible without accepting credentials',async t=>{
  for(const patch of [{methods:[]},{methods:['other']},{url:conf.url+'.example.com'},{key:'sb_secret_not_public'}]){
   const f=fixture(t,{...conf,...patch})
   await f.mount()
-  assert.equal(f.root.host,undefined)
+  assert.equal(f.element.buttons.length,0)
+  assert.equal((f.element.html.match(/Not enabled/g)||[]).length,3)
+  for(const name of ['ChatGPT','Google','Email','Phone'])assert.ok(f.element.html.includes(name))
+  assert.match(f.element.html,/href="\/signin-with-chatgpt\?return_to=%2F%3Faccount%3D1"/)
+  assert.doesNotMatch(f.element.html,/data-way=|<input|sb_secret_not_public/)
   assert.equal(f.requests.length,1)
  }
 })
@@ -62,14 +66,18 @@ test('Cancelling Google before leaving the workspace keeps the user on the curre
  const f=fixture(t)
  await f.mount()
  const before=f.loc.href
- window.confirm=()=>false
  await f.element.buttons[0].onclick()
+ assert.match(f.element.html,/Save your work/)
+ assert.equal(f.saved.size,0)
+ await f.element.buttons[1].onclick()
+ assert.match(f.element.html,/data-way="google"/)
  assert.equal(f.loc.href,before)
  assert.equal(f.saved.size,0)
 })
 test('Google uses S256, one-use tab state, a fixed callback and keeps only the transient access token',async t=>{
  const f=fixture(t)
  await f.mount()
+ await f.element.buttons[0].onclick()
  await f.element.buttons[0].onclick()
  const target=new URL(f.loc.href),p=target.searchParams
  assert.equal(target.origin,conf.url)
@@ -124,4 +132,27 @@ for(const method of ['phone','email'])test('Only explicit '+method+' requests se
  t.mock.method(Date,'now',()=>now+3601000)
  assert.equal(getBackupToken(),'')
  await endBackupLogin()
+})
+
+test('Compact login returns to Connections and preserves the hosted sign-in route',async t=>{
+ const f=fixture(t)
+ await f.mount({compact:true})
+ assert.match(f.element.html,/href="\/signin-with-chatgpt\?return_to=%2F%3Fview%3Dconnections"/)
+ assert.equal(f.element.buttons.length,3)
+ assert.equal(f.requests.length,1)
+})
+test('Signed-in accounts see statuses without a second sign-in form',async t=>{
+ const f=fixture(t)
+ await f.mount({account:{signedIn:true}})
+ assert.equal(f.element.buttons.length,0)
+ assert.match(f.element.html,/data-method="chatgpt" data-state="active"/)
+ assert.doesNotMatch(f.element.html,/href=|data-way=/)
+})
+test('Offline mode does not offer a credential or make requests',async t=>{
+ const f=fixture(t)
+ await f.mount({offline:true})
+ assert.equal(f.requests.length,0)
+ assert.equal(f.element.buttons.length,0)
+ assert.equal((f.element.html.match(/Unavailable/g)||[]).length,4)
+ assert.doesNotMatch(f.element.html,/href=|data-way=/)
 })

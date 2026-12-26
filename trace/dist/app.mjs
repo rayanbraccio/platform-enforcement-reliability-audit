@@ -60,11 +60,51 @@ custom:t('Chaque condition doit être satisfaite pour le même dossier. Des lign
 })
 const cats=()=>({all:t('Tous les dossiers','All cases'),flag:t('À examiner','Flagged'),unknown:t('Indéterminés','Inconclusive'),ok:t('Sans alerte','No alert'),excluded:t('Hors périmètre','Out of scope')})
 function note(x){$('#toast').textContent=x;$('#toast').className='on';clearTimeout(timer);timer=setTimeout(()=>$('#toast').className='',3500)}
+// The workspace stays mounted while a task occupies the page. Only the mobile
+// navigation drawer uses the modal top layer.
+let beforeTask=null
 function modal(title,body,wide=false){
- if(dia.open)dia.close();dia.className=wide?'wide':'';
- dia.innerHTML=`<div class="modalHead"><h2 id="modalTitle">${esc(title)}</h2>${sq('close','close',t('Fermer','Close'))}</div>${body}`;dia.showModal();dia.scrollTop=0
+ const drawer=body.startsWith('<div class="drawerLinks">')
+ if(!dia.open&&!drawer)beforeTask={page,top:scrollY,from:document.activeElement}
+ if(dia.open)dia.close()
+ if(!drawer&&!beforeTask)beforeTask={page,top:scrollY,from:null}
+ dia.className=drawer?'navDrawer':wide?'taskPage wide':'taskPage'
+ dia.setAttribute('role',drawer?'dialog':'region')
+ const back=bt('close',t('Retour','Back'),'back10','back10')
+ dia.innerHTML=`<div class="modalHead">${drawer?'':back}<h2 tabindex="-1" id="modalTitle">${esc(title)}</h2>${drawer?sq('close','close',t('Fermer','Close')):''}</div>${body}`
+ if(drawer){dia.showModal();return}
+ dia.show();scrollTo(0,0)
+ const auto=dia.querySelector('[autofocus]')
+ ;(auto||$('#modalTitle')).focus({preventScroll:true})
+ if(dia.querySelector('.explain:not(.confirm) h3'))paginateNote(dia.querySelector('.explain:not(.confirm)'))
 }
+function paginateNote(area){
+ const headings=[...area.querySelectorAll(':scope>h3')]
+ if(headings.length<3)return
+ const sections=headings.map(title=>{
+  const group=document.createElement('section')
+  title.before(group);group.append(title)
+  while(group.nextElementSibling?.matches('p,ul'))group.append(group.nextElementSibling)
+  return group
+ })
+ const index=document.createElement('div')
+ index.className='topicNav'
+ const display=n=>{sections.forEach((s,i)=>{s.hidden=i!==n;index.children[i].setAttribute('aria-pressed',String(i===n))})}
+ headings.forEach((title,i)=>{const b=document.createElement('button');b.type='button';b.textContent=title.textContent;b.onclick=()=>display(i);index.append(b)})
+ area.prepend(index);area.classList.add('topicLayout');display(0)
+}
+dia.addEventListener('close',()=>{
+ if(dia.open)return
+ const pos=beforeTask;beforeTask=null
+ if(pos&&page===pos.page&&pos.from?.isConnected&&document.activeElement===document.body){
+  pos.from.focus({preventScroll:true});scrollTo(0,pos.top)
+ }
+ dia.replaceChildren()
+})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dia.open&&dia.classList.contains('taskPage')&&!e.defaultPrevented)dia.close()})
+
 Object.assign(paths,{
+ back10:'M20 12H4m7-7-7 7 7 7',
  table:'M3 4h18v16H3ZM3 10h18M3 15h18M10 4v16',
  notes:'M6 3h12l2 2v16H4V3ZM8 9h8M8 13h8M8 17h4',
  compare:'M4 20V10h4v10ZM11 20V4h4v16ZM18 20v-7h3v7Z',
@@ -90,7 +130,7 @@ Object.assign(paths,{
  split:'M3 4h7v16H3zM14 4h7v16h-7zM3 9h7m4 5h7',
 })
 function spaces(){return [
- ['home',t('Accueil','Home'),'home'],['projects',t('Projets','Projects'),'folder'],['simulation',t('Intelligence','Intelligence'),'ai'],
+ ['home',t('Accueil','Home'),'home'],['projects',t('Projets','Projects'),'folder'],['simulation',t('Simulations','Simulations'),'ai'],
  ['documents',t('Documents','Documents'),'notes'],['routines',t('Automatisations','Automations'),'clock'],['connections',t('Connexions','Connections'),'plugs']
 ]}
 function links(){
@@ -137,9 +177,9 @@ const guideIcons=['chart','clock','shield','team','trend','notes','plugs','paths
 function guideList(){
  const catalog=films.map((key,i)=>{
   const {title,duration}=guideInfo(key,t)
-  return bt('film:'+key,`<span class="reelSymbol">${ic(guideIcons[i])}</span><b>${esc(title)}</b><small>0:${duration}</small>${ic('play9')}`,'','reelChoice')
+  return bt('film:'+key,`<span class="reelSymbol">${ic(guideIcons[i])}</span><b>${esc(title)}</b><small>${Math.floor(duration/60)}:${String(duration%60).padStart(2,'0')}</small>${ic('play9')}`,'','reelChoice')
  }).join('')
- modal(t('Tutoriels','Tutorials'),`<div class="reelGrid">${catalog}</div><div class="prFoot">${bt('learn',t('Aide et exemples','Help and examples'),'info','text')}${bt('practice',t('Essayer sur 3 dossiers','Try it with 3 cases'),'table','light')}</div>`,true)
+ main.innerHTML=`<div class="hub filmsHub"><h1>${t('Tutoriels','Tutorials')}</h1><p class="intro">${t('Choisissez une tâche. Regardez les gestes dans Trace ou avancez à votre rythme.','Choose a task. Watch the steps in Trace or follow along at your own pace.')}</p><div class="reelGrid">${catalog}</div><div class="prFoot">${bt('learn',t('Aide et exemples','Help and examples'),'info','text')}${bt('practice',t('Essayer sur 3 dossiers','Try it with 3 cases'),'table','light')}</div></div>`
 }
 const selectedPage=()=>['project','review'].includes(page)?'projects':page
 function sideLinks(drawer=false){
@@ -155,8 +195,8 @@ function sideLinks(drawer=false){
  ${res?item('results',t('Résultats','Results'),'chart',current==='results'):''}</nav>
  ${group(t('Ressources','Resources'))}
  ${item('log-open',t('Historique','History'),'history')}
- ${item('reels',t('Tutoriels','Tutorials'),'scenes',false,'<small>'+films.length+'</small>')}
- ${item('learn',t('Aide et exemples','Help and examples'),'info')}
+ ${item('reels',t('Tutoriels','Tutorials'),'scenes',['reels','film'].includes(current),'<small>'+films.length+'</small>')}
+ ${item('learn',t('Aide et exemples','Help and examples'),'info',current==='learn')}
  ${item('menu',t('Tous les outils','All tools'),'grid9')}
  </div><div class="railBase">
  ${item('pj-join',t('Rejoindre un projet','Join project'),'join')}
@@ -166,11 +206,12 @@ function sideLinks(drawer=false){
 }
 function nav(){
  document.documentElement.lang=lang;document.documentElement.dataset.theme=theme
+ const color=document.querySelector('meta[name=theme-color]');if(color)color.content=theme==='dark'?'#000000':'#fff'
  document.title='Trace · '+t('Espace de travail','Workspace')
  const skip=$('.skipMain');if(skip)skip.textContent=t('Aller au contenu','Skip to main content')
  const isProject=['project','review'].includes(page)
  const current=selectedPage()
- const path=spaces().find(([k])=>k===current)?.[1]||({vault:t('Sauvegardes','Backups'),setup:t('Mes tableaux','My tables'),results:t('Résultats','Results')})[page]||'Trace'
+ const path=spaces().find(([k])=>k===current)?.[1]||({learn:t('Aide et exemples','Help and examples'),reels:t('Tutoriels','Tutorials'),film:t('Tutoriels','Tutorials'),vault:t('Compte et sauvegardes','Account and backups'),setup:t('Mes tableaux','My tables'),results:t('Résultats','Results')})[page]||'Trace'
  const logo=`<a href="#" data-act="home" class="brand9" aria-label="Trace">${wordmark}</a>`
  const tools=bt('lang',lang.toUpperCase(),'','lang9',`aria-label="${t('Switch to English','Passer en français')}"`)+sq('theme',theme==='light'?'moon':'sun',t('Changer de thème','Switch theme'))
  const guide=films.includes(current)&&current!=='home'?bt('film:'+current,`<span>${t('Tutoriel','Tutorial')}</span>`,'play9','watchFilm',`aria-label="${t('Voir le tutoriel','Watch tutorial')}"`):''
@@ -183,7 +224,8 @@ function nav(){
  ${logo}<div class="actions9">${guide}${bt('upload','<span>'+t('Importer','Import')+'</span>','upload','upload9','aria-label="'+t('Importer','Import')+'"')}<i></i>${tools}${sq('vault-open','user',t('Compte et sauvegardes','Account and backups'))}</div>
  </div>`
 }
-function show(to,top=true){if(dia.open)dia.close();anim();anim=()=>{};page=to;nav();({home,setup,results,project:projectUI.render,projects:projectUI.list,review:projectUI.review,simulation:sim.render,vault:safe.render,connections:linksUI.render,routines:runs.render,documents:docs.render})[to]();if(top)scrollTo(0,0)}
+let filmKey='home'
+function show(to,top=true,autoplay=false){beforeTask=null;if(dia.open)dia.close();anim();anim=()=>{};page=to;nav();({home,learn:()=>openLearning(ctx),reels:guideList,film:()=>{anim=openGuide(filmKey,ctx,autoplay)||(()=>{})},setup,results,project:projectUI.render,projects:projectUI.list,review:projectUI.review,simulation:sim.render,vault:safe.render,connections:linksUI.render,routines:runs.render,documents:docs.render})[to]();if(top)scrollTo(0,0)}
 const pasteBtn=()=>bt('paste',t('Coller un tableau','Paste a table'),'copy','link')
 import {createAssistant} from './assistant.mjs'
 import {overview} from './context.mjs'
@@ -195,7 +237,15 @@ ctx.sync=syncManager({...ctx,readSource,busyProject:()=>['project','review'].inc
 const reminders=pushControls(ctx)
 Object.assign(ctx,reminders)
 const sim=simulation(ctx),safe=vault(ctx),linksUI=connections(ctx),docs=documents(ctx),runs=routines(ctx)
+ctx.access=root=>safe.access(root)
 const assistant=createAssistant({studio,projectUI,t,lang:()=>lang,esc,bt,ic,sq,brow,modal,note,refresh:()=>show('home',false),paste,hasTables:()=>files.length>0,controls:()=>`<div class="wrap checks">${brow(t('Contrôles sur fichiers','Spreadsheet checks'))}<div class="grid">${intents.map(m=>bt('about:'+m,names()[m],m,'choice')).join('')}</div></div>`})
+function challenge(i){
+ const root=$('#quiz10')
+ if(!root||![0,1,2].includes(i))return
+ const tip=[t('12 h reste sous le seuil.','12 h is below the limit.'),t('24 h correspond exactement au délai.','24 h is exactly on the deadline.'),t('Bien vu !','Exactly!')][i]
+ root.querySelectorAll('[data-act^="mini:"]').forEach((b,j)=>{b.dataset.verdict=j===2?'right':j===i?'retry':'';b.setAttribute('aria-pressed',String(j===i))})
+ root.querySelector('[role=status]').textContent=tip+' '+t('32 h, c’est 8 h de retard.','32 h is 8 h late.')
+}
 function home(){
  main.innerHTML=assistant.home();assistant.lock()
  projectUI.recent($('#recentProjects'),true);recent();runs.scan()
@@ -434,7 +484,7 @@ function detail(i,start=0){
  const ordered=c.rows.slice().sort((a,b)=>(a.ts??Infinity)-(b.ts??Infinity))
  const evidence=ordered.slice(start,start+20).map((row,j)=>{
   const src=sources[row.si]
-  return `<details ${!j?'open':''}><summary>${esc(src.source)} · ${t('ligne','row')} ${row.line} · ${date(row.ts)}</summary><dl>${src.headers.map((x,n)=>`<dt>${esc(x)}</dt><dd>${esc(src.rows[row.index][n]||'—')}</dd>`).join('')}</dl></details>`
+  return `<details open><summary>${esc(src.source)} · ${t('ligne','row')} ${row.line} · ${date(row.ts)}</summary><dl>${src.headers.map((x,n)=>`<dt>${esc(x)}</dt><dd>${esc(src.rows[row.index][n]||'—')}</dd>`).join('')}</dl></details>`
  }).join('')
  modal(c.id,`<div class="explain">${brow(cats()[bucket])}<h3>${reason(r)}</h3><p>${[c.market,c.status,c.rawDecision].filter(Boolean).map(esc).join(' · ')}</p><p>${esc(ruleText())}</p>
  ${hasTime(k)?`<p>${t('Durée observée','Elapsed time')} · <b>${measure(c)}</b></p>`:''}
@@ -496,9 +546,10 @@ function selectFilter(v,g=''){
  offset=0;filter=v;group=g;search='';$('#bucket').value=v;$('#group').value=g;$('#lookup').value='';rows();$('#cases').scrollIntoView()
 }
 function act(a,x,y){
- if(a==='film'&&films.includes(x))return openGuide(x,ctx)
- if(a==='reels')return guideList()
- if(a==='learn')return openLearning(ctx)
+ if(a==='film'&&films.includes(x)){filmKey=x;return show('film',true,true)}
+ if(a==='reels'||a==='learn')return show(a)
+ if(a==='jump'){if(x==='home')return show('home');if(spaces().some(([k])=>k===x))return show(x)}
+ if(a==='mini')return challenge(+x)
  if(a==='practice')return practice(ctx)
  if(a==='collapse'){compact=!compact;save('compact',compact?'yes':'no');nav();$('#bar [data-act="collapse"]').focus({preventScroll:true});return}
  if(a==='drawer'){modal('Trace',`<div class="drawerLinks">${sideLinks(true)}</div>`);dia.classList.add('navDrawer');return}
@@ -517,7 +568,7 @@ function act(a,x,y){
  case 'close':dia.close();break
  case 'menu':modal('Trace',`<div class="menu">${links()}${footLinks()}<div class="actions">${bt('lang',t('English','Français'),'globe','light')}${bt('theme',t('Thème','Theme'),theme==='light'?'moon':'sun','light')}</div></div>`);break
  case 'checks':modal(t('Contrôles sur fichiers','File checks'),`<p>${t('Choisissez un contrôle, puis ajoutez un tableau Excel ou CSV. Les calculs restent sur cet appareil.','Choose a check, then add an Excel or CSV file. Calculations run on this device.')}</p><div class="checkList">${intents.map(m=>bt('about:'+m,names()[m],m,'choice')).join('')}</div><div class="end">${pasteBtn()}${bt('upload',t('Importer','Import'),'upload','primary')}</div>`,true);break
- case 'theme':if(dia.open)dia.close();theme=theme==='light'?'dark':'light';save('theme',theme);nav();break
+ case 'theme':if(dia.classList.contains('navDrawer')&&dia.open)dia.close();theme=theme==='light'?'dark':'light';save('theme',theme);nav();break
  case 'lang':lang=lang==='fr'?'en':'fr';save('lang',lang);if(param){let u=new URL(location.href);u.searchParams.set('lang',lang);history.replaceState(null,'',u)}show(page,false);break
  case 'use':k=x;h=suggested(k)||24;idea=null;dia.close();if(files.length)show('setup');else $('#files').click();break
  case 'upload':if(dia.open)dia.close();$('#files').click();break
@@ -581,11 +632,11 @@ show(spaces().some(([k])=>k===firstPage)?firstPage:'home')
 projectUI.handleHash()
 if(new URLSearchParams(location.search).get('account')==='1'&&!dia.open)show('vault')
 if(launchGuide&&!dia.open&&!location.hash&&!new URLSearchParams(location.search).has('oauth')){
- if(launchGuide==='all')guideList()
- else if(launchGuide==='help')openLearning(ctx)
+ if(launchGuide==='all')show('reels')
+ else if(launchGuide==='help')show('learn')
  else if(launchGuide==='practice')practice(ctx)
- else if(films.includes(launchGuide))openGuide(launchGuide,ctx)
- if(dia.open){
+ else if(films.includes(launchGuide)){filmKey=launchGuide;show('film')}
+ if(dia.open||['reels','learn','film'].includes(page)){
   const u=new URL(location.href);u.searchParams.delete('guide')
   history.replaceState(null,'',u)
  }

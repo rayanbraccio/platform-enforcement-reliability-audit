@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {learningTopics,searchLearning,openLearning} from '../dist/learning.mjs'
+import {learningTopics,searchLearning,openLearning,workloadExample} from '../dist/learning.mjs'
 import {calc} from '../dist/context.mjs'
 
 const fr=(first)=>first,en=(_,second)=>second
@@ -11,7 +11,7 @@ test('Help covers matching topics and all eight films in both languages',()=>{
  assert.deepEqual(topics.map(x=>x.items.length),translated.map(x=>x.items.length))
  for(const sections of [topics,translated]){
   const content=sections.flatMap(x=>x.items)
-  assert.equal(new Set(content.map(x=>x.title)).size,26)
+  assert.equal(new Set(content.map(x=>x.title)).size,28)
   assert.deepEqual([...new Set(content.map(x=>x.film).filter(Boolean))].sort(),
    ['connections','documents','home','projects','results','routines','setup','simulation'])
   for(const item of content)assert.ok(item.steps.length>=1&&item.steps.length<=3)
@@ -37,32 +37,89 @@ test('The first-use prompt really produces the expected local answer',()=>{
  }
 })
 
-test('Help renders the practice action and filters its own text without echoing user input',()=>{
- const stub=()=>({addEventListener(key,fn){this[key]=fn},setAttribute(name,value){this[name]=value}})
- const input={value:'',...stub()},details={},buttons=topics.map(stub)
- const count={},results={querySelector(){return details}}
- const hub={querySelector:q=>({input,'.learnStatus':count,'#learnResults':results})[q],querySelectorAll:()=>buttons}
+test('The workload example recomputes when daily intake changes in both languages',()=>{
+ for(const t of [fr,en]){
+  for(const [inbound,days] of [[10,6],[20,12],[25,24]]){
+   const {summary,question}=workloadExample(t,inbound)
+   assert.match(summary,new RegExp(days+' (jours|days)'))
+   assert.match(question,new RegExp('(?:reçoit |receive )'+inbound))
+  }
+  assert.match(workloadExample(t,30).summary,/stable|flat/)
+ }
+})
+
+function showHelp(t){
+ const element=()=>({
+  value:'',dataset:{},addEventListener(key,fn){this[key]=fn},setAttribute(name,value){this[name]=value},
+  querySelectorAll:()=>[],getBoundingClientRect:()=>({top:100}),focus(){this.focused=true}
+ })
+ const nodes=new Map(),buttons=topics.map(element)
+ const get=q=>{if(!nodes.has(q))nodes.set(q,element());return nodes.get(q)}
+ const main={querySelector:get,querySelectorAll:()=>buttons}
  const old=globalThis.document
- globalThis.document={querySelector:()=>hub}
+ globalThis.document={querySelector:q=>{assert.equal(q,'#main');return main}}
  try{
-  let html
-  openLearning({t:fr,modal:(_,body)=>html=body,esc:x=>x,ic:()=>''})
-  assert.match(html,/data-act="practice"/)
-  assert.match(html,/data-act="reels"/)
-  assert.match(results.innerHTML,/data-act="film:home"/)
-  input.value='<svg onload=bad()>'
-  input.input()
-  assert.match(count.textContent,/Aucun résultat/)
-  assert.equal(results.innerHTML,'')
-  input.value='Trello'
-  input.input()
-  assert.equal(details.open,true)
-  buttons[2].click()
-  assert.equal(input.value,'')
-  assert.equal(buttons[2]['aria-pressed'],'true')
-  assert.match(results.innerHTML,/data-act="film:connections"/)
+  openLearning({t,esc:x=>x,ic:()=>'',modal:()=>assert.fail('The help page must not open a dialog')})
  }finally{
   if(old===undefined)delete globalThis.document
   else globalThis.document=old
  }
+ return {get,buttons,main,answer:get('#learnAnswer'),search:get('.learnSearch input')}
+}
+
+test('Help is a standalone page with one complete answer, a hands-on example and direct navigation',()=>{
+ const {get,buttons,main,answer}=showHelp(fr)
+ assert.match(main.innerHTML,/data-act="practice"/)
+ assert.match(main.innerHTML,/data-act="reels"/)
+ assert.doesNotMatch(main.innerHTML+answer.innerHTML,/<(dialog|details|summary)\b|24 secondes/)
+ assert.match(answer.innerHTML,/Tickets reçus par jour/)
+ assert.match(get('.learnOutcome').innerHTML,/12 jours/)
+ answer.onclick({target:{closest:()=>({dataset:{received:'10'}})}})
+ assert.match(get('.learnOutcome').innerHTML,/6 jours/)
+ assert.match(get('.learnQuote').textContent,/reçoit 10/)
+ get('.learnNext').onclick()
+ assert.match(answer.innerHTML,/data-act="film:setup"/)
+ assert.match(answer.innerHTML,/Donnez un nom/)
+ get('.learnPrev').onclick()
+ assert.match(answer.innerHTML,/Tickets reçus par jour/)
+ buttons[2].click()
+ assert.match(answer.innerHTML,/Notion/)
+ assert.match(answer.innerHTML,/data-act="film:connections"/)
+ get('.learnList').onclick({target:{closest:()=>({dataset:{helpItem:'2'}})}})
+ assert.equal(get('#learnTitle').focused,true)
+ assert.doesNotMatch(answer.innerHTML,/data-act="film:connections"/)
+ assert.match(answer.innerHTML,/Google Sheets/)
+})
+
+test('Search never echoes input and shows bounded groups with access to every result',()=>{
+ const {get,buttons,search,answer}=showHelp(en)
+ search.value='<svg onload=bad()>'
+ search.input()
+ assert.equal(get('.learnStatus').textContent,'No results')
+ assert.equal(get('.learnEmpty').hidden,false)
+ assert.equal(answer.innerHTML,'')
+ assert.equal(get('.learnList').innerHTML,'')
+ get('.learnEmpty button').onclick()
+ assert.equal(search.value,'')
+ assert.equal(search.focused,true)
+ search.value='Trello'
+ search.input()
+ assert.equal(get('.learnMove').hidden,true)
+ assert.match(answer.innerHTML,/Trello/)
+ assert.match(answer.innerHTML,/JSON/)
+ search.value='a'
+ search.input()
+ const found=searchLearning(learningTopics(en),'a')
+ assert.ok(found.length>5)
+ assert.equal((get('.learnList').innerHTML.match(/data-help-item=/g)||[]).length,5)
+ for(let i=0;i<found.length;i++){
+  assert.ok(answer.innerHTML.includes(found[i].title))
+  assert.ok(get('.learnList').innerHTML.includes(found[i].title))
+  assert.doesNotMatch(answer.innerHTML,/<(dialog|summary|details)\b|24 seconds/)
+  get('.learnNext').onclick()
+ }
+ assert.ok(answer.innerHTML.includes(found[0].title))
+ buttons[2].click()
+ assert.equal(search.value,'')
+ assert.equal(buttons[2]['aria-pressed'],'true')
 })

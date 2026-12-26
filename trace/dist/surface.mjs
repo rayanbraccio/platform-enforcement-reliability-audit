@@ -3,11 +3,16 @@ import {landscape,artTile} from './studio-art.mjs'
 export function shell({t,bt,ic,heading,composer}){
  const tile=(key,type,title,sub)=>bt(key,`<i>${artTile(type)}</i><b>${title}</b><small>${sub}</small>`,'','launchTile '+type)
  return `<div class="hub startHub">
- <section class="workBanner">
+ <div class="topPair"><section class="workBanner">
  <div class="bannerCopy"><h1>${heading}</h1>
- <p>${t('Posez une question ou explorez vos données.','Ask a question or explore your data.')}</p>
- <div class="workLearn">${bt('film:home',t('Voir le tutoriel','Watch tutorial')+'<span>0:24</span>','play9','watchFilm')}${bt('practice',t('Essayer sur 3 dossiers','Try it with 3 cases'),'','tryIt')}</div></div>
+ <p>${t('Partez d’une question ou d’un fichier.','Start with a question or a file.')}</p>
+ <div class="workLearn">${bt('film:home',t('Voir le tutoriel','Watch tutorial'),'play9','watchFilm')}${bt('practice',t('Essayer','Try it'),'','tryIt')}</div></div>
  ${landscape()}</section>
+ <section id="quiz10" aria-labelledby="miniTitle">
+ <div class="miniBrow">${ic('aura')}${t('Défi express','Quick challenge')}</div>
+ <h2 id="miniTitle">${t('Quel délai dépasse 24 h ?','Which duration exceeds 24 h?')}</h2>
+ <div class="miniOptions">${[12,24,32].map((n,i)=>bt('mini:'+i,n+' h','','','aria-pressed="false"')).join('')}</div>
+ <div role="status">${t('Choisissez une durée.','Pick a duration.')}</div></section></div>
  <div id="dueReviews" hidden></div>
  <section class="startChatBox">
  ${composer}</section>

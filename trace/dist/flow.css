@@ -1,0 +1,102 @@
+/* Work screens keep one document scrollbar, with a persistent navigation rail. */
+html:has(#dialog.taskPage[open]) body{overflow:visible}
+body:has(#dialog.taskPage[open]) #main{display:none}
+body:has(#dialog.taskPage[open]) .deskBar .actions9 .watchFilm{display:none}
+body dialog#dialog.taskPage[open]{isolation:isolate;position:static;inset:auto;width:min(92%,720px);max-width:100%;margin:clamp(22px,4vw,48px) auto 70px;height:auto;max-height:none;overflow:visible;padding:0;box-shadow:none;background:transparent;border:0;border-radius:0;color:var(--ink);animation:none}
+body dialog#dialog.taskPage.wide[open],body dialog#dialog.taskPage[open]:has(.topicLayout,.checkList,.menu,.practice,.logBox){width:min(92%,1040px)}
+#dialog.taskPage .modalHead{display:flex;flex-direction:column;align-items:flex-start;margin:0 0 24px;gap:14px}
+#dialog.taskPage .modalHead h2{font-size:clamp(1.7rem,3vw,2.4rem);text-wrap:balance;outline:none;overflow-wrap:anywhere;letter-spacing:-.05em}
+.taskPage .back10{padding:4px 0;color:var(--blue);font-size:.92rem;min-height:36px}
+.taskPage .back10:hover{gap:12px}
+#dialog.taskPage>:is(form,.studio,.logBox,.menu,.explain,.practice,.wk,.runCalendar,.actions,.checkList){background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.2vw,30px);box-shadow:none;max-height:none;overflow:visible}
+#dialog.taskPage :is(.confirm,.confirm p,.doc-list,.actionPanel,.logBox,#historyRows,.actions,.checkList),.asked .dataReview p,#doc-work .doc-list{max-height:none;overflow:visible;line-height:1.55}
+#dialog.taskPage .dataReview,.asked .dataReview{padding:15px 18px;background:var(--low);border-radius:14px;margin:12px 0;min-width:0}
+#dialog.taskPage .dataReview h3,.dataReview h3{margin:0 0 7px;font-size:1rem}
+#dialog.taskPage .dataReview p,.asked .dataReview p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#dialog.taskPage textarea:not([rows="1"]),#main textarea:not(#prompt){field-sizing:content;min-height:85px;height:auto;resize:vertical;max-height:none}
+#dialog.taskPage #paste textarea{min-height:220px;margin:8px 0 16px}
+#dialog.taskPage .practice .prIntro{margin-top:0}
+#dialog.taskPage .menu,#dialog.taskPage .checkList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#dialog.taskPage .menu>.actions{grid-column:1/-1}
+#dialog.taskPage .menu .navitem,#dialog.taskPage .checkList button{padding:14px;min-height:60px;background:var(--low);border:1px solid transparent;text-align:left;gap:9px}
+#dialog.taskPage .menu .navitem:hover,#dialog.taskPage .checkList button:hover{border-color:var(--soft);background:var(--pale)}
+#dialog .topicLayout{display:grid;grid-template-columns:minmax(0,32%) 1fr;gap:18px 30px}
+#dialog .topicLayout .topicNav{display:flex;flex-direction:column;gap:3px;grid-row:1/3}
+#dialog .topicLayout section h3{margin:6px 0 12px}
+#dialog .topicLayout section p{color:var(--muted);max-width:60ch}
+#dialog .topicLayout .infoLinks{grid-column:2/3;margin:0}
+.topicNav button{text-align:left;justify-content:flex-start;padding:11px 14px;line-height:1.33;border-radius:11px;font-size:.94rem}
+.topicNav button:hover{background:var(--low)}
+.topicNav button[aria-pressed=true]{background:var(--pale);color:var(--blue);font-weight:700}
+body:has(.taskPage[open]) .skipMain{display:none}
+#ideas10:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+#ideas10 .ideaChip{padding:8px 12px;border-radius:30px;font-size:.86rem;color:var(--blue);background:var(--pale)}
+#ideas10 .ideaChip:hover{box-shadow:0 0 0 1px var(--soft)}
+.topPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(284px,32%);gap:20px}
+.topPair .bannerCopy{padding:22px 0 22px 30px;max-width:63%}
+.topPair .bannerCopy p{font-size:1rem;max-width:31ch;margin:7px 0 17px}
+.topPair .workBanner{min-height:170px}
+#main .topPair .workBanner h1{font-size:clamp(2rem,2.88vw,2.68rem)}
+.topPair .workLearn{gap:4px}
+.topPair .tLandscape{right:-2%;width:53%;height:auto;bottom:-4%}
+.topPair #quiz10{display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:18px 21px;border-radius:22px;background:linear-gradient(112deg,#ddf8ee,#ebfaf2);position:relative;border:1px solid #d5f3e8}
+#quiz10 .miniBrow{display:flex;align-items:center;gap:7px;color:#116550;font-weight:700;font-size:.83rem}
+#quiz10 .miniBrow .icon{fill:#20b890;stroke:none;width:18px;height:18px}
+#main #quiz10 h2{font-size:clamp(1rem,1.42vw,1.15rem);margin:7px 0 12px;color:#143b32}
+#quiz10 .miniOptions{display:flex;gap:8px}
+#quiz10 button{flex:1;background:var(--paper);border-radius:12px;border:1px solid #0000000c;min-height:40px;padding:8px;color:#15493b;box-shadow:0 2px 3px #18765109;font-size:.94rem}
+#quiz10 button:hover{transform:translateY(-2px);border-color:#33b491}
+#quiz10 button[data-verdict=right]{background:#08775e;color:white}
+#quiz10 button[data-verdict=retry]{background:#ffdfca;color:#893613}
+#quiz10 [role=status]{font-size:.84rem;line-height:1.4;margin-top:9px;color:#2d6254}
+[data-theme=dark] .topPair #quiz10{background:#000;border-color:#353535}
+[data-theme=dark] #quiz10 .miniBrow,[data-theme=dark] #quiz10 [role=status]{color:#87e8cb}
+[data-theme=dark] #main #quiz10 h2{color:var(--ink)}
+[data-theme=dark] #quiz10 button:not([data-verdict=right],[data-verdict=retry]){color:var(--ink);background:var(--low);border-color:var(--line)}
+#main .startChatBox{margin-top:20px}
+#main .startChatBox #drop.composer{padding-block:15px}
+#main .startChatBox #prompt{min-height:58px;height:auto;field-sizing:content;line-height:1.45;margin:12px 0 5px}
+#main .startChatBox .modeLine{margin-top:12px;padding-top:12px}
+#main .quickLaunch{margin-top:22px}
+#main .launchTile{min-height:136px;padding-block:16px}
+.hub .sourcesHeading h2{margin:0;font-size:1.4rem}
+.sourcesHeading{margin-top:30px}
+.sourcesHeading p{margin:5px 0 0;color:var(--muted);font-size:.95rem}
+#main .sourceSafety h3{margin:0 0 6px;font-size:1.05rem}
+#main section.sourceSafety{padding:20px 0}
+#main .sourceSafety p{max-width:80ch}
+#main .startConnect .providerGrid{margin-top:17px}
+#main .filmsHub .reelGrid{margin-top:24px}
+@media(min-width:781px){#dialog.taskPage .practice:has(.prExplore:not([hidden])){display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);column-gap:28px;align-items:start}
+ #dialog.taskPage .prExplore{grid-column:2;grid-row:1/4}
+ #dialog.taskPage .prFoot{grid-column:1/-1}
+ #dialog.taskPage .prThreshold{margin-top:0}}
+@media(max-width:1190px){.topPair .tLandscape{width:53%;right:-6%;bottom:0}.topPair .bannerCopy{max-width:65%;padding-left:22px}.topPair .bannerCopy p{max-width:25ch}}
+@media(max-width:820px){
+ .topPair{display:contents}#main>.startHub{display:flex;flex-direction:column}
+ #main :is(#recentProjects,#recentArea){order:2}
+ #main #quiz10{order:1;margin:22px 0 0;padding:16px 20px}
+ .topPair .workBanner{min-height:140px}
+ .topPair .bannerCopy{padding:18px 20px;max-width:78%}
+ .topPair .tLandscape{width:47%;right:-4%;bottom:-5%}
+ .topPair .bannerCopy .tryIt{display:inline-flex}
+ .topPair .bannerCopy p{font-size:.96rem;margin:6px 0 12px;max-width:24ch}
+ #main .topPair .workBanner h1{font-size:1.85rem}
+ #dialog.taskPage .menu,#dialog.taskPage .checkList{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:645px){
+ #dialog .topicLayout{display:block}
+ #dialog .topicLayout .topicNav{flex-direction:row;flex-wrap:wrap;gap:5px;margin-bottom:18px}
+ .topicNav button{padding:8px 10px;font-size:.84rem}
+ #dialog.taskPage .menu,#dialog.taskPage .checkList{grid-template-columns:1fr}
+ #dialog.taskPage .menu .navitem,#dialog.taskPage .checkList button{min-height:42px}
+ .topPair .bannerCopy p{max-width:21ch}
+ #main .launchTile{min-height:116px;padding-block:13px}
+ #main .startChatBox #prompt{min-height:68px}
+ .topPair .bannerCopy .tryIt{padding-inline:6px}
+ .topPair .tLandscape{width:56%}
+}
+@media(max-width:480px){.topPair .bannerCopy{max-width:100%;padding:17px}.topPair .tLandscape{right:-8%;bottom:0;width:52%}.topPair .workLearn{gap:1px}#main .topPair .workBanner h1{font-size:1.66rem}}
+@media(max-width:370px){.topPair .bannerCopy .tryIt{display:none}}
+@media(prefers-reduced-motion:no-preference){#dialog.taskPage[open]>*{animation:flowOpen .22s ease-out}#quiz10 button[data-verdict=right]{animation:miniPop .35s ease-out}
+ @keyframes miniPop{50%{transform:scale(1.08)}}@keyframes flowOpen{from{opacity:0;transform:translateY(4px)}}}

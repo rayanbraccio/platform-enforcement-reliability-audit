@@ -1,101 +1,156 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {guideInfo,guideScenes,openGuide} from '../dist/guides.mjs'
+import {guideInfo,openGuide} from '../dist/guides.mjs'
+import {lessons} from '../dist/lessons.mjs'
+
 const keys=['home','setup','results','projects','simulation','documents','connections','routines']
 const fr=a=>a,en=(a,b)=>b
 
-test('each bilingual tutorial has four timed, offline scenes with its own examples and captions',()=>{
- const seen=new Set()
- for(const key of keys)for(const t of [fr,en]){
-  const {title,duration}=guideInfo(key,t),steps=guideScenes(key,t)
-  assert.ok(title&&duration===24&&steps.length===4)
-  for(const {label,caption,art,keys} of steps){
-   assert.ok(label&&caption.length>40)
-   assert.ok(!seen.has(caption))
-   seen.add(caption)
-   assert.match(art,/<text /)
-   assert.doesNotMatch(art,/<a |href=|<script|<foreignObject|<image|undefined|NaN/)
-   let last=0
-   for(const [at,x,y] of keys){
-    assert.ok(at>last&&at<duration/steps.length&&x>0&&x<640&&y>0&&y<338)
-    last=at
-   }
+test('The gallery matches all eight lessons, with bilingual six-second steps',()=>{
+ const first=lessons(fr),second=lessons(en)
+ assert.deepEqual(Object.keys(first),keys)
+ for(const key of keys){
+  const n=first[key].steps.length
+  assert.ok(n>=4&&n<=6)
+  assert.equal(second[key].steps.length,n)
+  for(const t of [fr,en]){
+   const {title,steps,cta,action}=lessons(t)[key]
+   assert.ok(title&&cta&&action)
+   assert.deepEqual(guideInfo(key,t),{title,duration:n*6})
+   for(const [label,caption] of steps)assert.ok(label&&caption)
   }
  }
- assert.equal(seen.size,64)
- assert.deepEqual(guideInfo('__proto__',fr),guideInfo('home',fr))
+ for(const trial of ['__proto__','toString','../','other',null])assert.deepEqual(guideInfo(trial,fr),guideInfo('home',fr))
 })
 
-// Exercise the same time and event handling as the page, without writing to storage.
-function harness(t,reduced=false){
- let now=0,frame=null
+// Exercise media events without a browser, a network connection or stored data.
+function harness(t,{reduced=false,key='home',translate=fr}={}){
  const node=()=>Object.assign(new EventTarget(),{
-  style:{setProperty(){}},querySelectorAll:()=>[],setAttribute(k,v){this[k]=String(v)},
-  removeAttribute(k){delete this[k]},isConnected:true
+  dataset:{},hidden:false,
+  setAttribute(k,v){this[k]=String(v)},removeAttribute(k){delete this[k]},
+  fire(type){this.dispatchEvent(new Event(type))}
  })
  const nodes=new Map()
  const get=q=>{if(!nodes.has(q))nodes.set(q,node());return nodes.get(q)}
- const doc=node(),dialog=node(),root=node(),media=node()
- doc.getElementById=()=>dialog
- dialog.open=true
- dialog.querySelector=()=>root
- root.querySelector=get
- root.querySelectorAll=()=>[0,1,2,3].map(i=>get('tab'+i))
- media.matches=reduced
- const globals={window:{matchMedia:()=>media},document:doc,
-  requestAnimationFrame:cb=>{frame=cb;return 1},
-  cancelAnimationFrame:()=>{frame=null}}
- const prev={}
- for(const [k,value] of Object.entries(globals)){
-  prev[k]=globalThis[k]
-  globalThis[k]=value
- }
- t.mock.method(performance,'now',()=>now)
- t.after(()=>{
-  dialog.open=false
-  dialog.dispatchEvent(new Event('close'))
-  for(const k of Object.keys(globals))if(prev[k]===undefined)delete globalThis[k];else globalThis[k]=prev[k]
+ const lesson=lessons(translate)[key]||lessons(translate).home
+ const doc=node(),main=node(),motion=node()
+ motion.matches=reduced
+ const tabs=lesson.steps.map(node),ticks=lesson.steps.map(node)
+ main.querySelector=get
+ main.querySelectorAll=q=>q==='.lessonStep'?tabs:ticks
+ const cues=[]
+ const video=Object.assign(get('#lessonVideo'),{
+  currentTime:0,readyState:0,playing:false,top:120,
+  getBoundingClientRect(){return {top:this.top}},
+  scrollIntoView(){this.shown=true},focus(){this.focused=true},
+  play(){this.playing=true;return Promise.resolve()},
+  pause(){this.playing=false},
+  load(){this.released=true},
+  addTextTrack(){return {addCue:cue=>cues.push(cue)}}
  })
- const launch=()=>openGuide('home',{t:fr,modal:(title,body)=>{
-  assert.match(body,/data-act="reels"/)
-  assert.equal((body.match(/class="tf-step"/g)||[]).length,4)
- }})
- return {launch,get,dialog,media,doc,active:()=>!!frame,advance:ms=>{now+=ms;const f=frame;frame=null;f?.(now)}}
+ const previous=new Map()
+ const win={matchMedia:()=>motion,VTTCue:class{constructor(start,end,text){Object.assign(this,{start,end,text})}}}
+ for(const [k,value] of Object.entries({window:win,document:doc})){
+  previous.set(k,globalThis[k]);globalThis[k]=value
+ }
+ let cleanup
+ t.after(()=>{
+  cleanup?.()
+  for(const [k,v] of previous)if(v===undefined)delete globalThis[k];else globalThis[k]=v
+ })
+ const launch=(autoplay=false)=>{cleanup=openGuide(key,{t:translate,main},autoplay);return cleanup}
+ const ready=()=>{video.readyState=1;video.fire('loadedmetadata')}
+ return {launch,main,get,video,ready,tabs,ticks,cues,doc,motion,lesson}
 }
-test('tutorial playback supports pause, accurate seek, restart, playback end and cleanup',t=>{
- const {launch,get,dialog,active,advance}=harness(t)
- launch()
- const button=get('.tf-play'),slider=get('.tf-scrub')
- assert.equal(button['aria-label'],'Pause')
- advance(7100)
- assert.equal(get('tab1')['aria-current'],'step')
- button.dispatchEvent(new Event('click'))
- assert.ok(!active())
- slider.value='12.8'
- slider.dispatchEvent(new Event('input'))
- assert.equal(get('tab2')['aria-current'],'step')
- assert.equal(get('output').textContent,'0:12')
- button.dispatchEvent(new Event('click'))
- advance(13200)
- assert.ok(!active())
- assert.equal(button['aria-label'],'Revoir')
- button.dispatchEvent(new Event('click'))
- assert.equal(get('tab0')['aria-current'],'step')
- dialog.open=false
- dialog.dispatchEvent(new Event('close'))
- assert.ok(!active())
- button.dispatchEvent(new Event('click'))
- assert.ok(!active())
-})
-test('reduced motion waits for explicit playback and backgrounding pauses playback',t=>{
- const {launch,get,active,doc}=harness(t,true)
- launch()
- assert.ok(!active())
- assert.equal(get('.tf-mouse').opacity,'0')
- get('.tf-play').dispatchEvent(new Event('click'))
- assert.ok(active())
- doc.hidden=true
- doc.dispatchEvent(new Event('visibilitychange'))
- assert.ok(!active())
+
+test('Page includes a native muted MP4 player, full written steps and an action without a popup',t=>{
+ const {main,video,launch,cues,lesson}=harness(t,{key:'setup',translate:en})
+ const cleanup=launch()
+ assert.equal(typeof cleanup,'function')
+ assert.match(main.innerHTML,/<video [^>]+playsinline muted controls/)
+ assert.match(main.innerHTML,/data-act="reels"/)
+ assert.ok(main.innerHTML.includes('data-act="'+lesson.action+'"'))
+ assert.doesNotMatch(main.innerHTML,/<(dialog|details|summary|foreignObject)[ >]|undefined|NaN/)
+ assert.equal(video.src,'./films/setup.mp4')
+ assert.equal(video.muted,true)
+ assert.equal(video.playing,false)
+ assert.equal(cues.length,lesson.steps.length)
+ cues.forEach(({start,end,text},i)=>{
+  assert.equal(start,i*6)
+  assert.equal(end,start+6)
+  assert.equal(text,lesson.steps[i][1])
+  assert.ok(main.innerHTML.includes(text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')))
+ })
 })
 
+test('Native scrubbing and chapter selection stay in sync, and early seeks wait for metadata',t=>{
+ const {launch,get,video,ready,tabs,ticks,lesson}=harness(t)
+ const stop=launch(true)
+ assert.equal(video.playing,true)
+ assert.equal(tabs[0]['aria-current'],'step')
+ assert.equal(get('.lessonPrev')['aria-disabled'],'true')
+ tabs[2].fire('click')
+ assert.equal(video.currentTime,0)
+ ready()
+ assert.equal(video.currentTime,12)
+ assert.equal(get('.lessonCurrent span').textContent,lesson.steps[2][1])
+ assert.equal(ticks[1].dataset.state,'past')
+ assert.equal(ticks[2].dataset.state,'current')
+ assert.equal(ticks[3].dataset.state,'upcoming')
+ video.currentTime=5.998
+ video.fire('seeking')
+ assert.equal(tabs[0]['aria-current'],'step')
+ video.currentTime=6
+ video.fire('timeupdate')
+ assert.equal(tabs[1]['aria-current'],'step')
+ assert.equal(tabs[0]['aria-current'],undefined)
+ video.top=-210
+ tabs[1].fire('click')
+ assert.ok(video.focused&&video.shown)
+ video.pause()
+ get('.lessonNext').fire('click')
+ assert.equal(video.currentTime,12)
+ get('.lessonPrev').fire('click')
+ assert.equal(video.currentTime,6)
+ assert.equal(video.playing,false)
+ video.fire('ended')
+ assert.equal(tabs.at(-1)['aria-current'],'step')
+ assert.equal(get('.lessonNext')['aria-disabled'],'true')
+ get('.lessonReplay').fire('click')
+ assert.equal(video.currentTime,0)
+ assert.equal(video.playing,true)
+ stop()
+ stop()
+ assert.equal(video.released,true)
+ assert.equal(video.src,undefined)
+ assert.equal(video.playing,false)
+ get('.lessonReplay').fire('click')
+ assert.equal(video.playing,false)
+})
+
+test('Reduced motion defers playback and leaving the page pauses it',t=>{
+ const {launch,get,video,doc,motion}=harness(t,{reduced:true})
+ launch(true)
+ assert.equal(video.playing,false)
+ get('.lessonReplay').fire('click')
+ assert.equal(video.playing,true)
+ doc.hidden=true
+ doc.fire('visibilitychange')
+ assert.equal(video.playing,false)
+ doc.hidden=false
+ get('.lessonReplay').fire('click')
+ motion.fire('change')
+ assert.equal(video.playing,false)
+})
+
+test('A missing movie leaves a complete, navigable text guide',t=>{
+ const {launch,get,video,tabs,lesson}=harness(t)
+ launch()
+ video.fire('error')
+ assert.ok(video.hidden&&get('.lessonReplay').hidden)
+ assert.equal(get('.lessonError').hidden,false)
+ get('.lessonNext').fire('click')
+ assert.equal(tabs[1]['aria-current'],'step')
+ assert.equal(get('.lessonCurrent span').textContent,lesson.steps[1][1])
+ assert.equal(video.currentTime,0)
+})

@@ -18,9 +18,18 @@ function read(raw,fr){
 const subjects='tickets?|commandes?|orders?|clients?|customers?|dossiers?|cases?|demandes?|requests?|leads?|livraisons?|deliveries|appels?|calls?'
 const issues='en retard|sont en retard|retards?|annulees?|remboursees?|reouvert[es]*|erreurs?|rejets?|late|delayed|overdue|cancelled|canceled|refunds?|errors?|reopened'
 const periods='(?:par |chaque |per |a |each |/ *)(jour|day|semaine|week|mois|month)\\b'
-function rate(s,verbs){
-  const m=s.match(new RegExp('\\b(?:'+verbs+') +('+count+')(?![\\d%]|[.,]\\d| +\\d| *[$€£%])(?: +(?:'+subjects+'))? *(?:'+periods+')?(?= *[,;.!?]| *$| +(?:and|et|mais|but) )'))
-  return m&&[+m[1].replace(/[ ,.]/g,''),m[2],m.index]
+function rate(s,verbs,after,subject){
+  const suffix=String.raw` *(?:${periods})?(?= *[,;.!?]| *$| +(?:and|et|mais|but) )`
+  const active=String.raw`\b(?:${verbs}) +(${count})(?![\d%]|[.,]\d| +\d| *[$€£%])(?: +(?:${subjects}))?`
+  // Count-first clauses need an explicit boundary. Never pick up the last
+  // number of a range, a decimal, or a count of unrelated items.
+  const first=String.raw`(^|[;:!?] *|[.,] +|\b(?:et|mais|and|but) )(${count}) ${subject?'(?:'+subject+' )?':''}(?:${after})`
+  const rates=[]
+  for(const m of s.matchAll(new RegExp(active+suffix,'g')))rates.push([m[1],m[2],m.index])
+  for(const m of s.matchAll(new RegExp(first+suffix,'g')))rates.push([m[2],m[3],m.index+m[1].length])
+  if(rates.length!==1)return null
+  const [raw,period,index]=rates[0],value=+raw.replace(/[ ,.]/g,'')
+  return Number.isSafeInteger(value)?[value,period,index]:null
 }
 export function brief(text,lang='fr'){
   const fr=lang.startsWith('fr'), t=(a,b)=>fr?a:b
@@ -49,11 +58,11 @@ export function brief(text,lang='fr'){
     }
     return result(t('Plusieurs groupes','Multiple groups'),t('Plusieurs proportions ont été détectées.','Several rates were detected.'),groups.map(g=>g[0]),t('Vérifiez que les groupes sont comparables.','Check that the groups are comparable.'),t('Voulez-vous les comparer ou les agréger ?','Compare or combine them?'))
   }
-  const queue=find('\\b('+count+') +(?:'+subjects+') (?:en attente|ouverts?|a traiter|pending|waiting|open|in (?:the )?backlog)\\b|\\bbacklog *(?:de |of |: *)?('+count+')\\b')
+  const queue=find('\\b('+count+') +('+subjects+') (?:en attente|ouverts?|a traiter|pending|waiting|open|in (?:the )?backlog)\\b|\\bbacklog *(?:de |of |: *)?('+count+')\\b')
   if(queue){
-    const q=+(queue[1]||queue[2]).replace(/[ ,.]/g,'')
-    const done=rate(s,'traite|traitons|traiter|resout|cloture|closes?|handle[sd]?|process(?:es)?|resolves?|clear[s]?')
-    const added=rate(s,'recoit|recevons|recois|recevoir|receive[s]?|gets?')
+    const q=+(queue[1]||queue[3]).replace(/[ ,.]/g,'')
+    const done=rate(s,'traite|traitons|traiter|resout|cloture|closes?|handle[sd]?|process(?:es)?|resolves?|clear[s]?','(?:est|sont) traite(?:e|es|s)?|(?:is|are) processed',queue[2])
+    const added=rate(s,'recoit|recevons|recois|recevoir|receive[s]?|gets?','arrive(?:nt|s)?',queue[2])
     const period=done?.[1]||added?.[1]
     if(done&&added&&period&&(!done[1]||!added[1]||done[1]===added[1])&&
        (done[1]&&added[1]||!/\b(?:par|per|chaque|every|each)\b|[.?!]/.test(s.slice(Math.min(done[2],added[2]),Math.max(done[2],added[2])).replace(new RegExp(periods),'')))){

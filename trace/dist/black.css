@@ -1,0 +1,156 @@
+/* True black for the canvas and panels. Keep contrast in text, controls and
+   data marks, without recolouring photos, brand assets or printed reports. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #000;
+    --paper: #000;
+    --low: #121212;
+    --pale: #1d1d1d;
+    --line: #353535;
+    --soft: #777;
+    --ink: #fafafa;
+    --muted: #bbb;
+    --blue: #bab3ff;
+    --accent: var(--blue);
+    --cobalt: var(--blue);
+    --lav: var(--blue);
+    --green: #6de1c2;
+    --good: var(--green);
+    --danger: #ffaba8;
+    --coral: #ffaf85;
+    --shadow: none;
+    /* An older theme still assigns a colour to this width on the root.
+       The folded and mobile widths are set on the body. */
+    --rail: 232px;
+    background-color: var(--bg);
+    scrollbar-color: #616161 var(--bg);
+    accent-color: var(--blue);
+  }
+
+  :root[data-theme="dark"] ::selection { background: #d7d2ff; color: #080808 }
+  :root[data-theme="dark"] ::placeholder { color: var(--muted); opacity: .94 }
+  :root[data-theme="dark"] :focus-visible { outline-color: var(--blue) }
+  :root[data-theme="dark"] :is(input,textarea,select):not([type=checkbox],[type=radio],[type=range]) {
+    --line: var(--soft);
+    border-color: var(--soft);
+    caret-color: var(--ink);
+  }
+  :root[data-theme="dark"] :is(input,textarea,select):focus-visible { border-color: var(--blue) }
+  :root[data-theme="dark"] :is(input[type=checkbox],input[type=radio],progress) { accent-color: var(--blue) }
+  :root[data-theme="dark"] :is(.light,.local-btn,.upload9,.watchFilm) { border-color: #565656 }
+  :root[data-theme="dark"] :is(.light,.local-btn,.upload9,.watchFilm):is(:hover,:focus-visible) {
+    border-color: var(--blue);
+    color: var(--blue);
+    background-color: var(--low);
+  }
+  :root[data-theme="dark"] #bar button.railItem[aria-current],
+  :root[data-theme="dark"] .navDrawer .railItem[aria-current] {
+    background: var(--low);
+    box-shadow: inset 3px 0 var(--blue);
+  }
+  :root[data-theme="dark"] .railItem small { background: #262626 }
+  :root[data-theme="dark"] #main .modeSelect #deep { background: #717171 }
+  :root[data-theme="dark"] #main .modeSelect #deep:checked { background: #7058ed }
+  :root[data-theme="dark"] #main #drop.composer { border-color: #595959; box-shadow: none }
+  :root[data-theme="dark"] #main #drop.composer:is(:focus-within,.over) {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px var(--pale);
+  }
+  :root[data-theme="dark"] #dialog { border-color: #525252; box-shadow: 0 16px 70px #000b }
+  :root[data-theme="dark"] #dialog::backdrop { background: #000b }
+  :root[data-theme="dark"] #toast { background: var(--pale); color: var(--ink); border: 1px solid var(--soft) }
+
+  /* Keep the illustration bright while removing the navy gradient. */
+  :root[data-theme="dark"] .workBanner {
+    background: var(--bg);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  :root[data-theme="dark"] #main .workBanner h1 { color: var(--ink) }
+  :root[data-theme="dark"] .bannerCopy p { color: var(--muted) }
+  :root[data-theme="dark"] .bannerCopy .tryIt { color: var(--blue) }
+  :root[data-theme="dark"] .bannerCopy .watchFilm {
+    background: var(--low);
+    border-color: var(--soft);
+    color: var(--ink);
+    box-shadow: none;
+  }
+  :root[data-theme="dark"] .bannerCopy .watchFilm:hover { border-color: var(--blue); background: var(--pale) }
+  :root[data-theme="dark"] .bannerCopy .watchFilm span { border-color: var(--soft); color: var(--muted) }
+  :root[data-theme="dark"] .tLandscape .tOrbits { opacity: .22 }
+  :root[data-theme="dark"] .tLandscape .tLine[stroke="#fff"] { opacity: .14 }
+  :root[data-theme="dark"] .tLandscape #tPlane stop { stop-color: #3a3a3a }
+  :root[data-theme="dark"] .tLandscape #tCurve stop { stop-color: var(--blue) }
+  :root[data-theme="dark"] .tLandscape .tNode circle[stroke] { stroke: var(--blue); fill: var(--bg) }
+  :root[data-theme="dark"] .launchTile { background: var(--paper); border-color: var(--line); --tileInk: var(--good) }
+  :root[data-theme="dark"] .launchTile.dashboard { --tileInk: var(--blue) }
+  :root[data-theme="dark"] .launchTile.compare { --tileInk: var(--coral) }
+  :root[data-theme="dark"] .launchTile.target { --tileInk: #91c7fa }
+  :root[data-theme="dark"] .launchTile:is(:focus-visible,:hover) {
+    background: var(--low);
+    border-color: var(--tileInk);
+    box-shadow: none;
+  }
+
+  /* Projects, files and integrations use the same black base. */
+  :root[data-theme="dark"] #doc-work { --doc-blue: var(--blue); --doc-tint: var(--low) }
+  :root[data-theme="dark"] .docCover { background: var(--pale) }
+  :root[data-theme="dark"] .pHub .emptyProjects,
+  :root[data-theme="dark"] .runView .runFirst { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line) }
+  :root[data-theme="dark"] .hub.runView { --runTint: var(--pale); --runCloud: #383838 }
+  :root[data-theme="dark"] .hub .projectBar i { background: var(--blue) }
+  :root[data-theme="dark"] .hub .projectTile:nth-child(3n+2) .projectIcon,
+  :root[data-theme="dark"] .taskState.done { color: var(--good); background: var(--pale) }
+  :root[data-theme="dark"] .hub .projectTile:nth-child(3n+3) .projectIcon,
+  :root[data-theme="dark"] .taskState.blocked { color: var(--coral); background: var(--pale) }
+  :root[data-theme="dark"] .taskState.doing { color: var(--blue); background: var(--pale) }
+  :root[data-theme="dark"] .sourceCard .sourceCover { background: var(--low) }
+  :root[data-theme="dark"] .sourceCard .sourceMini { opacity: .9 }
+  :root[data-theme="dark"] .studio footer a { background: var(--pale); color: var(--good) }
+  :root[data-theme="dark"] .fileType .pdfMark { background: var(--pale); color: var(--danger) }
+
+  /* The selected data series and its legend retain matching colours. */
+  :root[data-theme="dark"] :is(.simView .siFigure,.work .figures,.work .kpis) {
+    --siBase: var(--blue);
+    --siTrack: #303030;
+    --siExcluded: #a4a4a4;
+  }
+  :root[data-theme="dark"] .work .kpis .kpi,
+  :root[data-theme="dark"] .simView .simCard { background: var(--paper) }
+  :root[data-theme="dark"] .simView .simCard:is([aria-pressed=true],:hover,:focus-visible) {
+    background: var(--low);
+    border-color: var(--siColor);
+  }
+  :root[data-theme="dark"] .work .figures .hist .col:not([aria-pressed=true],:hover) i {
+    background: color-mix(in srgb,var(--siBase) 60%,var(--paper));
+  }
+  :root[data-theme="dark"] .learnStart button+button { background: var(--pale) }
+  :root[data-theme="dark"] .starter:nth-child(2) .icon { color: var(--blue); background: var(--pale) }
+  :root[data-theme="dark"] .starter:nth-child(3) .icon { color: var(--coral); background: var(--pale) }
+  :root[data-theme="dark"] .prRow>span::after { box-shadow: 0 0 0 1px var(--paper) }
+  :root[data-theme="dark"] .prRow:not([data-mark]) i { background: var(--blue) }
+}
+
+/* The legal pages also work when storage or scripts are unavailable. */
+@media screen and (prefers-color-scheme:dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #000;
+    --paper: #000;
+    --ink: #fafafa;
+    --muted: #bbb;
+    --pale: #1d1d1d;
+    --accent: #bab3ff;
+    --line: #353535;
+    background-color: var(--bg);
+  }
+  :root[data-theme="light"]:has(article[lang]) {
+    color-scheme: light;
+    --ink: #191a30;
+    --muted: #494c65;
+    --pale: #eeedff;
+    --paper: #fbfbff;
+    --accent: #443bcb;
+    --line: #dedfec;
+  }
+}
