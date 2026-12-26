@@ -5,7 +5,7 @@ const xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 const ns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
 const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const site = 'https://trace.nurturingravioli64.chatgpt.site/'
-const logo = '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' // Rasterized from icon.svg for compatibility with Excel.
+const logo = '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' // Rasterized from icon.svg for compatibility with Excel.
 
 // Pack one part at a time. Large sheets are generated and deflated in blocks.
 const encoder = new TextEncoder()
@@ -76,9 +76,9 @@ const drawing = xml + `<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/dr
 <xdr:spPr><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>`
 
 function styles() {
-  const fonts = [['172A31',11],['08786F',11,'<b/><u/>'],['50656D',10],['172A31',17,'<b/>'],
-    ['FFFFFF',11,'<b/>'],['08786F',11,'<b/>'],['172A31',11,'<b/>']]
-  const colors = ['FFFFFF','F4F8F8','E4F6F2','172A31','08786F']
+  const fonts = [['18191E',11],['3847F9',11,'<b/><u/>'],['60647A',10],['18191E',17,'<b/>'],
+    ['FFFFFF',11,'<b/>'],['3847F9',11,'<b/>'],['18191E',11,'<b/>']]
+  const colors = ['FFFFFF','F7F8FC','F1F3FE','18191E','3847F9']
   // font, fill, number format, alignment, indent
   const xfs = [
     [0,0], [1,2,0,'left',5], [2,2,0,'right'], [3,2,0,'left'], [2,3,0,'left'],
@@ -126,7 +126,7 @@ function* worksheet(s,ctx) {
   const width = s.widths.reduce((a,b)=>a+b,0)
   const frozen = s.headers ? 5 : 3
   yield xml + `<worksheet xmlns="${ns}" xmlns:r="${rel}">
-<sheetPr><tabColor rgb="FF${s.color || '08786F'}"/><pageSetUpPr fitToPage="1"/></sheetPr>
+<sheetPr><tabColor rgb="FF${s.color || '3847F9'}"/><pageSetUpPr fitToPage="1"/></sheetPr>
 <sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="${frozen}" topLeftCell="A${frozen+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
 <sheetFormatPr defaultRowHeight="23"/>
 <cols>${s.widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>`
@@ -169,7 +169,7 @@ function summary(report, t) {
   const widths = [35, 29, 49]
   const lineHeight = values => Math.max(...values.map((v,i)=>height(v,widths[i])))
   const sheet = {
-    name:t('Synthèse','Summary'), title:report.title, note:report.subtitle, widths, color:'172A31',
+    name:t('Synthèse','Summary'), title:report.title, note:report.subtitle, widths, color:'18191E',
     *content(span) {
       let n = 4
       if (kpis.length) {
@@ -210,7 +210,7 @@ function provenance(report,t) {
   const src = report.sources || []
   return {
     name:'Sources', title:t('Sources et contexte','Sources and context'), note:report.title,
-    widths:[30,85], color:'50656D',
+    widths:[30,85], color:'60647A',
     *content() {
       let n = 4
       if (report.created) yield row(n++,[t('Création du rapport','Report created'),report.created],[7,10])

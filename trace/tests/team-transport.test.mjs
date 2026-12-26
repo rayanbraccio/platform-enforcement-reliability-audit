@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import worker,{TeamRoom} from '../api/team.mjs'
-import {createRoom,readRoom,writeRoom,deleteRoom,inviteURL,parseInvite} from '../dist/team-transport.mjs'
+import {createRoom,readRoom,writeRoom,deleteRoom,inviteURL,parseInvite,createGuest,listGuests,revokeGuest} from '../dist/team-transport.mjs'
 
 const origin='https://trace.nurturingravioli64.chatgpt.site'
 const workerUrl='https://trace-team.rayanbraccio.workers.dev'
@@ -219,4 +219,108 @@ test('browser preflight permits authenticated revision checks as well as initial
   assert.equal((await send(url+'&invalid=1',preflight)).status,400)
   assert.equal((await send(url,{...init,method:'DELETE'})).status,400)
   assert.equal((await send(url,{...preflight,headers:{...preflight.headers,Origin:'https://example.com'}})).status,403)
+})
+
+test('individual grants work in existing rooms and can be revoked independently',async t=>{
+  const {traffic,room}=setup(t)
+  const {access,revision,expires}=await createRoom(starter)
+  assert.equal(room(access).storage.kv.get('meta').guests,undefined)
+  assert.deepEqual(await listGuests(access),[])
+  const viewer=await createGuest(access,'viewer','fr')
+  const editor=await createGuest(access,'editor','en')
+  const v=parseInvite(new URL(viewer.url).hash),e=parseInvite(new URL(editor.url).hash)
+  assert.equal(v.role,'viewer')
+  assert.equal(e.role,'editor')
+  assert.equal(new Set([v.token,e.token,access.token,access.editor,access.viewer,access.key]).size,6)
+  assert.deepEqual(await listGuests(access),[viewer,editor].map(({id,role,created})=>({id,role,created})))
+  assert.equal((await readRoom(v)).revision,revision)
+  assert.equal((await readRoom(e)).expires,expires)
+  assert.equal(room(access).storage.alarm,expires)
+  for(const secret of [access.token,access.viewer,access.editor]){
+    assert.ok(!viewer.url.includes(secret)&&!editor.url.includes(secret))
+  }
+  for(const secret of [v.token,e.token,access.token,access.viewer,access.editor,access.key,starter.title]){
+    assert.ok(!JSON.stringify([...room(access).storage.kv]).includes(secret))
+    assert.ok(traffic.every(x=>!x.url.includes(secret)&&!x.body?.includes(secret)))
+  }
+  await rejects(writeRoom({...v,role:'editor'},starter,1),'denied')
+  await writeRoom(e,{done:true},revision)
+  assert.deepEqual((await readRoom(v)).data,{done:true})
+  await revokeGuest(access,editor.id)
+  await rejects(readRoom(e,2),'denied')
+  await rejects(writeRoom(e,starter,2),'denied')
+  assert.equal((await readRoom(v)).revision,2)
+  assert.equal((await listGuests(access)).length,1)
+  await revokeGuest(access,viewer.id)
+  await rejects(readRoom(v),'denied')
+  assert.deepEqual(await listGuests(access),[])
+  assert.deepEqual((await readRoom(guest(access,'viewer'))).data,{done:true})
+  await writeRoom(guest(access,'editor'),starter,2)
+  assert.equal((await readRoom(access)).revision,3)
+})
+
+test('only an owner may manage credentials, including with conflicting client-side role hints',async t=>{
+  const {traffic,send}=setup(t)
+  const {access}=await createRoom(starter)
+  const grant=await createGuest(access,'editor','en')
+  const e=parseInvite(new URL(grant.url).hash)
+  for(const a of [e,guest(access,'viewer'),guest(access,'editor')]){
+    for(const role of [a.role,'owner']){
+      const altered={...a,role}
+      await rejects(listGuests(altered),'denied')
+      await rejects(createGuest(altered,'viewer','en'),'denied')
+      await rejects(revokeGuest(altered,grant.id),'denied')
+      await rejects(deleteRoom(altered),'denied')
+    }
+  }
+  await rejects(createGuest(access,'owner','fr'),'denied')
+  await rejects(revokeGuest(access,'invalid'),'invalid')
+  const {url,init}=traffic[1]
+  assert.equal((await send(url,{method:'OPTIONS'})).status,204)
+  assert.equal((await send(url+'/'+grant.id,{method:'OPTIONS'})).status,204)
+  assert.equal((await send(url,{method:'DELETE',headers:init.headers})).status,405)
+  assert.equal((await send(url+'?revision=1',{headers:init.headers})).status,400)
+  const create=(extra)=>send(url,{...init,body:JSON.stringify({...JSON.parse(init.body),...extra})})
+  assert.equal((await create({})).status,409)
+  assert.equal((await create({role:'owner'})).status,400)
+  assert.equal((await create({label:'private'})).status,400)
+  assert.equal((await create({digest:'short'})).status,400)
+  assert.equal((await create({id:'invalid'})).status,400)
+  assert.equal((await create({id:access.id,digest:JSON.parse(traffic[0].body).viewer})).status,409)
+  assert.equal((await send(url,{...init,body:'x'.repeat(513)})).status,413)
+  assert.equal((await readRoom(e)).revision,1)
+  assert.equal((await listGuests(access)).length,1)
+  await deleteRoom(access)
+  await rejects(readRoom(e),'missing')
+  await rejects(listGuests(access),'missing')
+  await rejects(createGuest(access,'viewer','fr'),'missing')
+})
+
+test('grants have no independent lifetime and cannot delay the room deletion alarm',async t=>{
+  const {room}=setup(t)
+  let now=Date.now()
+  t.mock.method(Date,'now',()=>now)
+  const {access,expires}=await createRoom(starter)
+  now=expires-100
+  const first=await createGuest(access,'viewer','fr')
+  const second=await createGuest(access,'editor','fr')
+  await revokeGuest(access,first.id)
+  assert.equal((await readRoom(access)).expires,expires)
+  assert.equal(room(access).storage.alarm,expires)
+  now=expires
+  await rejects(listGuests(access),'missing')
+  assert.equal(room(access).storage.kv.size,0)
+  assert.equal(room(access).storage.alarm,null)
+  await rejects(readRoom(parseInvite(new URL(second.url).hash)),'missing')
+})
+
+test('the per-room active grant limit is enforced and slots can be reused',async t=>{
+  setup(t)
+  const {access}=await createRoom(starter)
+  const links=await Promise.all(Array.from({length:40},()=>createGuest(access,'viewer','en')))
+  assert.equal((await listGuests(access)).length,40)
+  await rejects(createGuest(access,'editor','en'),'large')
+  await revokeGuest(access,links[0].id)
+  await createGuest(access,'editor','en')
+  assert.equal((await listGuests(access)).length,40)
 })

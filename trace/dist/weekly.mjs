@@ -130,7 +130,7 @@ export function weeklyReport(history,lang='fr'){
   const labels={
     open:t('Ouverts','Open'),closed:t('Clos','Closed'),still:t('Toujours ouverts','Still open'),
     added:t('Nouveaux ouverts','New open'),reopened:t('Rouverts','Reopened'),resolved:t('Résolus','Resolved'),
-    missing:t('Absents','Missing'),uncertain:t('À vérifier','Review'),returned:t('De retour','Returned'),
+    missing:t('Nouveaux absents','Newly missing'),uncertain:t('À vérifier','Review'),returned:t('De retour','Returned'),
     blank:t('Sans identifiant','Missing ID'),duplicate:t('Doublon','Duplicate'),unknown:t('Statut incertain','Unclear status'),
     unclassified:t('Précédent incertain','Prior state unclear'),firstClosed:t('Nouveaux clos','New closed'),
     overdue:t('Hors délai','Overdue')
@@ -161,8 +161,8 @@ export function weeklyReport(history,lang='fr'){
   summary(t('Fiabilité du suivi','Data quality'),
     t(`Entrées écartées des totaux pour identifiant manquant, doublon ou statut incertain · ${now.uncertain}.`,
       `Entries excluded from totals for missing IDs, duplicate IDs or unclear status · ${now.uncertain}.`),
-    prev&&t(`Absents du dernier relevé · ${now.missing}. Retours après une absence · ${now.returned}. Transitions depuis un état ambigu · ${now.unclassified}.`,
-      `Missing from the latest snapshot · ${now.missing}. Back after a gap · ${now.returned}. Transitions from an unclear state · ${now.unclassified}.`),
+    prev&&t(`Absents parmi les dossiers du relevé précédent · ${now.missing}. Retours après une absence · ${now.returned}. Transitions depuis un état ambigu · ${now.unclassified}.`,
+      `Missing compared with the previous snapshot · ${now.missing}. Back after a gap · ${now.returned}. Transitions from an unclear state · ${now.unclassified}.`),
     prev&&t('Seuls deux états connus sur des relevés successifs prouvent une résolution ou une réouverture.','Resolution and reopening require two known states in consecutive snapshots.'))
   const task=(count,fr,en)=>{if(count)report.actions.push(action(t(fr,en)+' ('+count+')',lang))}
   task(now.overdue,'Traiter les échéances dépassées','Address overdue cases')

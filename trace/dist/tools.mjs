@@ -8,14 +8,14 @@ const saveFile=(blob,name)=>{
  document.body.append(a);a.click();a.remove()
  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
-export function tools({saveReport,t,lang,esc,ic,bt,opt,modal,note,files,attach}){
+export function tools({document:editDocument,saveReport,t,lang,esc,ic,bt,opt,modal,note,files,attach}){
  const num=x=>typeof x==='number'?x.toLocaleString(lang(),{maximumFractionDigits:2}):x
  const button=(id,label,icon='',cls='light')=>`<button type="button" class="${cls}" id="${id}">${icon?ic(icon):''}${label}</button>`
  const field=(id,label,value,max=100,type='text')=>`<label>${label}<input type="${type}" id="${id}" maxlength="${max}" value="${esc(value)}"></label>`
  const select=(id,label,arr,v)=>`<label>${label}<select id="${id}">${arr.map(([k,a])=>opt(k,a,v)).join('')}</select></label>`
  const err=()=>'<div id="toolError" class="issue" role="alert"></div>'
  const error=s=>{const el=$('#toolError');if(el){el.textContent=s;el.scrollIntoView({block:'nearest'})}}
- const brand=()=>`<a href="${url(lang())}" rel="noopener noreferrer" target="_blank" style="color:#08786f;font:600 14px Arial,sans-serif;display:inline-flex;align-items:center;gap:7px;margin:12px 0"><svg width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M1 16C1 8.82 6.82 3 14 3H31L18 16Z" fill="#13B89D"/><path d="M15 22L34 3H47C47 10.18 41.18 16 34 16H31L15 32Z" fill="#07847B"/><path d="M15 35L29 21V32C29 39.73 22.73 46 15 46Z" fill="#16494C"/></svg>${t('Exporté avec Trace','Exported with Trace')}</a>`
+ const brand=()=>`<a href="${url(lang())}" rel="noopener noreferrer" target="_blank" style="color:var(--blue);font-weight:700">${t('Exporté avec Trace','Exported with Trace')} ↗</a>`
  async function download(el,format,r,options){
   const area=el.closest('.studio')
   if(area.ariaBusy==='true')return
@@ -23,7 +23,7 @@ export function tools({saveReport,t,lang,esc,ic,bt,opt,modal,note,files,attach})
   area.ariaBusy='true';el.disabled=true;el.innerHTML='<i class="spin"></i> '+t('Préparation…','Preparing…')
   $('#toolError').textContent=''
   try{
-   const fn=format==='pdf'?(await import('./report-pdf.mjs')).pdf:format==='xlsx'?(await import('./excel.mjs')).excel:(await import('./slides.mjs')).slides
+   const fn=format==='docx'?async r=>new Blob([(await import('./word.mjs')).buildWord(r)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}):format==='pdf'?(await import('./report-pdf.mjs')).pdf:format==='xlsx'?(await import('./excel.mjs')).excel:(await import('./slides.mjs')).slides
    const blob=await fn(r,options)
    if(!blob?.size)throw Error('empty')
    const name=r.title.replace(/[^\p{L}\d-]+/gu,'-').replace(/^-|-$/g,'').slice(0,65)
@@ -58,7 +58,7 @@ export function tools({saveReport,t,lang,esc,ic,bt,opt,modal,note,files,attach})
   const r={...report,actions:report.actions.map(a=>({...a}))}
   const actions=r.actions
   const status=t(['À faire','En cours','Bloqué','Terminé'],['To do','In progress','Blocked','Done'])
-  const formats=[['pdf','PDF',t('Rapport','Report')],['xlsx','Excel',t('Classeur .xlsx','Workbook .xlsx')],['pptx','PowerPoint',t('Diapositives .pptx','Slides .pptx')]]
+  const formats=[['pdf','PDF',t('Rapport','Report')],['xlsx','Excel',t('Classeur .xlsx','Workbook .xlsx')],['docx','Word',t('Document .docx','Document .docx')],['pptx','PowerPoint',t('Diapositives .pptx','Slides .pptx')]]
   modal(t('Exporter','Export'),`<div class="studio">
    ${field('title',t('Titre du document','Document title'),r.title)}
    <p class="hint">${esc(r.subtitle)}${r.table?' · '+num(r.table.rows.length)+' '+t('lignes. Excel inclut toute la sélection. PDF et PowerPoint présentent un aperçu du tableau.','rows. Excel includes all selected rows. PDF and PowerPoint preview the table.'):t(' · PowerPoint peut résumer les échanges longs.',' · PowerPoint may shorten long exchanges.')}</p>
@@ -66,8 +66,8 @@ export function tools({saveReport,t,lang,esc,ic,bt,opt,modal,note,files,attach})
    <p class="hint">${t('Validez ou modifiez les propositions avant de les partager. Les changements restent dans cet export.','Review proposed actions before sharing. Changes apply to this export.')}</p>
    <div id="editActions"></div>${button('addTask',t('Ajouter une action','Add action'),'add','small')}</details>
    <div class="fileTypes">${formats.map(([k,a,b])=>button(k,`<b>${a}</b><span>${b}</span>`,'download','fileType')).join('')}</div>
-   <div class="line">${button('saveWork',t('Enregistrer dans un projet','Save to a project'),'folder','small')}${button('copyBrief',t('Copier le bilan','Copy update'),'copy','small')}${whole?bt('log-text',t('Texte brut .txt','Plain text .txt'),'','small'):''}${back?button('back',t('Retour','Back'),'','small'):''}</div>
-   ${err()}<span role="status"></span><footer>${brand()}<span class="hint">${t('Lien inclus dans les trois formats','Link included in all three formats')}</span></footer></div>`,true)
+   <div class="line">${button('editDoc',t('Créer un document','Create document'),'edit','small')}${button('saveWork',t('Enregistrer dans un projet','Save to a project'),'folder','small')}${button('copyBrief',t('Copier le bilan','Copy update'),'copy','small')}${whole?bt('log-text',t('Texte brut .txt','Plain text .txt'),'','small'):''}${back?button('back',t('Retour','Back'),'','small'):''}</div>
+   ${err()}<span role="status"></span><footer>${brand()}<span class="hint">${t('Lien inclus dans les quatre formats','Link included in all four formats')}</span></footer></div>`,true)
   const redraw=()=>{
    $('#actCount').textContent='('+actions.length+')'
    $('#editActions').innerHTML=actions.map((a,i)=>`<div class="editTask">
@@ -82,6 +82,7 @@ export function tools({saveReport,t,lang,esc,ic,bt,opt,modal,note,files,attach})
   $('#addTask').onclick=()=>{if(actions.length>=100)return;actions.push(action('',lang()));redraw();$('#editActions .editTask:last-child textarea').focus()}
   const current=()=>({...r,title:$('#title').value.trim()||r.title,actions:actions.filter(a=>a.task.trim()).map(a=>({...a}))})
   for(const [format] of formats)$('#'+format).onclick=e=>download(e.currentTarget,format,current())
+  $('#editDoc').onclick=()=>editDocument(current())
   $('#saveWork').onclick=()=>saveReport(current())
   $('#copyBrief').onclick=async()=>{
    const value=briefText(current())

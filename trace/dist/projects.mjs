@@ -1,3 +1,5 @@
+import {mountGuests} from './guests.mjs'
+import {reviewUI} from './review.mjs'
 import {cleanTeam,states,metrics,localDay,plan,toActions,newData,newRecord,reportBrief,appendReport,listProjects,getProject,getReport,persist} from './project-data.mjs'
 import {createRoom,readRoom,writeRoom,deleteRoom,inviteURL,parseInvite} from './team-transport.mjs'
 import {make} from './reports.mjs'
@@ -12,6 +14,7 @@ const tooBig=s=>new TextEncoder().encode(JSON.stringify(s)).length>256*1024
 
 export function projects(ctx){
  const {t,lang,esc,bt,ic,sq,opt,modal,note,files,show,attach,output}=ctx
+ const outcomes=reviewUI(ctx,()=>active,memo=>changeProject(active.data,{remoteWrite:false,privateMemo:memo}))
  let active=null,busy=false,checking=false,syncError='',lastSync=0
  const names=()=>t(['À faire','En cours','Bloqué','Terminé'],['To do','In progress','Blocked','Done'])
  const roleText=x=>({local:t('Sur cet appareil','On this device'),owner:t('Propriétaire','Owner'),viewer:t('Lecture seule','View only'),editor:t('Modification','Editor')})[x]
@@ -164,7 +167,7 @@ export function projects(ctx){
  }
  setInterval(()=>refresh(),12000)
  window.addEventListener('focus',()=>refresh())
- async function changeProject(data,{remoteWrite=true,remote,entry,forget,history,reports}={}){
+ async function changeProject(data,{remoteWrite=true,remote,entry,forget,history,reports,privateMemo}={}){
   if(busy)return false
   const p=active
   busy=true;syncLabel()
@@ -177,7 +180,7 @@ export function projects(ctx){
     shared={...shared,...updated}
     lastSync=now();syncError=''
    }
-   const next=await persist({...p,data:safe,remote:shared,history:history??p.history,reports:reports??p.reports},{entry,forget})
+   const next=await persist({...p,memo:privateMemo??p.memo,data:safe,remote:shared,history:history??p.history,reports:reports??p.reports},{entry,forget})
    if(active===p){
     active=next
     if(dia().open)dia().close()
@@ -217,6 +220,7 @@ export function projects(ctx){
     ${sq('pj-settings','settings',t('Options du projet','Project settings'))}${bt('pj-export',t('Exporter','Export'),'download','light')}
     ${mine?bt('pj-share',shared?t('Gérer les liens','Manage links'):t('Partager','Share'),'team','primary'):''}</div></div>
    ${d.goal?`<p class="projectGoal">${esc(d.goal)}</p>`:''}<div id="teamNotice" class="issue" role="alert"></div>
+   ${mine?`<div class="projectBtns privateBar">${history.length>=2?bt('review',t('Contrôler les résultats','Review outcomes'),'trend','primary'):''}${bt('rv-memory',t('Règles et objectif','Rules and target'),'notes','light')}${bt('rv-ask',t('Interroger le projet','Ask about this project'),'ai','light')}${bt('run-setup:'+p.id,t('Planifier un contrôle','Schedule a review'),'calendar','light')}</div>`:''}
    <div class="progressHead">${stats.map(([v,l])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')}
    <div class="progressRing"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="18"/><circle cx="21" cy="21" r="18" pathLength="100" stroke-dasharray="${m.pct} 100" transform="rotate(-90 21 21)"/></svg><strong>${m.pct}%</strong></div></div>
    <div class="pCols"><div class="pStack">
@@ -325,8 +329,9 @@ export function projects(ctx){
      <p class="hint">${r==='viewer'?t('Voir le projet et exporter le bilan partagé.','Read the project and export its shared report.'):t('Modifier les actions, la synthèse et ajouter des commentaires.','Edit tasks and the brief, and add comments.')}</p></div>
      ${bt('pj-link:'+r,t('Copier le lien','Copy link'),'copy','light',`aria-label="${t('Copier le lien','Copy link')} · ${roleText(r)}"`)}</div>`).join('')}
     <div id="copyResult" role="status"></div>
-    <p class="hint">${t('Toute personne détenant un lien peut l’utiliser. Sans modification, ces liens expirent le ','Anyone holding a link can use it. Without further edits, both links expire on ')}${when(p.remote.expires,true)}.</p>
+    <p class="hint">${t('Toute personne détenant un lien peut l’utiliser. Sans modification, ces liens expirent le ','Anyone holding a link can use it. Without further edits, links expire on ')}${when(p.remote.expires,true)}.</p>
     <div class="end">${bt('pj-stop',t('Désactiver le partage','Turn off sharing'),'lock','danger-link')}</div></div>`)
+  mountGuests(ctx,p)
  }
  async function copyLink(r){
   const href=inviteURL(active.remote.access,r,lang()),target=byId('copyResult')
@@ -387,6 +392,7 @@ export function projects(ctx){
   if(!r)return
   const max=Math.max(1,...r.bars.map(b=>Math.abs(b.value)))
   modal(r.title,`<div class="studio">
+   ${p.history.length>=2&&p.reports[i].kind==='series'?bt('review',t('Contrôler les résultats depuis le début','Review outcomes from baseline'),'trend','primary'):''}
    <div class="sectionTop">${bt('pj-brief:'+i,t('Utiliser dans la synthèse','Use in project brief'),'notes','light')}${bt('pj-file:'+i,t('Exporter','Export'),'download','primary')}</div>
    <div class="toolKpis">${r.kpis.map(k=>`<div><span>${esc(k.label)}</span><b>${esc(k.value)}</b></div>`).join('')}</div>
    ${r.bars.length?`<h3>${esc(r.chartTitle)}</h3>${r.bars.map(b=>`<div class="toolBar"><span>${esc(b.label)}</span><i><u style="width:${Math.abs(b.value)/max*100}%"></u></i><b>${esc(b.value)}</b></div>`).join('')}`:''}
@@ -418,7 +424,7 @@ export function projects(ctx){
     await persist(p,{remove:true});active=null;showList()
    })
    case 'link':return copyLink(x)
-   case 'stop':return confirm(t('Désactiver les deux liens ?','Disable both links?'),t('Le projet restera sur cet appareil. Les liens ne permettront plus d’ouvrir le projet ni de recevoir des mises à jour. Les copies déjà enregistrées par les invités ne seront pas effacées.','The local project will remain. Both links will stop working and updates will end. Copies already saved by guests are not erased.'),async()=>{
+   case 'stop':return confirm(t('Désactiver tous les liens ?','Disable all links?'),t('Le projet restera sur cet appareil. Les liens ne permettront plus d’ouvrir le projet ni de recevoir des mises à jour. Les copies déjà enregistrées par les invités ne seront pas effacées.','The local project will remain. Both links will stop working and updates will end. Copies already saved by guests are not erased.'),async()=>{
     let last=p.data
     try{
      const state=await readRoom(p.remote.access,p.remote.revision)
@@ -458,7 +464,8 @@ export function projects(ctx){
   join(hash)
  }
  window.addEventListener('hashchange',handleHash)
- return {handleHash,render,list,recent,saveReport,actionsHeader,dispatch(a,x){
+ return {handleHash,render,list,recent,saveReport,actionsHeader,current:()=>active,review:outcomes.render,dispatch(a,x){
+  if(outcomes.dispatch(a,x))return true
   if(!a.startsWith('pj-'))return false
   act(a.slice(3),x).catch(e=>alertUser(errorText(e)));return true
  }}

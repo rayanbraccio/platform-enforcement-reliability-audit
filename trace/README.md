@@ -2,7 +2,27 @@
 
 **[Open Trace in English](https://trace.nurturingravioli64.chatgpt.site/?lang=en) · [Ouvrir Trace en français](https://trace.nurturingravioli64.chatgpt.site/?lang=fr)**
 
-Ask a work question, check a screenshot or investigate an export in English or French. No file, account or API key is required on the hosted site.
+Ask a work question, check a screenshot or investigate an export in English or French. Core analysis works without files or an account.
+
+## Release 7 · Check the outcome
+
+Use **Projects → Add snapshot** twice, starting with the oldest. Under **Review outcomes**, every uniquely identified case open on day one stays in scope. With 12 resolutions, four open cases and two missing out of 18, the defensible range is 66.67–77.78%. A 75% target remains uncertain. A completed task does not prove a resolution time. Click an ID to see the source rows across all snapshots. Follow-up drafts for open and uncertain cases remain separate. Trace never sends them.
+
+- **Intelligence** tests a change in deadlines, compares weighted indicators at a constant mix, checks a target with missing outcomes or estimates staffing needs. The assistant can mask some identifiers before submission. Inspect the preview for anything missed.
+- **Documents** provides 14 editable templates with local drafts, Word files and Markdown for Notion. From a report, Word includes up to 50 rows and five columns. Keep Excel for the complete selection. Converting a report into an editable narrative omits the original data table.
+- **Automations** offers daily and weekly reminders, threshold checks and calendar export. Checks run while the app is open. New snapshots must be imported manually.
+- **Account and backups** offers an encrypted file or an optional 10 MiB encrypted cloud snapshot for a signed-in visitor. Save and restore explicitly. Keep the passphrase safe. Restoring creates independent project copies and excludes sharing credentials.
+
+## [Connections](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=connections)
+
+| Source | What you need | Imported content |
+| --- | --- | --- |
+| [Notion](https://developers.notion.com/guides/authorization/overview) | A read-only internal integration with access to the page or database | Editable text excerpt or records from one data source |
+| [Airtable](https://support.airtable.com/docs/creating-personal-access-tokens) | A token scoped to one base and `data.records:read` | All records of one table |
+| Google Sheets | An already published CSV link containing `/d/e/` and `/pub` | Public worksheet |
+| Trello | A board JSON export | Local conversion of cards, lists and due dates |
+
+Open the selected source and review it before adding it. Notion also accepts an unzipped Markdown, text or CSV export without a token. You can append an excerpt to a project’s private procedure or attach it to the assistant. Notion and Airtable imports read the underlying source, including rows hidden by a filtered view. The limit is 1,000 records. The [read-only gateway](api/connect.mjs) forwards the token to its fixed provider for this request only. No token is saved in Trace. Grant the minimum permissions and revoke access at the provider. Never put tokens in the assistant or a URL. For private spreadsheets, import a local export. No changes are written back and sending content to an AI model is separate.
 
 ## Run a recurring review with a team
 
@@ -12,7 +32,7 @@ Choose **New project** to start with a goal or a task, even without a file. To t
 
 - Anyone holding the read-only link can read and export the shared report. The edit link also permits changes to the brief, tasks and comments. Names are self-reported. Assigning an owner does not send an invitation.
 - Trace encrypts the shared content in the browser before storage. The link fragment carries the key and access token. Keep the entire link private. The active project checks for updates about every 12 seconds. Refresh if an edit conflicts with another change.
-- Only the original browser can turn off both links under **Manage links**. The shared copy expires after 30 days without changes. Revocation and expiry leave previously saved copies and exports intact. Chat backups exclude projects. Export important work before clearing browser data.
+- Only the original browser can turn off all links under **Manage links**. The shared copy expires after 30 days without changes. Revocation and expiry leave previously saved copies and exports intact. Use individual links to revoke one guest at a time. Anyone who receives a copy of that link can use it. Chat-only JSON backups exclude projects. Export important work before clearing browser data.
 
 ## Follow a case across two snapshots
 
@@ -32,7 +52,7 @@ IDs retain leading zeroes when stored as text. Matching is case-sensitive and tr
 ## Create and share work
 
 - **Create an Excel file** builds a budget, project schedule, recruitment tracker, KPI tracker, action plan or custom workbook. Try “Create a budget spreadsheet with 40 rows”. Templates open locally. Choose the chat option for a broader analysis.
-- **Export** downloads a PDF report, an editable XLSX workbook or a PPTX presentation from a reply, a conversation, a dashboard, a comparison or an investigation. Each carries a clickable Trace logo and credit. Office files have native tables, and presentations include editable charts where appropriate.
+- **Export** downloads a PDF report, a Word document, an editable XLSX workbook or a PPTX presentation from a reply, a conversation, a dashboard, a comparison or an investigation. Each carries a clickable Trace credit. Office files have native tables, and presentations include editable charts where appropriate.
 - The PDF preserves the text of the conversation. PowerPoint uses excerpts of up to 12 recent exchanges. PDF and slides preview long tables and action lists. Open Excel for all selected records. In an investigation, metrics describe the entire check and the detail sheet respects current filters.
 - **Attach** accepts PDFs up to 12 MiB. Select up to eight consecutive pages per excerpt. PDF.js extracts text locally and Tesseract reads scanned pages. Check the editable extract before attaching, especially table layout, numbers and reading order. Scans may require manual correction. The 14,000 character limit applies per excerpt. The AI request also has a total byte limit.
 
@@ -97,11 +117,28 @@ Open [the local app](http://127.0.0.1:8080/). Local tools work without a cloud a
 
 To host collaboration, deploy [the team Worker](api/team.mjs) separately. Bind `ROOMS` to the SQLite Durable Object class `TeamRoom` with an initial migration tag `v1` and `new_sqlite_classes = ["TeamRoom"]`. Production also uses a `BURST` rate limit of 120 requests per minute per IP. Set the exact HTTPS origin in the Worker and update `HOME`, `API` and the invitation origin in [the client](dist/team-transport.mjs) and [project view](dist/projects.mjs). Each shared document can hold up to 256 KiB before encryption.
 
+Deploy [the read-only gateway](api/connect.mjs) with the `BURST` rate-limit binding, then configure the production origin and the client endpoint in [connections.mjs](dist/connections.mjs). No shared provider secrets are needed. The hosted [backup API](api/vault.mjs) requires a gateway that strips incoming identity headers and supplies a trusted user ID and email, and a private R2 binding named `BUCKET`. Never trust these headers from a direct public request. A standalone static copy supports encrypted file backups only.
+
 See [OCR credits](dist/vendor/ocr/NOTICE.txt). The [training notes](training/README.md) include instructions for rebuilding the classifier. The fonts are bundled with their [Inter](dist/fonts/inter-license.txt) and [Fraunces](dist/fonts/fraunces-license.txt) licences.
 
 ## En français
 
 **Aucun fichier n’est obligatoire.** Décrivez la situation, puis choisissez le traitement adapté.
+
+### Vérifier le résultat d’une action
+
+Dans **Projets**, ajoutez deux relevés datés puis choisissez **Contrôler les résultats**. Trace conserve les identifiants uniques ouverts au départ, même après plusieurs absences. Cliquez sur un dossier pour retrouver ses lignes sources. Si 12 dossiers sur 18 sont résolus, quatre restent ouverts et deux sont absents, le taux de résolution se situe entre 66,67 % et 77,78 %. Impossible de confirmer un objectif de 75 %. Deux brouillons séparent les relances des demandes de vérification. Aucun message ne part automatiquement.
+
+- **Intelligence** permet de tester un changement de délai, de comparer un indicateur à répartition constante, de mesurer un objectif ou d’estimer une charge de travail. Le masquage avant envoi est partiel. Relisez le contenu.
+- **Documents** propose 14 modèles modifiables et des brouillons locaux. L’export Word d’un bilan présente jusqu’à 50 lignes et cinq colonnes. Excel conserve la sélection complète. La transformation en document modifiable reprend le texte sans le tableau source. Markdown facilite la reprise dans Notion.
+- **Automatisations** affiche les échéances et vérifie les seuils lorsque Trace est ouvert. L’export calendrier fonctionne avec une application compatible ICS. Ajoutez les relevés manuellement.
+- **Compte et sauvegardes** permet d’enregistrer un fichier chiffré ou une copie chiffrée de 10 Mo maximum sur le compte connecté. Conservez votre phrase secrète. La restauration crée des copies indépendantes des projets sans transférer les droits de partage.
+
+### [Connexions](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=connections)
+
+Ouvrez une page ou une base Notion avec une intégration interne en lecture seule autorisée sur la source. Sans jeton, vous pouvez ouvrir un export Notion décompressé en Markdown, texte ou CSV. Ajoutez un extrait à la procédure privée du projet ou joignez-le au chat. Pour Airtable, limitez le jeton à la base et au droit `data.records:read`. La limite est de 1 000 enregistrements et les filtres de la vue ne restreignent pas la lecture. Le service de connexion de Trace sur Cloudflare transmet le jeton au fournisseur pour cette lecture. Trace ne conserve aucun jeton. Révoquez les accès chez le fournisseur. Gardez les jetons hors du chat et des URL.
+
+Pour Google Sheets, utilisez un lien de publication CSV existant. Gardez les feuilles privées hors du Web public et importez un export local. Les tableaux Trello s’importent en JSON sur votre appareil. Vérifiez l’aperçu avant de joindre les données. L’envoi à l’IA reste une étape séparée.
 
 - **En local** effectue certains calculs dans le navigateur. Essayez « Équipe A, 2 erreurs sur 10. Équipe B, 3 erreurs sur 90. Quel est le taux global ? » Si les groupes sont distincts et les critères identiques, le taux pondéré est de **5 %**, soit 5 erreurs sur 100 dossiers.
 - Pour **planifier la charge**, indiquez le nombre de jours travaillés et précisez si les nouvelles demandes sont incluses. Avec 800 dossiers et 100 arrivées par jour pendant 4 jours ouvrés, 5 personnes doivent traiter en moyenne **60 dossiers chacune par jour**, nouvelles demandes incluses.
@@ -115,7 +152,7 @@ Ouvrez **Nouveau projet** et ajoutez une première action, avec ou sans fichier.
 
 - Toute personne ayant le lien **Lecture seule** peut consulter et exporter le bilan partagé. Le lien **Modification** permet aussi de modifier la synthèse, de gérer les actions et de commenter. Les noms sont déclaratifs. Attribuer une tâche ne déclenche aucun envoi.
 - Le navigateur chiffre le contenu partagé avant l’envoi. Gardez les liens privés, ils contiennent la clé et le droit d’accès. Trace recherche les modifications toutes les 12 secondes environ lorsque le projet est actif. En cas de conflit, actualisez le projet avant de reprendre votre modification.
-- Le navigateur qui a créé le partage conserve les droits de gestion. **Gérer les liens** permet de désactiver les deux liens. La copie en ligne expire après 30 jours sans modification. Les copies déjà enregistrées et les exports restent disponibles. La sauvegarde des conversations exclut les projets. Exportez vos bilans importants avant d’effacer les données du navigateur.
+- Le navigateur qui a créé le partage conserve les droits de gestion. **Gérer les liens** permet de désactiver tous les liens ou un lien individuel. La copie en ligne expire après 30 jours sans modification. Les copies déjà enregistrées et les exports restent disponibles. La sauvegarde JSON des conversations exclut les projets. Exportez vos bilans importants avant d’effacer les données du navigateur.
 
 ### Suivre un dossier d’une semaine à l’autre
 
@@ -129,7 +166,7 @@ Dans **Tableau de bord**, choisissez une catégorie et un calcul. Le comptage, l
 
 **Créer un Excel** propose six modèles modifiables. Vous pouvez aussi saisir « Crée un fichier Excel de suivi budgétaire de 40 lignes ». Les classeurs et rapports sont produits sur cet appareil.
 
-Une réponse, une conversation, un contrôle, un tableau de bord ou une comparaison peuvent être exportés en PDF, Excel ou PowerPoint. Chaque format porte le logo et un lien cliquable vers Trace. PDF et PowerPoint présentent un aperçu des tableaux. Excel conserve la sélection complète. Les diapositives peuvent abréger les 12 derniers échanges.
+Une réponse, une conversation, un contrôle, un tableau de bord ou une comparaison peuvent être exportés en PDF, Word, Excel ou PowerPoint. Chaque format porte un lien cliquable vers Trace. PDF et PowerPoint présentent un aperçu des tableaux. Excel conserve la sélection complète. Les diapositives peuvent abréger les 12 derniers échanges.
 
 Joignez un PDF de 12 Mo maximum. Sélectionnez de 1 à 8 pages par extrait. Relisez les chiffres et les textes détectés, en particulier sur les scans et les tableaux complexes. Chaque extrait accepte jusqu’à 14 000 caractères, dans la limite de taille totale de la demande à l’IA.
 
@@ -143,6 +180,6 @@ Importez un classeur XLSX ou un tableau CSV ou TSV. Demandez « Quels comptes so
 
 Par défaut, ce navigateur conserve les questions, les calculs et les réponses. Décochez **Enregistrer sur cet appareil** pour une conversation temporaire. Les pièces jointes, les transcriptions brutes et les brouillons sont exclus de la sauvegarde. Les réponses peuvent reprendre des informations sensibles.
 
-Dans **Historique**, recherchez, reprenez, renommez ou supprimez un échange. Exportez une conversation en PDF, Excel, PowerPoint ou TXT ou choisissez **Sauvegarder tout** pour conserver une copie JSON avant de changer d’appareil ou d’adresse du site. **Restaurer** ignore les conversations déjà présentes. Effacer les données du navigateur supprime l’historique local.
+Dans **Historique**, recherchez, reprenez, renommez ou supprimez un échange. Exportez une conversation en PDF, Word, Excel, PowerPoint ou TXT ou choisissez **Sauvegarder tout** pour conserver une copie JSON avant de changer d’appareil ou d’adresse du site. **Restaurer** ignore les conversations déjà présentes. Effacer les données du navigateur supprime l’historique local.
 
 Avant chaque envoi à l’IA, vérifiez les extraits et désactivez au besoin le contexte des deux derniers échanges en ligne. Le classeur reste local. Masquez les informations sensibles et protégez vos sauvegardes. Pour une installation locale, suivez les commandes ci-dessus depuis `trace/`. Le service d’IA en ligne est déployé séparément.

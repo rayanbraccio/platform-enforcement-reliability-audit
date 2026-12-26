@@ -30,10 +30,20 @@ const durationPattern = new RegExp(
   '\\b(\\d+(?:[.,]\\d+)?|' + Object.keys(digits).join('|') +
   ')[\\s-]*(minutes?|mins?|heures?|hours?|hrs?|h|jours?|days?|j|d|semaines?|weeks?)\\b', 'g'
 );
+const calendar = /\b(?:ouvrees?|ouvres?|ouvrables?|business|working|workdays?|week[ -]?ends?|feries?|hors week|jours? de travail|work hours?|office hours?)\b/
+const negation = /\b(?:ne pas|pas (?:de|les?|la)|aucun[e]?|n['’]\w+ pas|ne \w+ pas|do not|don['’]t|ignore[rz]?|exclude|exclure|sauf|except|not (?:the |any )?(?:duplicates?|delays?|refunds?|tickets?))\b/
 function duration(text) {
-  if (/\b(?:ouvres?|ouvrables?|business|working)\b/.test(text)) return null;
-  if (/\b\d+\s*(?:-|–|a|to|ou|or|et|and)\s*\d+\s*(?:h|j|d|week|min|semaine)/.test(text)) return null;
+  if (calendar.test(text)||negation.test(text)) return null;
+  if (/\b\d+\s*(?:-|–|a|to|ou|or|et|and)\s*\d+\s*(?:h|j|d|week|min|semaine)|[-−]\s*\d+ *(?:h|j|d|week|min|semaine)|\b(?:a|at|avant|before|vers|by) \d+ *h(?:\d+)?\b/.test(text)) return null;
   const options = new Set();
+  let invalid = false;
+  text=text.replace(/\s+/g,' ').replace(/(\d+ *h(?:eures?|ours?|rs?)?) (?:et|and) (?=\d+ *min)/g,'$1 ')
+  text = text.replace(/\b(\d+) *(?:h|heures?|hours?|hrs?) *(\d+) *(?:mins?(?:utes?)?)?\b/g, (_, h, m) => {
+    if (+m>=60 || m.length>2 || !+h&&!+m) invalid=true;
+    options.add(+h + +m/60);
+    return ' ';
+  });
+  if (invalid) return null;
   for (const [, number, unit] of text.matchAll(durationPattern)) {
     const qty = digits[number] ?? Number(number.replace(',', '.'));
     const scale = /^m/.test(unit) ? 1/60 : /^[dj]/.test(unit) ? 24 : /^[ws]/.test(unit) ? 168 : 1;
@@ -44,14 +54,31 @@ function duration(text) {
   return options.size === 1 ? [...options][0] : null;
 }
 
+export function threshold(raw) {
+  if (String(raw).length>4096) return null;
+  const text=normalize(raw);
+  if (/\b(?:si|sauf|except|unless|if|sinon|otherwise|environ|approximately|around|avant \d+ ?h|au moins|at least|minimum)\b/.test(text))return null;
+  const h=duration(text);
+  return h && h<=87600 ? h : null;
+}
+
 /**
  * Infer one supported diagnostic from a short issue description.
  * score and margin describe the model output, not calibrated correctness.
  * The application should always let the user confirm the proposed check.
  */
 export function interpret(input) {
-  const text = normalize(input);
+  let text = normalize(input);
+  if (negation.test(text)) {
+    const positive=text.split(/[,;.!?]|\b(?:mais|but|plutot|instead)\b/).filter(x=>!negation.test(x)&&/\b(?:je veux|affiche|analyse|cherche|montre|check|find|show|i want|look for|les remboursements|les doublons|les retards|les tickets|les recours)\b/.test(x));
+    if(positive.length!==1)return {intent:'unknown',score:0,margin:0,hours:null};
+    text=positive[0];
+  }
   const hours = duration(text);
+  if(hours==null&&(calendar.test(text)||durationPattern.test(text)||/\dh\d/.test(text))){
+    durationPattern.lastIndex=0;
+    return {intent:'unknown',score:0,margin:0,hours:null};
+  }
   const sums = model.bias.map(() => 0);
   let squares = 0;
   let known = 0;

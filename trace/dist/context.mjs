@@ -1,9 +1,21 @@
+import {audit} from './assurance.mjs'
 import {brief} from './brief.mjs'
 import {numeric,normalize} from './data.mjs'
 
-export function calc(text,lang){
-  const b=brief(text,lang)
-  if(['Rythme nécessaire','Required pace','Taux global','Overall rate'].includes(b.title))return {b,proof:[b.summary,...b.facts,...b.questions].join(' ')}
+// Only a single, explicit target change can inherit a previous cohort.
+// No answer from a generative model is ever parsed as source evidence.
+export function calc(text,lang='fr',previous=''){
+  let b
+  const change=text.trim().toLowerCase().match(/^(?:et (?:à |pour |si (?:notre |l[’'])?(?:objectif|cible) (?:passait à|était de|était fixé à) )?|what (?:about |if (?:the |our )?(?:target|goal) (?:is|were|was) )?|(?:objectif|target|goal) *(?:de |of |: *)?)(\d+(?:[,.]\d+)?) *% *[?.!]*$/)
+  if(change&&previous&&previous.match(/%/g)?.length===1){
+    const base=audit(previous,lang)
+    if(base&&['Objectif et données manquantes','Target and missing data'].includes(base.title)){
+      b=audit(previous.replace(/\d+(?:[,.]\d+)? *%/,change[1]+' %'),lang)
+      if(b)b.facts.unshift(lang==='fr'?'Même population que dans la demande précédente.':'Same population as the previous request.')
+    }
+  }
+  b??=brief(text,lang)
+  if(b.verified||['Rythme nécessaire','Required pace','Taux global','Overall rate'].includes(b.title))return {b,proof:[b.summary,...b.facts,...b.questions].join(' ')}
   const checked=['Charge de travail','Workload','Évolution','Change','Objectif','Target','Part du total','Share of total'].includes(b.title)
   return {b,proof:checked?[b.summary,...b.facts].join(' '):''}
 }
@@ -62,4 +74,21 @@ export async function picture(file){
     }
     throw Error('image')
   }finally{URL.revokeObjectURL(url)}
+}
+
+// Best effort, local and per request. Review the exact transformed payload before approval.
+export function maskRequest(data){
+  const tokens=new Map()
+  const token=(kind,value)=>{
+    const key=kind+'|'+value.toLowerCase()
+    if(!tokens.has(key))tokens.set(key,'['+kind+'-'+(tokens.size+1)+']')
+    return tokens.get(key)
+  }
+  const clean=s=>s
+    .replace(/[\p{L}\d._%+-]+@[\p{L}\d.-]+\.[\p{L}]{2,}/gu,m=>token('EMAIL',m))
+    .replace(/(?<!\w)(?:(?:\+|00)\d{1,3}[\s().-]?(?:\(0\))?|0)[\d ().-]{7,20}\d(?!\w)|\b\d{3}[-. ]\d{3}[-. ]\d{4}\b/g,m=>m.replace(/\D/g,'').length>=9?token('TEL',m):m)
+    .replace(/(\b(?:id|identifiant|r[eé]f(?:[eé]rence)?|reference|ticket|compte|dossier|case|account)\b\s*[:=#-]?\s*|#)([\w-]*\d[\w-]*)\b/gi,(_,label,id)=>label+token('ID',id))
+  const {image,...out}=data
+  for(const name of ['question','transcript','history','proof'])if(out[name])out[name]=clean(out[name])
+  return out
 }

@@ -6,8 +6,8 @@ import fonts from './vendor/pdf/inter.mjs'
 const [width,height]=PageSizes.A4
 const margin=39, right=width-margin, span=right-margin, top=78, bottom=height-69
 const color=h=>rgb(...h.match(/../g).map(v=>parseInt(v,16)/255))
-const ink=color('172a31'), teal=color('08786f'), muted=color('50656d'), mint=color('e4f6f2')
-const white=color('ffffff'), rule=color('d2e3e1'), pale=color('f4f8f8'), amber=color('b45134')
+const ink=color('18191e'), teal=color('3847f9'), muted=color('60647a'), mint=color('f1f3fe')
+const white=color('ffffff'), rule=color('d2e3e1'), pale=color('f7f8fc'), amber=color('b45134')
 const aliases=new Map([['✅','✓'],['❌','×'],['⚠','!'],['📈','↗'],['📉','↘'],['📊','▥'],['⏳','…'],['🔴','●'],['🟢','●']])
 
 // Widths are additive with ligatures and kerning disabled. Cache each glyph
@@ -94,9 +94,7 @@ export async function pdf(report){
   }
   function logo(x,top,size){
     const k=size/48, h=height-top
-    page.drawSvgPath('M1 16C1 8.82 6.82 3 14 3H31L18 16Z',{x,y:h,scale:k,color:color('13B89D')})
-    page.drawSvgPath('M15 22L34 3H47C47 10.18 41.18 16 34 16H31L15 32Z',{x,y:h,scale:k,color:color('07847B')})
-    page.drawSvgPath('M15 35L29 21V32C29 39.73 22.73 46 15 46Z',{x,y:h,scale:k,color:color('16494C')})
+    page.drawSvgPath('M1 8H6V0H15V8H32V13Q37 5 47 8L44 17Q33 14 33 25V44H23V16H15V31Q15 37 21 35V43Q6 47 6 34V16H1Z',{x,y:h,scale:k,color:teal})
   }
   function startPage(){
     page=doc.addPage(PageSizes.A4)

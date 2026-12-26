@@ -1,5 +1,5 @@
 // Browser-side PowerPoint export. All text, charts, tables and logo paths remain editable.
-const INK='172A31', TEAL='08786F', MINT='BAFAF0', MUTED='50656D', WHITE='FFFFFF'
+const INK='18191E', TEAL='3847F9', MINT='CED3FF', MUTED='60647A', WHITE='FFFFFF'
 const EDGE=.72, WIDTH=13.33333-2*EDGE, FONT='Arial'
 const MIME='application/vnd.openxmlformats-officedocument.presentationml.presentation'
 
@@ -63,15 +63,15 @@ function rule(slide,x,y,w,color){
 
 // Three native vector pieces retain the logo and link on all slides.
 function mark(slide,x,y,d,url,dark=false){
-  const palette=dark?['B0FBE3','54D9C3','FBFFFE']:['13B89D','07847B','16494C']
+  const palette=Array(3).fill(dark?'FFFFFF':'3847F9')
   const curve=(a,b,c,h)=>Array.from({length:16},(_,i)=>{
     const t=(i+1)/16,u=1-t
     return a.map((n,k)=>u*u*u*n+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*h[k])
   })
   const paths=[
-   [[1,16],...curve([1,16],[1,8.82],[6.82,3],[14,3]),[31,3],[18,16],[1,16]],
-   [[15,22],[34,3],[47,3],...curve([47,3],[47,10.18],[41.18,16],[34,16]),[31,16],[15,32],[15,22]],
-   [[15,35],[29,21],[29,32],...curve([29,32],[29,39.73],[22.73,46],[15,46]),[15,35]]
+   [[1,16],[1,8],[32,8],[32,16],[1,16]],
+   [[6,0],[15,0],[15,31],...curve([15,31],[15,37],[17,37],[21,35]),[21,43],...curve([21,43],[10,46],[6,42],[6,34]),[6,0]],
+   [[23,8],[32,8],[32,13],...curve([32,13],[35,8],[41,6],[47,8]),[44,17],...curve([44,17],[36,15],[33,19],[33,25]),[33,44],[23,44],[23,8]]
   ]
   paths.forEach((path,i)=>slide.addShape('custGeom',{x,y,w:d,h:d,points:path.map(([a,b])=>({x:a*d/48,y:b*d/48})),
     line:{color:palette[i],transparency:100,width:0},fill:{color:palette[i]},hyperlink:{url,tooltip:'Trace'}}))

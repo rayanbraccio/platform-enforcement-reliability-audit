@@ -1,3 +1,4 @@
+import {audit} from './assurance.mjs'
 import {capacity} from './capacity.mjs'
 // Explicit relationships only. A number near another number is not a comparison.
 const fold = s => s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ')
@@ -32,6 +33,8 @@ export function brief(text,lang='fr'){
     return {title,summary,facts,actions,questions:question?[question]:[],draft:[summary,...facts,actions[0]].filter(Boolean).join('\n')}
   }
 
+  const verified=audit(raw,lang)
+  if(verified)return verified
   const plan=capacity(text,lang)
   if(plan)return plan
   // Aggregate disjoint groups using summed denominators, not an average of percentages.

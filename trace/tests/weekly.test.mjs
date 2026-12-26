@@ -29,7 +29,7 @@ test('Closing, reopening, new and missing are distinct with exact case-sensitive
     [['01','Ouvert'],['XX','Closed'],['xx','Closed'],['1','Open'],['34','Open']],
     [['01','Resolved'],['XX','Open'],['xx','Done'],['1','Open'],['35','Open'],['36','Done']]
   )
-  assert.deepEqual(pairs(report),{'01':'Resolved',XX:'Reopened',xx:'Closed','1':'Still open','34':'Missing','35':'New open','36':'New closed'})
+  assert.deepEqual(pairs(report),{'01':'Resolved',XX:'Reopened',xx:'Closed','1':'Still open','34':'Newly missing','35':'New open','36':'New closed'})
   const m=report.trend.at(-1)
   assert.deepEqual([m.open,m.added,m.reopened,m.resolved,m.missing],[3,1,1,1,1])
   assert.deepEqual(report.bars.map(b=>b.value),[3,3])

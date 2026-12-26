@@ -1,6 +1,7 @@
 // Capability links use the fragment so the page request never contains credentials.
 // The decryption key stays in the client. The Worker receives only a bearer token,
-// encrypted data, and (on creation) hashes of the other roles' bearer tokens.
+// encrypted data, and hashes of other bearer tokens at creation. Individual
+// grants add a random identifier and role. No inviting user's address is needed.
 const HOME = 'https://trace.nurturingravioli64.chatgpt.site/'
 const API = 'https://trace-team.rayanbraccio.workers.dev/v1/rooms/'
 const LIMIT = 256 * 1024
@@ -58,14 +59,14 @@ async function open(access,box,revision) {
   } catch { fail('invalid') }
 }
 
-async function request(access,method,body,revision) {
+async function request(access,method,body,revision,subpath='') {
   validate(access)
   const headers = {Authorization:'Bearer '+access.token}
   if (body) headers['Content-Type']='application/json'
   const controller = new AbortController()
   const timer = setTimeout(()=>controller.abort(),18000)
   try {
-    const endpoint = API + access.id + (revision ? '?revision='+revision : '')
+    const endpoint = API + access.id + subpath + (revision ? '?revision='+revision : '')
     const response = await fetch(endpoint,{
       method,headers,body:body ? JSON.stringify(body) : undefined,signal:controller.signal,
       cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'
@@ -80,6 +81,7 @@ async function request(access,method,body,revision) {
       fail('invalid')
     }
     const result = await response.json()
+    if (subpath) return result
     if (!revisionOK(result?.revision) || !Number.isSafeInteger(result.expires) ||
         (method === 'POST' && result.revision !== 1) ||
         (method === 'PUT' && result.revision !== body.revision + 1)) fail('invalid')
@@ -136,4 +138,38 @@ export async function deleteRoom(access) {
   validate(access)
   if (access.role !== 'owner') fail('denied')
   await request(access,'DELETE')
+}
+
+function owner(access) {
+  validate(access)
+  if (access.role !== 'owner') fail('denied')
+}
+function grant(record) {
+  if (typeof record?.id !== 'string' || !ID.test(record.id) || !guest(record.role) ||
+      !Number.isSafeInteger(record.created) || record.created < 1 ||
+      record.created > 8640000000000000) fail('invalid')
+  return {id:record.id,role:record.role,created:record.created}
+}
+
+// Each guest token is independent of every permanent role credential.
+// The server registers its digest, never the invitation or key itself.
+export async function createGuest(access,role,lang) {
+  owner(access)
+  if (!guest(role)) fail('denied')
+  const token=random(32), id=random(16)
+  const url=inviteURL({...access,[role]:token},role,lang)
+  const saved=grant(await request(access,'POST',{id,role,digest:await hash(token)},0,'/guests'))
+  if (saved.id!==id || saved.role!==role) fail('invalid')
+  return {...saved,url}
+}
+export async function listGuests(access) {
+  owner(access)
+  const result=await request(access,'GET',null,0,'/guests')
+  if (!Array.isArray(result?.guests) || result.guests.length>40) fail('invalid')
+  return result.guests.map(grant)
+}
+export async function revokeGuest(access,id) {
+  owner(access)
+  if (typeof id!=='string' || !ID.test(id)) fail('invalid')
+  await request(access,'DELETE',null,0,'/guests/'+id)
 }

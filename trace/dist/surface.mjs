@@ -1,42 +1,19 @@
-// Two families of contour lines describe the fold in the Trace mark.
-function curves(){
- const rows=(n,path)=>Array.from({length:n},(_,i)=>`<path d="${path(i/(n-1)).replace(/(\d+\.\d+)/g,x=>String(Math.round(x*10)/10))}"/>`).join('')
- return `<svg class="fold" aria-hidden="true" focusable="false" viewBox="0 0 760 260" preserveAspectRatio="xMaxYMid slice" fill="none">
- <defs>
-  <linearGradient id="glass" x1="0" x2="1" y1=".3" y2=".6">
-   <stop stop-color="#02aa95" stop-opacity="0"/><stop offset=".34" stop-color="#1cdfba" stop-opacity=".6"/><stop offset=".60" stop-color="#96ffe4"/><stop offset=".81" stop-color="#35e4b7"/><stop offset="1" stop-color="#5caeae" stop-opacity=".37"/>
-  </linearGradient>
-  <linearGradient id="fold2" x1="0" x2="1" y1=".65" y2=".35">
-   <stop stop-color="#27c8c0" stop-opacity=".03"/><stop offset=".4" stop-color="#168e90"/><stop offset=".59" stop-color="#42dcbf"/><stop offset=".88" stop-color="#99f1d2"/><stop offset="1" stop-color="#3cba9a"/>
-  </linearGradient>
- </defs>
- <g stroke="url(#fold2)" stroke-width=".93" opacity=".54">
- ${rows(44,u=>`M-10 ${60+165*u} C200 ${60+235*u} ${375-90*u} ${350-370*u} ${502+100*u} ${155-85*u} S${725-40*u} ${32+165*u} 810 ${20+221*u}`)}
- </g>
- <g stroke="url(#glass)" stroke-width="1.06" class="silk">
- ${rows(56,u=>`M0 ${288+73*u} C${229+65*u} ${394-412*u} ${339+136*u} ${-100+275*u} ${531+80*u} ${94+118*u} S700 ${319+20*u} 814 ${104-265*u}`)}
- </g>
- </svg>`
-}
-const ribbon=curves()
+export const mark=`<svg viewBox="0 0 362 92" fill="currentColor" role="img" aria-label="Trace" xmlns="http://www.w3.org/2000/svg"><path d="M0 22H14V0H37V22H79V33Q88 16 117 21L109 44Q82 37 81 62V90H58V42H37V62Q37 76 54 69V89Q14 99 14 67V42H0Z"/><path fill-rule="evenodd" d="M174 22H197V90H174V83Q167 92 152 92C107 92 108 20 152 20Q166 20 174 29ZM158 40C137 40 137 72 158 72C180 72 180 40 158 40Z"/><path d="M277 33L262 47C250 33 229 39 229 56C229 73 249 79 262 65L277 79C256 104 206 92 206 56C206 19 255 8 277 33Z"/><path fill-rule="evenodd" d="M361 62H309Q315 80 341 69L355 82C335 102 285 92 285 56C285 7 367 7 361 62ZM309 49H338C334 32 313 32 309 49Z"/></svg>`
 export function shell({t,bt,ic,heading,actions,composer}){
- const tile=(key,icon,title,sub,cls)=>bt(key,`<i class="glyph ${cls}">${ic(icon)}</i><span><b>${title}</b><small>${sub}</small></span>`,'','toolTile')
+ const tile=(key,icon,title,sub)=>bt(key,`<i class="glyph">${ic(icon)}</i><span><b>${title}</b><small>${sub}</small></span>${ic('arrow')}`,'','toolTile')
  return `<div class="hub startHub">
-  <section class="canvasHero">${ribbon}<div class="heroCopy"><h1>${heading}</h1>
-   <p>${t('Analysez vos données et suivez les actions de votre équipe.','Analyse your data and track your team’s next steps.')}</p>
-   ${actions}</div></section>
-  <div class="startGrid">
-   <section class="startChatBox"><div class="sectionTop"><h2>${ic('ai')}${t('Assistant IA','AI assistant')}</h2><button class="hint" data-act="ideas" type="button">${ic('lamp')} ${t('Exemples','Examples')}</button></div>
-    ${composer}</section>
-   <section class="toolPalette"><div class="sectionTop"><h2>${t('Outils','Tools')}</h2></div>
-    <div class="toolPad">
-    ${tile('compare-files','split',t('Comparer deux suivis','Compare snapshots'),t('Écarts et réouvertures','Changes and reopenings'),'mint')}
-    ${tile('dashboard','chart',t('Tableau de bord','Dashboard'),t('Indicateurs par groupe','Metrics by group'),'blue')}
-    ${tile('checks','shield',t('Contrôles sur fichiers','File checks'),t('Délais, doublons et anomalies','Delays, duplicates and outliers'),'lilac')}
-    ${tile('template','sheet',t('Créer un Excel','Create a workbook'),t('Six modèles modifiables','Six editable templates'),'sand')}
-    </div></section>
-  </div>
-  <section id="recentProjects"></section>
-  <section id="recentArea"><div class="sectionTop"><h2>${t('Analyses récentes','Recent analyses')}</h2>${bt('log-open',t('Historique','History'),'history','small')}</div><div id="recentChats"></div></section>
+ <div class="homeTop"><div><h1>${heading}</h1><p class="intro">${t('Posez une question, analysez un tableau ou reprenez un suivi.','Ask a question, analyse a table or continue a review.')}</p></div>${actions}</div>
+ <div id="dueReviews" hidden></div>
+ <div class="startGrid">
+ <section class="startChatBox"><div class="sectionTop"><h2>${t('Assistant IA','AI assistant')}</h2><button class="hint" data-act="ideas" type="button">${ic('lamp')} ${t('Exemples','Examples')}</button></div>
+ ${composer}</section>
+ <section class="toolPalette"><div class="sectionTop"><h2>${t('Outils','Tools')}</h2>${bt('template',t('Créer un Excel','Create Excel'),'sheet','small')}</div><div class="toolPad">
+ ${tile('checks','shield',t('Contrôler un fichier','Check a file'),t('Délais, doublons et anomalies','Delays, duplicates and outliers'))}
+ ${tile('dashboard','chart',t('Tableau de bord','Dashboard'),t('Indicateurs par groupe','Metrics by group'))}
+ ${tile('compare-files','split',t('Comparer deux suivis','Compare snapshots'),t('Changements et réouvertures','Changes and reopenings'))}
+ ${tile('sim-tab:target','trend',t('Tester un objectif','Test a target'),t('Mesurer l’effet des données manquantes','Assess the effect of missing data'))}
+ </div></section></div>
+ <section id="recentProjects"></section>
+ <section id="recentArea" hidden><div class="sectionTop"><h2>${t('Analyses récentes','Recent analyses')}</h2>${bt('log-open',t('Historique','History'),'history','small')}</div><div id="recentChats"></div></section>
  </div>`
 }

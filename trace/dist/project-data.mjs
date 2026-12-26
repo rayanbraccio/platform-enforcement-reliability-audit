@@ -108,3 +108,59 @@ export async function persist(p,{entry,remove=false,forget=null}={}){
   tx.onabort=()=>{const code=conflict?'stale':'storage';no(Object.assign(Error(code),{code}))}
  })
 }
+
+// Read the report bodies and their project references in the same snapshot.
+// Keep credential-bearing remote records out of the backup pipeline.
+export async function readVaultProjects(){
+ const db=await open()
+ return new Promise((ok,no)=>{
+  const tx=db.transaction(['projects','reports'],'readonly')
+  const projects=tx.objectStore('projects').getAll(),reports=tx.objectStore('reports').getAll()
+  tx.onabort=()=>no(Error('storage'))
+  tx.oncomplete=()=>{
+   try{
+    const index=new Map(reports.result.map(r=>[r.id,r]))
+    ok(projects.result.map(({id,data,updated,memo,review,history,reports})=>({
+     data,updated,memo,review,history,
+     reports:reports.map(({id:ref,at,title,kind})=>{
+      const entry=index.get(ref)
+      if(!entry||entry.parent!==id)throw Error('storage')
+      return {at,title,kind,report:entry.report}
+     })
+    })))
+   }catch(e){no(e)}
+  }
+ })
+}
+// Input must already have been validated by vault.mjs. Never use an imported
+// primary key or update an existing project, even in concurrent restores.
+export async function addVaultProjects(rows){
+ if(!rows.length)return 0
+ const db=await open()
+ return new Promise((ok,no)=>{
+  const tx=db.transaction(['projects','reports'],'readwrite')
+  const projects=tx.objectStore('projects'),reports=tx.objectStore('reports')
+  let added=0
+  tx.onabort=()=>no(Error('storage'))
+  tx.oncomplete=()=>ok(added)
+  const read=projects.getAll()
+  read.onsuccess=()=>{
+   try{
+    const seen=new Set(read.result.filter(x=>x.version===1).map(x=>x.restoredFrom))
+    for(const {data,updated,memo,review,history,reports:entries,fingerprint} of rows){
+     if(seen.has(fingerprint))continue
+     const p={...newRecord(data),version:1,updated,history,restoredFrom:fingerprint}
+     if(memo)p.memo=memo
+     if(review)p.review=review
+     for(const {at,title,kind,report} of entries){
+      const ref={id:crypto.randomUUID(),at,title,kind}
+      p.reports.push(ref)
+      reports.add({...ref,parent:p.id,report})
+     }
+     projects.add(p)
+     seen.add(fingerprint);added++
+    }
+   }catch{tx.abort()}
+  }
+ })
+}

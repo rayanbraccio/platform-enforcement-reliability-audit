@@ -1,14 +1,14 @@
 import {shell} from './surface.mjs'
 import {historyUI} from './history.mjs'
 import {recognize} from './ocr.mjs'
-import {calc,asTable,picture} from './context.mjs'
+import {calc,asTable,picture,maskRequest} from './context.mjs'
 import {brief} from './brief.mjs'
 const endpoint='https://trace-analysis.rayanbraccio.workers.dev/analyse'
 const $=q=>document.querySelector(q)
 
 export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal,note,refresh,paste,toTable,hasTables,controls}){
   let draft='',attachments=[],thread=[],working=null,contextOn=true,issue='',ocr=null,live=null
-  let deep=false
+  let deep=false,masked=false
   const journal=historyUI({t,lang,esc,bt,ic,sq,modal,note,clear:reset,current:()=>thread,blocked:busy,unfinished:()=>!!draft.trim()||!!attachments.length,
     open:items=>{
       thread=items;contextOn=true;deep=!!items.at(-1)?.deep
@@ -17,6 +17,8 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
       else $('#prompt').focus()
     }})
   const examples=()=>[
+    [t('Tester un objectif','Check a target'),t('18 comptes au total. 12 actifs, 4 bloqués et 2 absents du fichier. Notre objectif est de 75 % de comptes actifs. Peut-on conclure ?','18 accounts in total. 12 active, 4 blocked and 2 missing. Our target is 75% active accounts. Can we conclude?')],
+    [t('Vérifier un indicateur','Check a KPI'),t('Semaine 1. Dossiers simples 98 conformes sur 100, dossiers complexes 90 conformes sur 100. Semaine 2. Dossiers simples 388 conformes sur 400, dossiers complexes 89 conformes sur 100. La qualité progresse-t-elle ?','Week 1. Simple cases 98 compliant out of 100, complex cases 90 compliant out of 100. Week 2. Simple cases 388 compliant out of 400, complex cases 89 compliant out of 100. Did quality improve?')],
     [t('Prioriser','Prioritise'),t('J’ai 120 tickets en attente. L’équipe en traite 30 par jour et en reçoit 20. Que prioriser ?','We have 120 tickets pending. We handle 30 per day and receive 20. What should we prioritise?')],
     [t('Comparer','Compare'),t('Notre chiffre d’affaires est passé de 120 000 € à 96 000 €. Comment expliquer cette baisse sans tirer de conclusion hâtive ?','Revenue fell from €120,000 to €96,000. What should I check before drawing conclusions?')],
     [t('Rédiger un bilan','Draft an update'),t('Sur 200 commandes, 18 sont en retard. Rédige un point pour mon équipe et propose deux actions pour demain.','Of 200 orders, 18 are late. Write a team update and suggest two actions for tomorrow.')]
@@ -61,7 +63,7 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     ${x.proof?`<aside class="proof"><strong>${t('Calcul local','Local calculation')}</strong><p>${esc(x.proof)}</p></aside>`:''}
     <div class="prose">${renderContent(x.answer)}</div>
     ${x.truncated?`<p class="issue">${t('Réponse écourtée. Demandez une version plus courte.','Shortened response. Request a more concise version.')}</p>`:''}
-    <div class="replyTools">${bt('savereply:'+i,t('Enregistrer dans un projet','Save to a project'),'folder','light')}${bt('exportreply:'+i,t('Exporter la réponse','Export answer'),'download','light')}<span class="hint">PDF · Excel · PowerPoint</span></div>
+    <div class="replyTools">${bt('savereply:'+i,t('Enregistrer dans un projet','Save to a project'),'folder','light')}${bt('exportreply:'+i,t('Exporter la réponse','Export answer'),'download','light')}<span class="hint">PDF · Word · Excel · PowerPoint</span></div>
     </article>`
   }
   function modeText(){return deep?t('GPT-OSS 120B · texte · quota accru','GPT-OSS 120B · text · higher usage'):t('Gemma 4 · texte et images','Gemma 4 · text and images')}
@@ -133,20 +135,24 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
   }
   function confirm(skipTemplate=false){
     if(!skipTemplate&&!attachments.length&&studio.request(draft,()=>confirm(true)))return
-    const q=draft.trim(),src=sources(),pic=attachments.find(a=>a.visual)
-    if(!q&&!src&&!pic){status(t('Écrivez votre question ou ajoutez une source lisible.','Enter a question or a readable source.'));$('#prompt').focus();return}
-    const {proof}=calc([q,src].join('\n'),lang())
+    const q=draft.trim(),src=sources(),pic=!masked&&attachments.find(a=>a.visual)
+    if(!q&&!src&&!pic&&!attachments.some(a=>a.visual)){status(t('Écrivez votre question ou ajoutez une source lisible.','Enter a question or a readable source.'));$('#prompt').focus();return}
+    const previous=contextOn&&thread.at(-1)?.online?thread.at(-1):null
+    const {proof}=calc([q,src].join('\n'),lang(),previous&&!src?[previous.q,previous.src].join('\n'):'')
     if(deep&&pic){status(t('Pour joindre le visuel, décochez l’analyse approfondie.','Turn off in-depth analysis to send a visual.'));return}
-    const data={lang:lang(),deep,question:q,transcript:src,history:history(),proof}
+    const original={lang:lang(),deep,question:q,transcript:src,history:history(),proof}
+    const data=masked?maskRequest(original):original
     if(new TextEncoder().encode(JSON.stringify(data)).length>17300){
       status(t('Texte trop long pour l’IA. Réduisez le texte ou désactivez les derniers échanges.','Too much text. Shorten it or turn off conversation history.'));return
     }
     live={data,pic}
-    const block=(name,body)=>body?`<details><summary>${name}</summary><p>${esc(body)}</p></details>`:''
+    const block=(name,body)=>body?`<details ${masked?'open':''}><summary>${name}</summary><p>${esc(body)}</p></details>`:''
     modal(t('Envoyer à l’IA ?','Send to AI?'),`<div class="explain confirm"><p>${deep?'GPT-OSS 120B':'Gemma 4'} ${t('sur Cloudflare recevra uniquement les éléments ci-dessous. Retirez les informations confidentielles avant l’envoi.','on Cloudflare will receive only the items below. Remove confidential information before sending.')}</p>
-      ${block(t('Votre question','Your question'),q)}${block(t('Texte joint','Attached text'),src)}${block(t('Calcul local','Local calculation'),proof)}${block(t('Contexte récent','Recent context'),data.history)}
+      <label class="inline"><input type="checkbox" id="mask-request" ${masked?'checked':''}>${t('Masquer les coordonnées et identifiants détectés','Mask detected contact details and IDs')}</label>
+      <p class="hint">${t('Masquage local des e-mails, de certains téléphones et références. Les images sont exclues si activé. Vérifiez le résultat, notamment les noms et les chiffres.','On-device masking of emails, some phone numbers and references. When enabled, images are excluded. Review the result, especially names and numbers.')}</p>
+      ${block(t('Votre question','Your question'),data.question)}${block(t('Texte joint','Attached text'),data.transcript)}${block(t('Calcul local','Local calculation'),data.proof)}${block(t('Contexte récent','Recent context'),data.history)}
       ${pic?`<p>${t('Visuel inclus','Visual included')}</p><img src="${pic.url}" alt="${esc(pic.name)}">`:`<p class="hint">${t('Aucune image ni aucun classeur ne sera envoyé.','No image or workbook will be sent.')}</p>`}
-      <div class="end">${bt('close',t('Modifier','Edit'),'edit','light')}${bt('confirm-ai',t('Envoyer et analyser','Send and analyse'),'ai','primary')}</div></div>`)
+      <div class="end">${bt('close',t('Modifier','Edit'),'edit','light')}${bt('confirm-ai',t('Envoyer et analyser','Send and analyse'),'ai','primary',!data.question&&!data.transcript&&!pic?'disabled':'')}</div></div>`)
   }
   function addTurn(item){
     item.at=Date.now();thread.push(item)
@@ -185,7 +191,8 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
     const q=draft.trim(),src=sources()
     if(!q&&!src){status(t('Pour une analyse locale, saisissez une question ou du texte.','Enter a question or text for local analysis.'));$('#prompt').focus();return}
     const full=[q,src].join('\n')
-    let b=brief(full,lang())
+    const previous=thread.length&&!thread.at(-1).online?thread.at(-1):null
+    let {b}=calc(full,lang(),previous&&!src?[previous.q,previous.src].join('\n'):'')
     if(thread.length&&!src&&['Préciser la demande','Clarify the request'].includes(b.title)&&!thread.at(-1).online)b=brief([thread.at(-1).q,thread.at(-1).src,full].join('\n'),lang())
     const msg=[b.summary,...b.facts,'## '+t('Prochaine étape','Next step'),...b.actions,...b.questions].join('\n')
     addTurn({q,src,online:false,answer:msg})
@@ -220,6 +227,14 @@ export function createAssistant({studio,projectUI,t,lang,esc,bt,ic,sq,brow,modal
   }
   document.addEventListener('input',e=>{
     const f=e.target
+    if(f.id==='mask-request'){
+      masked=f.checked
+      live=null
+      document.getElementById('dialog').close()
+      confirm(true)
+      $('#mask-request')?.focus()
+      return
+    }
     if(f.id==='prompt'){draft=f.value;status('')}
     if(f.dataset.content!=null){attachments[+f.dataset.content].text=f.value;status('')}
     if(f.id==='useContext')contextOn=f.checked

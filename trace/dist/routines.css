@@ -1,0 +1,19 @@
+.runView.wrap{width:min(88%,1060px);padding:48px 0 90px}
+.runView .runHead,.runView .runCard,.runView .runControls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.runView h1{font:700 clamp(2.4rem,4vw,3.8rem)/1.07 Inter,Arial,sans-serif;letter-spacing:-.06em;margin:8px 0}
+.runView>p{max-width:76ch;color:var(--muted)}
+.runView>.runControls{background:var(--pale);padding:20px;border-radius:16px;margin:26px 0 36px}
+.runView small,#runSetup small{color:var(--muted);font-size:.875rem;line-height:1.55}
+.runView small{flex:1 1 300px}
+.runView .runCard{padding:24px 0;border-top:1px solid var(--line);background:none;overflow-wrap:anywhere}
+.runView .runDue h2:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blue);margin:0 10px 2px 0}
+.runView h2{font-size:1.4rem;letter-spacing:-.04em;margin:0 0 10px}
+.runView .runCard p{margin:4px 0;font-size:.92rem;color:var(--muted)}
+.runView .runControls{justify-content:flex-start}
+#runSetup,#runSetup label{display:grid;gap:12px}
+#runSetup label{gap:6px;min-width:0}
+#runSetup input,#runSetup select{width:100%;min-width:0;border:1px solid var(--line);padding:10px 12px;border-radius:9px;color:var(--ink);background:var(--paper)}
+#runSetup input:disabled{opacity:.5}
+#dueReviews[hidden]{display:none}
+#dueReviews:not([hidden]){margin:16px 0}
+#dueReviews .light{color:var(--blue);background:var(--pale);border-color:transparent}
