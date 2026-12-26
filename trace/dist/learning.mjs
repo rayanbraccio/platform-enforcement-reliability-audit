@@ -9,8 +9,8 @@ const promptFor=(t,n)=>t(
 export function learningTopics(t){
  const sections=[]
  const group=(fr,en)=>sections.push({name:t(fr,en),items:[]})
- const topic=(film,tags,fr,en)=>{const [title,...steps]=t(fr,en),section=sections.at(-1)
-  section.items.push({title,steps,film,index:clean([section.name,title,...steps,tags].join(' '))})
+ const topic=(film,tags,fr,en,link)=>{const [title,...steps]=t(fr,en),section=sections.at(-1)
+  section.items.push({title,steps,film,link,index:clean([section.name,title,...steps,tags].join(' '))})
  }
  group('Débuter','Start here')
  topic('home','exemple prompt question sans fichier no file chat start',
@@ -38,6 +38,16 @@ export function learningTopics(t){
   ['Comment lire un PDF scanné ?','Choisissez « Joindre » et sélectionnez un PDF de 12 Mo maximum. Précisez la première et la dernière page, jusqu’à 8 pages consécutives par extrait.','Choisissez « Extraire le texte ». Si le résultat est incomplet, cochez « Lire chaque page comme une image » puis relancez l’extraction.','Relisez les chiffres et retirez les passages confidentiels. Choisissez « Joindre cet extrait » pour ajouter le texte à votre question.'],
   ['How do I read a scanned PDF?','Choose Attach and select one PDF up to 12 MB. Set the first and last pages, up to 8 consecutive pages per excerpt.','Choose Extract text. If parts are missing, select Read every page as an image and extract the text again.','Check the numbers and remove private passages. Choose Attach excerpt to add the text to your question.'])
  group('Tableaux','Tables')
+ topic('','impact suivi progrès mesurer groupes taux avant après répartition constante progression case mix track progress groups rates tracking changes',
+  ['Comment mesurer les progrès de mon équipe ?',
+   'Dans « Mesurer les progrès », choisissez « Réussites » ou « Erreurs ». Saisissez des nombres de cas par groupe. Pour Excel, utilisez les en-têtes Groupe, Cas avant, Total avant, Cas après, Total après. Vous pouvez aussi rouvrir le bilan Excel de Trace. Trace relit les groupes et les nombres, puis recalcule les taux.',
+   'Dans l’exemple, le taux passe de 80 % à 82,5 %. Avec la même proportion de dossiers simples qu’avant, il tombe à 72 %. Le bilan ne prouve pas la cause du changement.',
+   '« Garder ce relevé » enregistre vos chiffres sur cet appareil. Avec « Nouveau relevé », les chiffres de la dernière période passent dans « Avant ». La contre-analyse IA est facultative. Vérifiez les chiffres et les groupes renommés avant tout envoi.'],
+  ['How do I track progress for my team?',
+   'In Track progress, choose Successes or Errors. Enter case counts for each group. Excel files require column headers. Use Group, Count before, Total before, Count after, Total after. You can also open a Trace Excel review to recalculate the rates from its group labels and counts.',
+   'In the example, the rate rises from 80% to 82.5%. With the original proportion of simple cases, it falls to 72%. This comparison cannot prove what caused the change.',
+   'Save snapshot stores your figures on this device. New snapshot uses the latest counts and totals as the baseline. The AI review is optional. Check the figures and relabelled groups before sending.'],
+  {action:'impact',label:t('Mesurer les progrès','Track progress')})
  topic('','suivi comparer deux exports avant apres resolution objectif incertains snapshots target missing',
   ['Comment comparer deux suivis ?','Sur l’accueil, choisissez « Comparer deux suivis ». Importez ou collez le premier tableau, puis le plus récent. Chacun doit contenir un identifiant et un statut par dossier.','Vérifiez les colonnes et le sens des statuts. Choisissez « Comparer les dossiers », puis ajustez l’objectif en pourcentage.','Si le taux va de 78 à 83 %, un objectif de 80 % reste incertain. « Voir les dossiers à vérifier » isole les cas qui peuvent changer la conclusion.'],
   ['How do I compare two snapshots?','On the home page choose Compare snapshots. Upload or paste the earlier table, then the later one. Both need an ID and a status for each case.','Check the columns and status meanings. Choose Compare cases, then adjust the percentage target.','A range of 78% to 83% leaves an 80% target unconfirmed. Select Show uncertain cases to isolate the records that could change the outcome.'])
@@ -203,7 +213,7 @@ export function openLearning({t,esc,ic}){
   const {title,steps,film}=item
   const list=item===first?example(item):steps.length===1?`<p>${esc(steps[0])}</p>`:`<ol>${steps.map(step=>`<li>${esc(step)}</li>`).join('')}</ol>`
   const info=film&&guideInfo(film,t)
-  const watch=info?'<div class="learnWatch">'+action('film:'+film,'play9',info.title)+'</div>':''
+  const watch=item.link?'<div class="learnWatch">'+action(item.link.action,item.link.action,item.link.label)+'</div>':info?'<div class="learnWatch">'+action('film:'+film,'play9',info.title)+'</div>':''
   sheet.dataset.tone=category
   label.innerHTML=icon(symbols[category])+esc(topics[category].name)
   paging.hidden=items.length===1

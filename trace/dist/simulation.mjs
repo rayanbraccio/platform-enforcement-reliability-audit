@@ -1,4 +1,5 @@
-import {illustration,policyFigure,targetFigure,mixFigure,workloadFigure} from './insights.mjs'
+import {toolArt} from './vivid.mjs'
+import {policyFigure,targetFigure,mixFigure,workloadFigure} from './insights.mjs'
 import {bounds,mix} from './assurance.mjs'
 import {capacity} from './capacity.mjs'
 import {threshold} from './nlp.mjs'
@@ -11,11 +12,57 @@ const decimal=x=>/^\d+(?:[.,]\d+)?$/.test(value(x))?Number(value(x).replace(',',
 const positive=x=>Number.isSafeInteger(x)&&x>0&&x<=1e9
 const tr=lang=>(fr,en)=>lang==='fr'?fr:en
 
+// A proposal can be an hour count or a rule in plain language. The original
+// sentence stays local, including when a numeric summary is sent to the chat.
+export function proposedHours(raw){
+ const s=value(raw)
+ if(!s||s.length>4096)return null
+ const numeric=decimal(s)
+ if(Number.isFinite(numeric))return numeric>0&&numeric<=87600?numeric:null
+ const normalized=s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
+ const ambiguous=/\b(?:until|by|before|avant|apres|after|under|less than|more than|between|entre|depending|selon|uniquement|only|or|ou|hors|excluding|approximately|about|environ|sinon|demie?s?|half|weeks? ends?|months?|mois|annees?|ans?|years?|secondes?|seconds?)\b|(?:plus|moins) (?:de\b|d['’])|\d\s*[:/–—-]\s*\d|[<>≤≥±%½¼¾]/
+ if(ambiguous.test(normalized))return null
+ // A compound hour/minute duration is the only supported numeric pair.
+ // Reject grouped numbers, dates and decimal fragments rather than guessing.
+ const parts=normalized.match(/\d+(?:[.,]\d+)?/g)||[]
+ if(parts.length>1&&(parts.length!==2||parts.some(x=>/[.,]/.test(x))||
+    !/\b\d+\s*(?:h|heures?|hours?|hrs?)\s*(?:(?:et|and)\s*)?\d{1,2}\s*(?:mins?(?:utes?)?)?\b(?!\s*(?:h|d|j|m)\b)/.test(normalized)))return null
+ const hours=threshold(s)
+ if(hours===null)return null
+ // Avoid comparing representations that differ by an ulp, e.g. 31 / 60 vs 31 × (1 / 60).
+ const minutes=hours*60,nearest=Math.round(minutes)
+ return Math.abs(minutes-nearest)<=2*Number.EPSILON*minutes?nearest/60:hours
+}
+function hourLabel(hours,lang){
+ const n=x=>x.toLocaleString(lang,{maximumFractionDigits:20})
+ const m=Math.round(hours*60)
+ if(m>0&&m%60&&Math.abs(hours*60-m)<=2*Number.EPSILON*m){
+  return (m>=60?n(Math.floor(m/60))+' h ':'')+n(m%60)+' min'
+ }
+ return n(hours)+' h'
+}
+
+// Sorted durations form an empirical boundary for a strictly greater than
+// policy. Tied rows at the boundary are all within time, never split by rank.
+export function alertLimit(sorted,maxAlerts){
+ const count=sorted.length
+ if(!count||!Number.isSafeInteger(maxAlerts)||maxAlerts<0||maxAlerts>count)return null
+ const hours=sorted[count-1-maxAlerts]??0
+ if(hours>87600)return {possible:false}
+ let low=0,high=count
+ while(low<high){
+  const mid=(low+high)>>>1
+  if(sorted[mid]<=hours)low=mid+1
+  else high=mid
+ }
+ return {possible:true,hours,alerts:count-low}
+}
+
 // Times are elapsed hours or minutes, never time-of-day or business hours.
 // Reject ambiguous clocks, missing durations, and every occurrence of duplicate IDs.
 export function comparePolicy(rows,before,after,unit='h',lang='fr'){
  if(!rows.length||![before,after].every(x=>x>0&&x<=87600)||!['h','min'].includes(unit))return null
- const t=tr(lang),counts=new Map(),table=[],stats={before:0,after:0,changed:0,excluded:0}
+ const t=tr(lang),counts=new Map(),table=[],durations=[],stats={before:0,after:0,changed:0,excluded:0}
  for(const [id] of rows)counts.set(value(id),(counts.get(value(id))||0)+1)
  const status=v=>v?t('Hors délai','Overdue'):t('Dans le délai','Within limit')
  for(const [raw,time,line] of rows){
@@ -25,13 +72,14 @@ export function comparePolicy(rows,before,after,unit='h',lang='fr'){
   else if(counts.get(id)>1)reason=t('ID en double','Duplicate ID')
   else if(!Number.isFinite(duration))reason=t('Durée invalide','Invalid duration')
   if(reason){stats.excluded++;table.push([id||'—',value(time),'—','—',reason,line]);continue}
+  durations.push(duration)
   const a=duration>before,b=duration>after
   stats.before+=Number(a);stats.after+=Number(b);stats.changed+=Number(a!==b)
   table.push([id,value(time),status(a),status(b),a===b?t('Stable','Unchanged'):b?t('À relancer','New alert'):t('Alerte levée','Cleared'),line])
  }
  table.sort((a,b)=>rank(a)-rank(b))
  function rank(row){return row[2]===row[3]?row[2]==='—'?1:2:0}
- return {...stats,eligible:rows.length-stats.excluded,rows:table}
+ return {...stats,eligible:rows.length-stats.excluded,rows:table,durations:durations.sort((a,b)=>a-b)}
 }
 
 export function staffing(q,r,p,d,per,lang='fr'){
@@ -77,10 +125,58 @@ export function simulation(ctx){
  function source(){
   const p=panel(),table=p.tables[p.which],available=files().map((f,i)=>[i,f.source||f.name])
   return `<div class="simSource">${row(bt('sim-load',t('Importer un tableau','Import table'),'upload','light')+(table?bt('sim-manual',t('Saisie manuelle','Manual input'),'edit','small'):'')+'<input type="file" id="sim-file" hidden accept=".xlsx,.csv,.tsv">')}
+   ${tab==='policy'&&!table&&!p.example?bt('sim-example',t('Essayer avec 4 dossiers','Try 4 sample cases'),'','small',`id="example14" ${value(p.v.manual)?'hidden':''}`):''}
    ${available.length?select('existing',t('Tableaux de la session','Session tables'),[['',t('Choisir un tableau','Select a table')],...available]):hint('CSV · TSV · XLSX')}
    ${table?(p.tables.length>1?select('which',t('Feuille','Sheet'),p.tables.map((f,i)=>[i,f.name])):'')+hint(esc(table.source||table.name)+' · '+table.rows.length+t(' lignes. Vérifiez les colonnes.',' rows. Check the columns.'))+mapFields(table):''}</div>`
  }
  const split=(a,b)=>`<div class="simSplit"><div class="simPart">${a}</div><div class="simPart">${b}</div></div>`
+ function policyControls(table){
+  const p=panel(),unit=p.v.unit||'h'
+  const units=`<fieldset class="simUnits14"><legend>${t('Unité des durées observées','Observed duration unit')}</legend>
+   <div>${[['h',t('Heures','Hours')],['min',t('Minutes','Minutes')]].map(([key,label])=>`<label><input type="radio" name="unit" value="${key}" ${unit===key?'checked':''}><span>${label}</span></label>`).join('')}</div></fieldset>`
+  const proposed=`<div class="simProposal14">
+   <label for="proposed14">${t('Délai proposé (h)','Proposed limit (h)')}</label>
+   <textarea name="after" id="proposed14" rows="2" maxlength="4096" aria-describedby="ruleTip14 ruleRead14" placeholder="${t('Ex. 24 ou « Répondre sous 24 heures »','E.g. 24 or “Reply within 24 hours”')}">${esc(p.v.after||'')}</textarea>
+   <p class="simHint" id="ruleTip14">${t('Saisissez les heures ou collez une phrase de votre procédure.','Type the hours or paste a sentence from your procedure.')}</p>
+   <output id="ruleRead14" for="proposed14"></output></div>`
+  return split(
+   source()+(table?'':area('manual',t('Identifiant et durée, une ligne par dossier','ID and duration, one case per line'),'RC-001 ; 36\nRC-002 ; 24')+hint(t('Séparez les valeurs par un point-virgule ou une tabulation, sans en-tête.','Use a semicolon or a tab between values, without a header.')))+units,
+   field('before',t('Délai actuel (h)','Current limit (h)'),t('Ex. 48','E.g. 48'))+proposed+
+   hint(t('Une durée égale au délai reste dans les temps. Tous les jours comptent.','Cases exactly at the limit are on time. All calendar days count.'))
+  )+`<label class="simApproval"><input type="checkbox" name="approved" ${p.v.approved?'checked':''}><span>${t('Je confirme les délais et les unités.','I confirm the limits and units.')}</span></label>`
+ }
+ function showRule(){
+  const output=$('#ruleRead14')
+  if(!output)return
+  const input=value(panel().v.after),hours=proposedHours(input)
+  output.classList.toggle('uncertain14',hours==null&&!!input)
+  output.textContent=!input?'':hours==null
+    ?t('Précisez une durée unique, sans condition ni jours ouvrés.','Enter a single duration with no conditions or business days.')
+    :t('Délai retenu · ','Detected limit · ')+hourLabel(hours,lang())
+ }
+ function limitControl(p){
+  const max=p.durations.length
+  return `<section class="simLimit14" aria-labelledby="limitHeading14">
+    <div><h3 id="limitHeading14">${t('Quel est le délai le plus court possible ?','What is the shortest possible deadline?')}</h3>
+    <p>${t('Testez une limite d’alertes sur ces dossiers. Le bilan reste inchangé.','Test an alert limit on these cases. The original report stays unchanged.')}</p></div>
+    <label for="limitCount14">${t('Maximum d’alertes','Maximum alerts')}<input type="number" id="limitCount14" min="0" max="${max}" step="1" inputmode="numeric" value="${esc(p.cap)}"></label>
+    <output id="limitRead14" for="limitCount14"></output>
+   </section>`
+ }
+ function showLimit(p){
+  const field=$('#limitCount14'),output=$('#limitRead14')
+  if(!field||!output)return
+  p.cap=field.value
+  const limit=alertLimit(p.durations,field.valueAsNumber)
+  if(!limit)output.textContent=t('Indiquez un entier de 0 à ','Enter an integer from 0 to ')+p.durations.length+'.'
+  else if(!limit.possible)output.textContent=t('Il faudrait un délai supérieur à 87 600 h. Vérifiez les durées.','This would require a deadline above 87,600 h. Check the durations.')
+  else if(!limit.hours)output.textContent=t('Tout délai positif convient.','Any positive deadline works.')
+  else{
+   const hours=hourLabel(limit.hours,lang()),count=limit.alerts.toLocaleString(lang())
+   output.innerHTML=`<b>${esc(hours)}</b>${t(' au minimum',' minimum')} · ${count} ${t(limit.alerts>1?'alertes':'alerte',limit.alerts===1?'alert':'alerts')}`
+  }
+  field.oninput=()=>showLimit(p)
+ }
  function controls(){
   const p=panel(),table=p.tables[p.which]
   if(tab==='capacity')return split(
@@ -95,15 +191,7 @@ export function simulation(ctx){
    hint(table?t('Utilisez un identifiant unique par ligne. Les autres statuts et les cellules vides comptent comme inconnus. Le tableau doit couvrir toute la population.','Use one unique ID per row. All other statuses and blanks count as unknown. The table must cover the whole population.'):t('Incluez les résultats inconnus dans la population totale. Trace calcule le taux minimum et le taux maximum possibles.','Include unknown results in the total. Trace calculates the lowest and highest possible rates.'))
   )
   if(tab==='mix')return source()+hint(t('1 et 2 désignent les deux périodes. Utilisez les mêmes groupes, sans chevauchement, et saisissez des effectifs.','1 and 2 mark the two periods. Use the same non-overlapping groups and enter counts.'))+(table?'':Array.from({length:p.n||2},(_,i)=>`<div class="simGroup">${mixLabels().map((label,j)=>field('g'+i+'-'+j,label,j?'':String.fromCharCode(65+i),j!==0)).join('')}</div>`).join('')+row((p.n>=20?'':bt('sim-add',t('Ajouter un groupe','Add group'),'add','small'))+(p.n>2?bt('sim-remove',t('Retirer le dernier','Remove last'),'close','small'):'')))
-  return split(
-   source()+(table?'':area('manual',t('Identifiant et durée, une ligne par dossier','ID and duration, one case per line'),'RC-001 ; 36\nRC-002 ; 24')+hint(t('Séparez les valeurs par un point-virgule ou une tabulation. N’ajoutez pas d’en-tête.','Separate values with a semicolon or a tab. Omit the header.'))),
-   select('unit',t('Unité des durées observées','Observed duration unit'),[['h',t('Heures','Hours')],['min',t('Minutes','Minutes')]])+
-   grid(field('before',t('Délai actuel (h)','Current limit (h)'))+field('after',t('Délai proposé (h)','Proposed limit (h)')))+
-   `<details class="simProcedure" ${p.v.procedure?'open':''}><summary>${t('Extraire un délai d’une procédure','Extract a deadline from a procedure')}</summary>
-   ${area('procedure',t('Texte de la nouvelle règle','Proposed rule'),t('Répondre sous 1 h 30.','Reply within 90 minutes.'))}
-   ${bt('sim-extract',t('Proposer le délai','Suggest limit'),'search','light')}</details>`+
-   hint(t('Seules les durées strictement supérieures au seuil déclenchent une alerte. Tous les jours comptent.','Only durations strictly above the limit trigger an alert. Business calendars are not applied.'))
-  )+`<label class="simApproval"><input type="checkbox" name="approved" ${p.v.approved?'checked':''}>${t('Je valide les seuils et les unités pour cette simulation.','I approve these limits and units for the simulation.')}</label>`
+  return policyControls(table)
  }
  function choose(p,tables,index=0){
   p.tables=tables;p.which=index;p.v.which=index
@@ -123,22 +211,30 @@ export function simulation(ctx){
    raw=table.rows.map((r,j)=>[...cols.map(c=>value(r[c])),r.sourceRow||j+2])
   }
   if(tab==='policy'){
+   if(!table&&!value(v.manual))return fail(t('Collez les identifiants et les durées ou importez un tableau.','Paste IDs and durations or import a table.'))
+   if(!(num('before')>0&&num('before')<=87600))return fail(t('Précisez le délai actuel en heures, au-dessus de 0 et jusqu’à 87 600.','Enter the current limit in hours, above 0 and up to 87,600.'))
+   if(!proposedHours(v.after))return fail(t('Indiquez le nouveau délai en heures ou collez une règle avec une durée unique.','Enter hours or paste a rule with one clear duration.'))
    if(!v.approved)return fail(t('Vérifiez puis validez les seuils et les unités.','Check and approve the limits and units.'))
    if(!table){
     raw=value(v.manual).split(/\r?\n/).map((s,i)=>[s.split(/[;\t]/),i+1]).filter(([a])=>a.length>1||value(a[0]))
     if(raw.some(([a])=>a.length!==2))return fail(t('Utilisez deux colonnes sans en-tête.','Use two columns without a header.'))
     raw=raw.map(([a,line])=>[...a,line])
    }
-   const before=num('before'),after=num('after'),unit=v.unit||'h'
+   const before=num('before'),after=proposedHours(v.after),unit=v.unit||'h'
    const c=comparePolicy(raw,before,after,unit,l)
    if(!c||!c.eligible)return fail(t('Vérifiez les deux seuils (0 à 87 600 h), les identifiants uniques et les durées numériques.','Check both limits (above 0 up to 87,600 h), unique IDs and numeric durations.'))
    chart=policyFigure(c,before,after,l)
-   const facts=[t(`Alertes sur ${c.eligible} dossiers évaluables. De ${c.before} au seuil de ${before} h à ${c.after} au seuil de ${after} h.`,`Alerts among ${c.eligible} eligible cases. From ${c.before} at ${before} h to ${c.after} at ${after} h.`),
-    t(`Lignes exclues pour durée ou identifiant invalide ou dupliqué · ${c.excluded}. Seuil strict, hors calendrier ouvré.`,`Excluded rows due to invalid duration or missing or duplicate ID · ${c.excluded}. Strict limit, no business calendar.`)]
-   b={title:t('Impact du délai','Deadline impact'),summary:t(`Dossiers qui changent de statut · ${c.changed}`,`Cases that change status · ${c.changed}`),facts,actions:[t('Contrôlez les changements et les exclusions avant d’appliquer la nouvelle règle.','Review changes and exclusions before applying the new rule.')]}
+   p.durations=c.durations;p.cap=c.before
+   const oldLimit=hourLabel(before,l),newLimit=hourLabel(after,l)
+   const facts=[t(`Sur ${c.eligible} ${c.eligible===1?'dossier évalué':'dossiers évalués'}, ${c.before} ${c.before>1?'alertes':'alerte'} à ${oldLimit}, contre ${c.after} à ${newLimit}.`,`Across ${c.eligible} eligible ${c.eligible===1?'case':'cases'}, moving from ${oldLimit} to ${newLimit} changes the alert count from ${c.before} to ${c.after}.`),
+    c.excluded?t(`${c.excluded} ${c.excluded===1?'ligne exclue':'lignes exclues'} pour durée invalide, identifiant manquant ou en double.`,`${c.excluded} ${c.excluded===1?'row':'rows'} excluded for invalid duration, missing or duplicate ID.`):t('Toutes les lignes ont été évaluées.','All rows were evaluated.')]
+   const impact=!c.changed?t('Aucun changement de statut','No changes in status'):c.after>c.before
+     ?t(c.changed===1?'1 nouvelle alerte':c.changed+' nouvelles alertes',c.changed===1?'1 new alert':c.changed+' new alerts')
+     :t(c.changed===1?'1 alerte levée':c.changed+' alertes levées',c.changed===1?'1 alert cleared':c.changed+' alerts cleared')
+   b={title:t('Impact du délai','Deadline impact'),summary:impact,facts,actions:[t('Contrôlez les changements et les exclusions avant d’appliquer la nouvelle règle.','Review changes and exclusions before applying the new rule.')]}
    report=make(l,'simulation',b.title)
    report.kpis=[{label:t('Avant','Before'),value:c.before},{label:t('Après','After'),value:c.after},{label:t('Changements','Changes'),value:c.changed},{label:t('Exclusions','Excluded'),value:c.excluded}]
-   report.table={name:t('Dossiers','Cases'),headers:['ID',t('Durée','Duration')+' ('+unit+')',before+' h',after+' h',t('Impact','Impact'),t('Ligne','Row')],rows:c.rows}
+   report.table={name:t('Dossiers','Cases'),headers:['ID',t('Durée','Duration')+' ('+unit+')',oldLimit,newLimit,t('Impact','Impact'),t('Ligne','Row')],rows:c.rows}
   }else if(tab==='target'){
    let total=num('total'),yes=num('yes'),unknown=num('unknown')
    if(table){
@@ -162,7 +258,7 @@ export function simulation(ctx){
   }
   if(tab==='capacity')chart=workloadFigure(num('q'),num('r'),num('people'),num('days'),value(v.per)?num('per'):null,l)
   report??=make(l,'simulation',b.title)
-  report.subtitle=table?t('Simulation locale sur ','Local simulation on ')+(table.source||table.name):t('Simulation sur valeurs saisies','Simulation using entered values')
+  report.subtitle=!table&&p.example?t('Simulation sur données fictives','Simulation using sample data'):table?t('Simulation locale sur ','Local simulation on ')+(table.source||table.name):t('Simulation sur valeurs saisies','Simulation using entered values')
   report.sections=[{heading:t('Résultat','Result'),body:b.summary},{heading:t('Détail du calcul','Calculation details'),body:b.facts.join('\n')}]
   report.actions=b.actions.map(s=>action(s,l))
   p.report=report;p.chart=chart;p.offset=0;update(scroll)
@@ -175,33 +271,46 @@ export function simulation(ctx){
   const facts=r.sections[1].body.split('\n')
   const detail=s=>'<p>'+esc(s)+'</p>'
   const warning=tab==='mix'&&/^(Paradoxe de Simpson|Simpson’s paradox)\./.test(facts[0])?detail(facts.shift()):''
+  // Per-group counts in a mix are shown in the table immediately below.
+  const summaryFacts=tab==='mix'&&facts.length>5?facts.slice(-1):facts
   el.innerHTML=`<div class="simPanel">${p.chart}<div class="simSummary"><span>${t('Résultat','Result')}</span><h2>${esc(r.sections[0].body)}</h2>
-  ${warning}${facts.length>5?'<details><summary>'+esc(r.sections[1].heading)+'</summary>'+facts.map(detail).join('')+'</details>':facts.map(detail).join('')}<p class="simTakeaway">${ic('lamp')}${esc(r.actions[0].task)}</p></div></div>
+  ${warning}${summaryFacts.map(detail).join('')}<p class="simTakeaway">${ic('lamp')}${esc(r.actions[0].task)}</p></div></div>
+  ${tab==='policy'?limitControl(p):''}
   ${row(bt('sim-export',t('Exporter','Export'),'download','primary')+(ctx.document?bt('sim-document',t('Créer un document','Create document'),'notes','light'):'')+bt('sim-discuss',t('Préparer une question','Prepare a question'),'ai','small'))}
-  ${table?`<div class="simOverflow" tabindex="0" role="region" aria-label="${esc(table.name)}"><table><thead><tr>${table.headers.map(h=>'<th>'+esc(h)+'</th>').join('')}</tr></thead><tbody>${table.rows.slice(start,end).map(cells=>'<tr>'+cells.map(c=>'<td>'+esc(String(c))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
+  ${table?`<div class="simOverflow" tabindex="0" role="region" aria-label="${esc(table.name)}"><table><thead><tr>${table.headers.map(h=>'<th>'+esc(h)+'</th>').join('')}</tr></thead><tbody>${table.rows.slice(start,end).map(cells=>'<tr>'+cells.map((c,i)=>'<td data-label="'+esc(table.headers[i])+'">'+esc(String(c))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
   ${row((start?bt('sim-prev',t('Précédent','Previous'),'','light'):'')+(start+1)+'–'+end+' / '+table.rows.length+(end<table.rows.length?bt('sim-next',t('Suivant','Next'),'','light'):''))}`:''}`
+  if(tab==='policy')showLimit(p)
   if(scroll){el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}
  }
  function render(){
   const p=panel()
-  const tiles=Object.entries(labels()).map(([k,label])=>bt('sim-tab:'+k,illustration(k)+'<span>'+label+'</span>'+ic('check'),'','simCard sc-'+k,`aria-controls="simForm" aria-pressed="${tab===k}"`)).join('')
-  $('#main').innerHTML=`<div class="wrap simView">
+  const tiles=Object.entries(labels()).map(([k,label])=>bt('sim-tab:'+k,'<span class="simArt14" aria-hidden="true">'+toolArt('sim-tab:'+k)+'</span><span class="simLabel14">'+label+'</span>'+ic('check'),'','simCard sc-'+k,`aria-controls="simForm" aria-pressed="${tab===k}"`)).join('')
+  $('#main').innerHTML=`<div class="wrap simView sim14" data-simulation="${tab}">
   <h1>${t('Simulations','Simulations')}</h1>
   <p class="intro">${t('Mesurez l’effet d’une décision avant de l’appliquer.','See how a decision would affect your work before you act.')}</p>
   <div class="simNav" role="group" aria-label="${t('Type de simulation','Simulation type')}">${tiles}</div>
   <form id="simForm" aria-labelledby="simQuestion">
   <div class="simHead"><h2 id="simQuestion">${help()[tab]}</h2><span class="simOver">${ic('lock')}${t('Calcul sur cet appareil','On-device calculation')}</span></div>
+  ${tab==='policy'&&p.example&&!p.tables.length?`<span class="sample14">${t('Exemple · Données fictives','Example · Sample data')}</span>`:''}
   ${controls()}<div id="simIssue" class="issue" role="alert" tabindex="-1"></div>
   ${row('<button type="submit" class="primary">'+ic('chart')+t('Simuler','Run simulation')+'</button>'+bt('sim-clear',t('Réinitialiser','Reset'),'reset','small'))}</form>
   <section id="simResult" tabindex="-1" aria-live="polite"></section></div>`
   const form=$('#simForm')
+  if(tab==='policy')showRule()
   form.onsubmit=e=>{e.preventDefault();build()}
   form.oninput=e=>{
    const f=e.target
    if(!f.name)return
    p.v[f.name]=f.type==='checkbox'?f.checked:f.value
    p.report=null;$('#simIssue').textContent='';update()
-   if(tab==='policy'&&f.name!=='approved')form.elements.approved.checked=p.v.approved=false
+   if(tab==='policy'&&f.name!=='approved'){
+    form.elements.approved.checked=p.v.approved=false
+    if(f.name==='after')showRule()
+    if(f.name==='manual'){
+     if(p.example){p.example=false;$('.sim14 .sample14')?.remove()}
+     if($('#example14'))$('#example14').hidden=!!value(f.value)
+    }
+   }
   }
   form.onchange=async e=>{
    const f=e.target
@@ -241,12 +350,16 @@ export function simulation(ctx){
     $('#simForm').elements['g'+(p.n-1)+'-0'].focus()
     break
    }
-   case 'sim-extract':{
-    const h=threshold(p.v.procedure||'')
-    p.v.approved=false;p.report=null;p.v.after=h==null?'':String(h)
-    render()
-    if(h==null)fail(t('Délai incertain. Indiquez une durée unique sans condition ni calendrier ouvré.','Unclear limit. Provide one duration without conditions or business calendars.'))
-    else{$('#simForm').elements.after.focus();note(t('Délai proposé. Vérifiez la règle avant validation.','Limit suggested. Check the rule before approval.'))}
+   case 'sim-example':{
+    if(tab!=='policy'||p.tables.length||value(p.v.manual))break
+    p.example=true
+    const manual=[18,24,36,52].map((h,i)=>'RC-00'+(i+1)+' ; '+h*(p.v.unit==='min'?60:1)).join('\n')
+    p.v={...p.v,manual,approved:false}
+    p.v.before=value(p.v.before)||'48'
+    p.v.after=value(p.v.after)||t('Répondre sous 24 heures.','Reply within 24 hours.')
+    p.report=null;render()
+    $('#simForm').elements.manual.focus({preventScroll:true})
+    $('#simForm').elements.manual.scrollIntoView({block:'nearest'})
     break
    }
    case 'sim-prev':case 'sim-next':if(r?.table){p.offset=Math.max(0,Math.min(Math.floor((r.table.rows.length-1)/20)*20,p.offset+(a==='sim-next'?20:-20)));update(true)}break

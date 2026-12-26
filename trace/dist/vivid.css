@@ -1,0 +1,72 @@
+/* Directional lighting and pigment live inside the SVG. Reset inherited stroke
+   so line icons and solid illustrated icons can share the same buttons. */
+body svg.vivid14,body svg.art14{display:block;flex:none;stroke:none;pointer-events:none;overflow:visible}
+body .icon.vivid14{stroke:none;fill:none}
+body svg.art14{filter:drop-shadow(0 3px 4px #36236712)}
+#bar .railItem>.vivid14,#dialog.navDrawer .railItem>.vivid14{width:23px;height:23px;flex-shrink:0}
+#bar .railBase .railItem>.vivid14{width:21px;height:21px}
+#bar .actions9 [data-act="vault-open"]{padding:0;background:transparent;border:0;border-radius:50%;box-shadow:none}
+#bar .actions9 [data-act="vault-open"] .vivid14{width:35px;height:35px}
+#bar .actions9 [data-act="theme"] .vivid14{width:22px;height:22px}
+#bar .deskBar .actions9 .watchFilm{border-color:transparent;box-shadow:none}
+#bar .actions9 .watchFilm .vivid14{width:22px;height:22px}
+#coach13 .v14-coach{width:27px;height:27px}
+button.primary .v14-ai path:first-of-type,button.primary .v14-ai path:nth-of-type(3){fill:white}
+@media(max-width:835px){
+ #bar .deskBar .actions9 .watchFilm{padding:4px;justify-content:center}
+ #bar .actions9 .watchFilm .vivid14{width:29px;height:29px}
+ #bar .actions9 [data-act="vault-open"] .vivid14{width:33px;height:33px}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .railItem .vivid14,.actions9 .vivid14,.tool11 .art14{transition:transform .22s cubic-bezier(.27,.75,.22,1)}
+ .railItem:hover .vivid14,.actions9 button:hover .vivid14{transform:translateY(-1px) scale(1.075)}
+ .tool11:hover .art14{transform:translateY(-2px) rotate(-4deg)}
+}
+
+/* A single end-aligned, nonverbal disclosure affordance. Native details and
+   select behaviour remain available to touch, keyboard and screen readers. */
+body details>summary{display:flex;align-items:center;gap:10px;list-style:none;overflow-wrap:anywhere;line-height:1.45;min-height:44px}
+body details>summary::marker{content:""}
+body details>summary::-webkit-details-marker{display:none}
+body details>summary::after{
+ content:"";flex:none;width:24px;height:24px;margin-inline-start:auto;border-radius:50%;color:var(--blue);
+ background-color:var(--pale);background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor);
+ background-position:center;background-repeat:no-repeat;background-size:11px 1.8px,1.8px 11px
+}
+body details[open]>summary::after{background-size:11px 1.8px,1.8px 0}
+body details>summary:hover{text-decoration:none}
+body details>summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:10px}
+@media(prefers-reduced-motion:no-preference){body details>summary::after{transition:background-size .18s ease-out}}
+
+@media screen and (forced-colors:none){
+ /* A list glyph conveys that a native selection sheet will open. */
+ :root{--option14:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M4 5h.3M8 5h8M4 10h.3M8 10h8M4 15h.3M8 15h8' stroke='%237168b1' stroke-width='1.85' stroke-linecap='round'/%3E%3C/svg%3E")}
+ :root[data-theme=dark]{--option14:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M4 5h.3M8 5h8M4 10h.3M8 10h8M4 15h.3M8 15h8' stroke='%23b5adea' stroke-width='1.85' stroke-linecap='round'/%3E%3C/svg%3E")}
+ body select:not([multiple],[size]){
+  cursor:pointer;appearance:none;background-image:var(--option14)!important;background-repeat:no-repeat!important;
+  background-size:18px 18px!important;background-position:right 10px center!important;padding-right:35px!important
+ }
+ #main .submit11 select:not([multiple],[size]){
+  padding-right:26px!important;background-position:right 3px center!important
+ }
+ body label.inline input[type="checkbox"]:not(#deep){
+  appearance:none;display:inline-block;flex:0 0 18px;width:18px;height:18px;min-width:18px;min-height:18px;
+  padding:0;margin:0;vertical-align:middle;border:1.5px solid var(--muted);background-color:var(--paper);border-radius:5.5px;cursor:pointer
+ }
+ body label.inline input[type="checkbox"]:not(#deep):checked{
+  border-color:#6750df;background-color:#6750df;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m3.3 8.3 3.1 3.2 6.3-7' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position:center;background-size:16px;background-repeat:no-repeat
+ }
+ body label.inline input[type="checkbox"]:not(#deep):indeterminate{
+  background:#6750df linear-gradient(white,white) no-repeat center/10px 2px;border-color:#6750df
+ }
+ body label.inline input[type="checkbox"]:not(#deep):focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+ body label.inline input[type="checkbox"]:disabled,body select:disabled{opacity:.6;cursor:not-allowed}
+}
+@media(forced-colors:active){
+ body select:not([multiple]){appearance:auto;background-image:none!important;padding-right:8px!important}
+ body details>summary::after{content:"+";display:grid;place-items:center}
+ body details[open]>summary::after{content:"−"}
+ body .vivid14{forced-color-adjust:none}
+}

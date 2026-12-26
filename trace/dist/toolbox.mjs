@@ -1,7 +1,9 @@
+import {toolArt} from './vivid.mjs'
 // The catalogue never indexes uploaded data or the user's saved work.
 export function catalogue(t){
  return [
   [t('Analyser','Analyse'),[
+   ['impact','impact',t('Mesurer les progrès','Track progress'),t('Évolution réelle à répartition constante','Compare rates at a fixed mix')],
    ['upload','upload',t('Importer un fichier','Import a file'),t('Excel, CSV, TSV, PDF ou image','Excel, CSV, TSV, PDF or image')],
    ['paste','copy',t('Coller un tableau','Paste a table'),t('Depuis un tableur, avec les en-têtes','Include the column headers')],
    ['checks','search',t('Contrôler un fichier','Check a file'),t('Délais, remboursements, recours, doublons','Delays, refunds, appeals and duplicates')],
@@ -34,7 +36,7 @@ export function toolbox({t,bt,ic,esc},end){
  const groups=catalogue(t)
  main.innerHTML=`<div class="hub catalogue11"><div class="intro11"><h1>${t('Tous les outils','All tools')}</h1>
  <label>${ic('search')}<input type="search" id="find11" aria-label="${t('Rechercher un outil','Search tools')}" placeholder="${t('Rechercher un outil','Search tools')}" autocomplete="off"></label></div>
- ${groups.map(([group,items])=>`<section><h2>${group}</h2><div>${items.map(([a,i,title,hint])=>bt(a,`<span><b>${esc(title)}</b><small>${esc(hint)}</small></span>`,i,'tool11')).join('')}</div></section>`).join('')}
+ ${groups.map(([group,items])=>`<section><h2>${group}</h2><div>${items.map(([a,i,title,hint])=>bt(a,`${toolArt(a)}<span><b>${esc(title)}</b><small>${esc(hint)}</small></span>`,'','tool11')).join('')}</div></section>`).join('')}
  <p id="no11" hidden role="status">${t('Aucun outil trouvé. Essayez « tableau » ou « délai ».','No matching tools. Try “table” or “deadline”.')}</p>
  <div class="foot11">${bt('method',t('Mode d’emploi','How it works'),'info','text')}${bt('log-new',t('Nouvelle analyse','New analysis'),'add','text')}${end?bt('clear',t('Fermer la session','End session'),'leave','text'):''}</div></div>`
  const field=main.querySelector('#find11')

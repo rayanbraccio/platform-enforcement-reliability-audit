@@ -35,3 +35,10 @@ test('Dark text, action colours and form outlines retain contrast on every base 
   assert.ok(contrast('soft',surface)>=3,'input border on '+surface)
  }
 })
+
+test('Selected tools keep their highlight without an inset stripe on either menu',()=>{
+ const active=css.match(/\.navDrawer \.railItem\[aria-current\]\s*\{([^}]+)\}/)[1]
+ assert.match(active,/background:\s*var\(--wash14/)
+ assert.match(active,/box-shadow:\s*none/)
+ assert.doesNotMatch(active,/inset|border-left/)
+})

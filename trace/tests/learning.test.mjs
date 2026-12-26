@@ -11,7 +11,7 @@ test('Help covers matching topics and all eight films in both languages',()=>{
  assert.deepEqual(topics.map(x=>x.items.length),translated.map(x=>x.items.length))
  for(const sections of [topics,translated]){
   const content=sections.flatMap(x=>x.items)
-  assert.equal(new Set(content.map(x=>x.title)).size,33)
+  assert.equal(new Set(content.map(x=>x.title)).size,34)
   assert.deepEqual([...new Set(content.map(x=>x.film).filter(Boolean))].sort(),
    ['connections','documents','home','projects','results','routines','setup','simulation'])
   for(const item of content)assert.ok(item.steps.length>=1&&item.steps.length<=3)
@@ -28,6 +28,21 @@ test('Help searches across sections with accent, punctuation and case folding',(
  assert.match(searchLearning(topics,'cellule vide')[0].title,/vérification locale/)
  assert.match(searchLearning(learningTopics(en),'dashboard')[0].title,/create a dashboard/)
  assert.equal(searchLearning(learningTopics(en),'missed deadline').length,2)
+})
+
+test('The progress guide explains the example, import, local storage and optional review in both languages',()=>{
+ for(const [t,query,headers,adjusted,consent] of [
+  [fr,'mesurer progrès',/Groupe, Cas avant, Total avant, Cas après, Total après/,/72 %/,/appareil.*facultative/],
+  [en,'track progress',/Group, Count before, Total before, Count after, Total after/,/72%/,/device.*optional/]
+ ]){
+  const sections=learningTopics(t),[topic]=searchLearning(sections,query)
+  assert.ok(sections[1].items.includes(topic))
+  for(const pattern of [headers,adjusted,consent])assert.match(topic.steps.join(' '),pattern)
+  const {answer,search}=showHelp(t)
+  search.value=query
+  search.input()
+  assert.match(answer.innerHTML,/data-act="impact"/)
+ }
 })
 
 test('The first-use prompt really produces the expected local answer',()=>{

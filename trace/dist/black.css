@@ -47,8 +47,8 @@
   }
   :root[data-theme="dark"] #bar button.railItem[aria-current],
   :root[data-theme="dark"] .navDrawer .railItem[aria-current] {
-    background: var(--low);
-    box-shadow: inset 3px 0 var(--blue);
+    background: var(--wash14, var(--low));
+    box-shadow: none;
   }
   :root[data-theme="dark"] .railItem small { background: #262626 }
   :root[data-theme="dark"] #main .modeSelect #deep { background: #717171 }

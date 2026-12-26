@@ -1,3 +1,5 @@
+import {vivid} from './vivid.mjs'
+import {impactDesk} from './impact-desk.mjs'
 import {syncManager} from './sync.mjs'
 import {readSource} from './source-store.mjs'
 import {pushControls} from './push.mjs'
@@ -30,7 +32,7 @@ const paths={
   reset:'M4 5v5h5m-5 0a8.5 8.5 0 1 1 1 7',
   menu:'M3 7h18M3 12h18M3 17h18'
 };
-function ic(name){return '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>'}
+function ic(name){return vivid(name)||'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[name]+'"/></svg>'}
 import {tools} from './tools.mjs'
 import {make,action,url} from './reports.mjs'
 import {parseFile} from './parse.mjs';
@@ -71,7 +73,7 @@ function modal(title,body,wide=false){
  if(!drawer&&!beforeTask)beforeTask={page,top:scrollY,from:null}
  dia.className=drawer?'navDrawer':wide?'taskPage wide':'taskPage'
  dia.setAttribute('role',drawer?'dialog':'region')
- const back=bt('close',t('Retour','Back'),'back10','back10')
+ const back=bt('close',t('Retour','Back'),'','back10')
  dia.innerHTML=`<div class="modalHead">${drawer?'':back}<h2 tabindex="-1" id="modalTitle">${esc(title)}</h2>${drawer?sq('close','close',t('Fermer','Close')):''}</div>${body}`
  if(drawer){dia.showModal();return}
  dia.show();scrollTo(0,0)
@@ -116,7 +118,7 @@ Object.assign(paths,{
  split:'M3 4h7v16H3zM14 4h7v16h-7zM3 9h7m4 5h7',
 })
 function spaces(){return [
- ['home',t('Accueil','Home'),'home'],['projects',t('Projets','Projects'),'folder'],['simulation',t('Simulations','Simulations'),'ai'],
+ ['home',t('Accueil','Home'),'home'],['projects',t('Projets','Projects'),'folder'],['impact',t('Mesurer les progrès','Track progress'),'impact'],['simulation',t('Simulations','Simulations'),'ai'],
  ['documents',t('Documents','Documents'),'notes'],['routines',t('Automatisations','Automations'),'clock'],['connections',t('Connexions','Connections'),'plugs']
 ]}
 function recent(){
@@ -194,6 +196,7 @@ function nav(){
  const guide=films.includes(current)?bt('film:'+current,`<span>${t('Tutoriel','Tutorial')}</span>`,'play9','watchFilm',`aria-label="${t('Voir le tutoriel','Watch tutorial')}"`):''
  document.body.classList.toggle('foldNav',compact)
  document.body.dataset.view=page
+ $('#phone14').innerHTML=[['home',t('Accueil','Home'),'home'],['impact',t('Progrès','Progress'),'impact'],['menu',t('Outils','Tools'),'grid9']].map(([key,title,icon])=>bt(key,`<span>${title}</span>`,icon,'phoneTab14',(key==='menu'?current==='toolbox':current===key)?'aria-current="page"':'')).join('')
  $('#bar').innerHTML=`<aside class="navRail"><div class="railLogo">${logo}</div>${sideLinks()}</aside>
  <div class="deskBar">
  <div class="crumb9">${sq('drawer','menu','Menu')}${sq('collapse','panel9',compact?t('Déployer le menu','Expand menu'):t('Réduire le menu','Collapse menu'))}<i></i>
@@ -202,7 +205,7 @@ function nav(){
  </div>`
 }
 let filmKey='home'
-function show(to,top=true,autoplay=false){assistant.clearReview();beforeTask=null;if(dia.open)dia.close();anim();anim=()=>{};page=to;nav();({home,decision:()=>decision(ctx),toolbox:()=>toolbox(ctx,!!(files.length||assistant.has()||sim.has())),learn:()=>openLearning(ctx),reels:guideList,film:()=>{anim=openGuide(filmKey,ctx,autoplay)||(()=>{})},setup,results,project:projectUI.render,projects:projectUI.list,review:projectUI.review,simulation:sim.render,vault:safe.render,connections:linksUI.render,routines:runs.render,documents:docs.render})[to]();if(top)scrollTo(0,0)}
+function show(to,top=true,autoplay=false){if(page==='impact')progressDesk.stop();assistant.clearReview();beforeTask=null;if(dia.open)dia.close();anim();anim=()=>{};page=to;nav();({home,impact:progressDesk.render,decision:()=>decision(ctx),toolbox:()=>toolbox(ctx,!!(files.length||assistant.has()||sim.has()||progressDesk.has())),learn:()=>openLearning(ctx),reels:guideList,film:()=>{anim=openGuide(filmKey,ctx,autoplay)||(()=>{})},setup,results,project:projectUI.render,projects:projectUI.list,review:projectUI.review,simulation:sim.render,vault:safe.render,connections:linksUI.render,routines:runs.render,documents:docs.render})[to]();if(top)scrollTo(0,0)}
 const pasteBtn=()=>bt('paste',t('Coller un tableau','Paste a table'),'copy','link')
 import {createAssistant} from './assistant.mjs'
 import {overview} from './context.mjs'
@@ -216,8 +219,9 @@ Object.assign(ctx,reminders)
 const sim=simulation(ctx),safe=vault(ctx),linksUI=connections(ctx),docs=documents(ctx),runs=routines(ctx)
 ctx.access=root=>safe.access(root)
 const assistant=createAssistant({studio,projectUI,t,lang:()=>lang,esc,bt,ic,sq,brow,modal,note,refresh:()=>show('home',false),visible:()=>page==='home'&&!dia.open,paste,loadTables,hasTables:()=>files.length>0,controls:()=>`<div class="wrap checks">${brow(t('Contrôles sur fichiers','Spreadsheet checks'))}<div class="grid">${intents.map(m=>bt('about:'+m,names()[m],m,'choice')).join('')}</div></div>`})
+const progressDesk=impactDesk({...ctx,saveReport:r=>projectUI.saveReport(r)})
 function home(){
- main.innerHTML=assistant.home();assistant.lock()
+ main.innerHTML=assistant.home();assistant.lock();progressDesk.recent($('#saved14'))
  projectUI.recent($('#recentProjects'),true);recent();runs.scan()
 
 }
@@ -249,7 +253,7 @@ function information(a,m){
 const active=()=>files.filter(f=>f.enabled)
 function clearResults(){res=runInfo=meta=null;records=[];sources=[];review.clear();filter='all';group=search='';offset=0;$('#paper').innerHTML=''}
 function reset(){clearResults();rules=[];metrics=[];idea=null;let sel=active();sel.forEach((f,i)=>{f.map=guess(f.headers,i>0);if(sel.length===1&&f.map.id==null)f.map.id=-1})}
-function clear(){coach?.reset();assistant.reset();sim.reset();files=[];reset();k=question=asof='';h=24;activeID=null;dia.innerHTML='';show('home');note(t('Données effacées de la session','Session data cleared'))}
+function clear(){progressDesk.reset();coach?.reset();assistant.reset();sim.reset();files=[];reset();k=question=asof='';h=24;activeID=null;dia.innerHTML='';show('home');note(t('Données effacées de la session','Session data cleared'))}
 function paste(v=''){
  const inline=!dia.open&&page==='home'&&$('#drop')
  const body=`<form id="paste"><p>${t('Copiez les cellules avec les noms de colonnes en première ligne. Les tabulations, virgules et points-virgules sont acceptés.','Copy the cells including column names in the first row. Tabs, commas and semicolons are supported.')}</p><textarea required autofocus rows="9" aria-label="${t('Données du tableau','Table data')}" placeholder="${t('Collez vos cellules ici…','Paste your cells here…')}"></textarea><div class="end">${inline?bt('cancelPaste13',t('Annuler','Cancel'),'','light'):''}<button type="submit" class="primary">${t('Ajouter le tableau','Add table')}</button></div></form>`
@@ -543,6 +547,7 @@ function selectFilter(v,g=''){
  offset=0;filter=v;group=g;search='';$('#bucket').value=v;$('#group').value=g;$('#lookup').value='';rows();$('#cases').scrollIntoView()
 }
 function act(a,x,y){
+ if(a==='impact'||a==='impact-sample'||a==='impact-recent')return progressDesk.enter(a,x)
  if(a==='film'&&films.includes(x)){filmKey=x;return show('film',true,true)}
  if(a==='reels'||a==='learn')return show(a)
  if(a==='jump'){if(x==='home')return show('home');if(spaces().some(([k])=>k===x))return show(x)}
@@ -611,9 +616,9 @@ document.addEventListener('change',e=>{
 $('#files').onchange=e=>{const arr=Array.from(e.target.files);e.target.value='';if(arr.length)importFiles(arr)}
 document.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();$('#drop')?.classList.add('over')}})
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#drop')?.classList.remove('over')})
-document.addEventListener('drop',e=>{const arr=Array.from(e.dataTransfer.files||[]);if(arr.length){e.preventDefault();$('#drop')?.classList.remove('over');if(!dia.open&&!e.target.closest('#coach13'))importFiles(arr)}})
+document.addEventListener('drop',e=>{if(e.defaultPrevented)return;const arr=Array.from(e.dataTransfer.files||[]);if(arr.length){e.preventDefault();$('#drop')?.classList.remove('over');if(!dia.open&&!e.target.closest('#coach13'))importFiles(arr)}})
 document.addEventListener('paste',e=>{
- if(dia.open||e.target.closest('#coach13'))return
+ if(dia.open||e.target.closest('#coach13')||page==='impact')return
  const pics=Array.from(e.clipboardData?.files||[]).filter(f=>f.type.startsWith('image/'))
  if(pics.length){e.preventDefault();importFiles(pics);return}
  if(page==='home'&&!e.target.closest('input,textarea,[contenteditable]')){
@@ -628,6 +633,7 @@ await Promise.race([reminders.refresh().catch(()=>{}),new Promise(resolve=>setTi
 const firstPage=new URLSearchParams(location.search).get('view')
 const launchGuide=new URLSearchParams(location.search).get('guide')
 show(spaces().some(([k])=>k===firstPage)||['toolbox','decision','learn','reels'].includes(firstPage)?firstPage:'home')
+if(firstPage==='impact'&&new URLSearchParams(location.search).get('example')==='1')progressDesk.enter('impact-sample')
 projectUI.handleHash()
 if(new URLSearchParams(location.search).get('account')==='1'&&!dia.open)show('vault')
 if(launchGuide&&!dia.open&&!location.hash&&!new URLSearchParams(location.search).has('oauth')){

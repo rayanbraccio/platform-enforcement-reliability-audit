@@ -36,6 +36,15 @@ const routes = [
       'Include unknown results in Total population.',
       'Fill in Confirmed positive and Unknown results.',
       'Enter Minimum target (%) and choose Run simulation.']],
+  ['impact','impact',
+    ['Mesurer les progrès','Comparez deux périodes à répartition constante. Le résultat ne prouve pas la cause du changement.',
+      'Choisissez « Réussites » ou « Erreurs ». Nommez chaque groupe.',
+      'Pour chaque période, entrez le nombre de cas concernés et le total. Cliquez sur « Voir le bilan ».',
+      'Comparez les taux par groupe. Pour réutiliser les derniers chiffres, choisissez « Garder ce relevé ».'],
+    ['Track progress','Compare two periods with the same group weights. The results cannot prove what caused a change.',
+      'Choose Successes or Errors and name each group.',
+      'For each period, enter the count and total for each group. Choose Show results.',
+      'Review the group rates. Choose Save snapshot to reuse the latest figures next time.']],
   ['mix','sim-tab:mix',
     ['Comparer un indicateur','Vérifiez si le taux a vraiment progressé ou si la proportion de dossiers faciles a changé.',
       'Nommez au moins deux groupes distincts, identiques sur les deux périodes.',
@@ -157,7 +166,15 @@ function classify(s,prior='',split=true){
   const snapshot=has(/\b(?:compar\w*|difference\w*|rapproch\w*|reconcil\w*|changes?|evolu\w*|ecarts?|entre|between)\b/) &&
     has(/\b(?:fichiers?|releves?|suivis?|tableaux|versions?|listes?|exports?|snapshots?|files?|sheets?|spreadsheets?|tables?|csv|excel|xlsx)\b/)
   const metric=has(/\b(?:kpis?|indicateurs?|taux|rates?|performance|qualite|repartition|case mix|group mix)\b/)
-  const compareMetric=has(/\b(?:simpson|repartition constante|mix de dossiers|case mix|group mix)\b/) ||
+  // Track progress over time or review an intervention. One-off KPI comparisons
+  // and explicit questions about Simpson's paradox still use the mix simulation.
+  const fixedMix=has(/\b(?:simpson|repartition constante|mix de dossiers|case mix|group mix|fixed mix)\b/)
+  const tracking=has(/\b(?:mesurer|suivre|evaluer|verifier|voir|suivi de|suivi des|track|tracking|monitor|measure|measuring|check|review) (?:les |des |la |nos |mes |notre |ma |our |my |the |team )?(?:progres|progression|progress|improvements?)\b/)||
+    has(/\b(?:avons nous|a t on|on a|nous avons|ai je|mon equipe a t elle) (?:vraiment |reellement |bien )?progresse\b|\b(?:have we|has our team|did we|are we) (?:really |actually )?improv(?:ed?|ing)\b/)||
+    has(/\b(?:impact|effet|efficacite|effect|effectiveness)\b/)&&has(/\b(?:actions?|interventions?|changements?|change|measures?|mesures?|initiatives?)\b/)&&!has(/\b(?:delais?|seuils?|sla|deadlines?|thresholds?)\b/)||
+    has(/\b(?:est ce qu on|est ce que nous|on) (?:vraiment |reellement )?progresse(?: vraiment| reellement)?\b/)||
+    /^(?:progres|progress|impact|(?:mesurer|evaluer|suivre) (?:l|notre|mon) impact)$/.test(s)
+  const compareMetric=fixedMix ||
     metric&&has(/\b(?:compar\w*|progresse\w*|evolu\w*|chang\w*|progress\w*|progression|degrad\w*|improv\w*|declin\w*|deux periodes|two periods|avant apres|before and after)\b/)
   const target=has(/\b(?:objectifs?|cibles?|targets?|goals?|resultats? (?:manquants?|inconnus?)|donnees? manquantes?|missing (?:outcomes?|results?|data)|unknown (?:outcomes?|results?))\b/)||
     has(/\d+ *%/)&&has(/\b(?:attein\w*|tenir|respect\w*|reuss\w*|atteignable|meet|reach|hit|achiev\w*)\b/)
@@ -177,6 +194,7 @@ function classify(s,prior='',split=true){
   add('connections',dataSource&&!snapshot&&!graph)
   add('compare',snapshot)
   if(found.size)return found.size===1?[...found][0]:''
+  if(tracking&&!project&&!fixedMix)return 'impact'
   add('mix',compareMetric)
   add('target',target)
   add('errors',errors||delayCases&&(prior!=='process'||inspect)||deadline&&inspect&&!workload)

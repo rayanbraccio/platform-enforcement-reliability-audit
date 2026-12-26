@@ -21,18 +21,20 @@ test('One composer and three inline sample questions in each language, with a fu
   assert.equal(new Set(actions).size,actions.length)
   for(const a of ['compare-files','dashboard','sim-tab:capacity','decision','paste','upload'])assert.ok(actions.includes(a))
  }
- assert.match(entry(fr),/De vos données à/)
- assert.match(entry(en),/Turn your data into/)
+ assert.match(entry(fr),/Vos résultats/)
+ assert.match(entry(en),/Are your results/)
 })
 
 test('The purpose and three examples are visible without secondary windows',()=>{
  for (const [t,problem,outcome,cta] of [
-  [fr,'vérifier vos chiffres','Peut-on finir à temps','Que dire à l’équipe'],
-  [en,'check your figures','Can we finish on time','What should I tell the team']
+  [fr,'Comparez deux périodes','Peut-on finir à temps','Que dire à l’équipe'],
+  [en,'Compare two periods','Can we finish on time','What should I tell the team']
  ]){
   const home=entry(t),lead=home.split('<textarea>')[0]
   assert.ok(lead.includes(problem))
-  assert.match(lead,/plan d’action|action plan/)
+  assert.match(lead,/trace-glass.webp/)
+  assert.match(lead,/data-action="impact"/)
+  assert.match(lead,/data-action="impact-sample"/)
   assert.ok(home.includes(outcome))
   assert.ok(home.includes(cta))
   assert.equal((home.match(/<small>.+?<\/small>/g)||[]).length,3)

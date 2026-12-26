@@ -4,13 +4,26 @@
 
 Trace helps teams check their figures, test a decision and share an action plan. Bring a question, a screenshot or a table. The on-device tools work without an account.
 
-## Trace 13 · Get started
+## Trace 14 · Track progress
+
+[See the quality review](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=impact&example=1) · [Compare your own figures](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=impact)
+
+Did quality improve, or did the work get easier? In this example, overall success rose from 80% to 82.5% even though both groups performed worse. At the original mix the second period scores 72%. Changes within the groups account for −8 percentage points, changes in the share of cases account for +10.5 points.
+
+1. Choose successes or errors. Enter counts for disjoint groups and keep the definition of a case consistent. Type, paste or import a table with **Group, Count before, Total before, Count after, Total after**. Excel needs a single worksheet with headers. CSV and TSV also accept data in this order without headers.
+2. Review the observed rates and the second period recalculated with first-period weights. Trace identifies the largest adverse contribution, estimates the number of cases needed to regain that group’s previous rate and checks how many classifications could change the conclusion. These are arithmetic checks. They do not prove causation or statistical significance. If any group has no observations for one period, Trace withholds the adjusted comparison.
+3. You can export the result, add it to a project, or review the figures before requesting a second opinion from GPT-OSS 120B. The optional AI review sends the question and grouped figures with labels replaced by G1, G2, etc. Group names, tracker name, action and raw file stay out of that request. An unusual count can still be sensitive.
+4. Save the snapshot on this device to reuse the latest period as a baseline. To continue, choose **New snapshot** and enter **Group, Count after, Total after**. Local snapshots belong to this browser. Export before clearing site data. To work on another device, import an Excel review created by Trace 14 into a fresh comparison. The app reads the group names, metric direction and counts, then recomputes the rates. Actions and AI replies are not imported.
+
+**Simulations** can also read a deadline in a sentence. Try the four-case example and change the maximum number of alerts to find the shortest acceptable response time for those cases.
+
+### Get started
 
 [Check a resolution target](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=decision) · [Search help](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=help) · [Watch the eight tutorials](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=all)
 
 Choose **Simulate** under the question box, then **Analyse**. With 120 pending tickets, 20 new tickets and 30 handled each day, 70 would remain after five days. Increase the pace to 45 in the answer and check the new daily buffer. The forecast assumes steady daily flows. **Use these figures** prepares a new question. It does not change the original report.
 
-**AI guide** at the bottom right can help you choose from 13 paths. Try “I want to optimise a process”, then **Open tool**. You can refine the task to focus on errors or deadlines. The guide recognises when a supported screen, input or result is present. It only marks a problem solved when you say so. The tab remembers the tool and step. **Guide me** works locally. **Ask AI** sends the typed guide question and step instructions to Gemma 4 via Cloudflare, excluding other field values, files and chat history.
+**AI guide** at the bottom right can help you choose from 14 paths. Try “I want to optimise a process”, then **Open tool**. You can refine the task to focus on errors or deadlines. The guide recognises when a supported screen, input or result is present. It only marks a problem solved when you say so. The tab remembers the tool and step. **Guide me** works locally. **Ask AI** sends the typed guide question and step instructions to Gemma 4 via Cloudflare, excluding other field values, files and chat history.
 
 **Decision review** asks GPT-OSS 120B to test assumptions, raise an objection and say what evidence would change a recommendation. For recognised workload deadlines, Trace computes the last feasible and first infeasible pace. The AI selects a risk to investigate and can supply a qualitative question. If the risk selection is unusable, Trace labels the fallback advice. Review the content before sending. Download an answer directly as PDF, Excel, Word or PowerPoint, or open **Export answer** to customise the report.
 
@@ -160,7 +173,20 @@ See [OCR credits](dist/vendor/ocr/NOTICE.txt). The [training notes](training/REA
 
 ## En français
 
-### Trace 13 · Première utilisation
+### Trace 14 · Mesurer les progrès
+
+[Explorer le bilan qualité](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=impact&example=1) · [Utiliser vos chiffres](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=impact)
+
+La qualité a-t-elle progressé ou a-t-on traité davantage de dossiers simples ? Dans l’exemple, le taux de réussite global passe de 80 % à 82,5 % alors qu’il recule dans les deux groupes. Avec la répartition initiale, il serait de 72 %. Le recul au sein des groupes représente −8 points et la variation de leur poids représente +10,5 points.
+
+1. Choisissez les réussites ou les erreurs. Chaque dossier doit appartenir à un seul groupe et les critères doivent rester stables. Saisissez, collez ou importez les colonnes **Groupe, Cas avant, Total avant, Cas après, Total après**. Pour Excel, prévoyez une seule feuille avec ces titres. Le CSV et le TSV acceptent aussi les données sans titres dans cet ordre.
+2. Vérifiez les taux observés et le taux ajusté à la répartition initiale. Trace identifie le groupe qui pèse le plus sur la dégradation, calcule combien de dossiers permettraient de retrouver son taux initial et vérifie combien de reclassements pourraient changer la conclusion. Cette comparaison ne prouve ni causalité ni significativité statistique. Si un groupe manque sur l’une des périodes, le calcul ajusté est suspendu.
+3. Exportez le bilan, ajoutez-le à un projet ou examinez les chiffres avant de demander une contre-analyse à GPT-OSS 120B. Seuls la question et les chiffres regroupés sous des codes G1, G2, etc. sont envoyés pour cette analyse facultative. Les noms des groupes, le nom du suivi, l’action et le fichier initial restent exclus. Un effectif rare peut rester sensible.
+4. Enregistrez le relevé sur cet appareil. Au prochain bilan, choisissez **Nouveau relevé** et indiquez **Groupe, Cas après, Total après**. Le résultat précédent sert de référence. Les relevés restent dans ce navigateur. Exportez-les avant d’effacer les données du site. Pour reprendre sur un autre appareil, importez le bilan Excel créé par Trace 14 dans une nouvelle comparaison. Trace reconnaît l’indicateur, reprend les noms des groupes et les chiffres, puis recalcule les taux. Les actions et les réponses IA ne sont pas importées.
+
+Dans **Simulations**, collez une phrase contenant un délai. Essayez l’exemple à quatre dossiers puis faites varier le maximum d’alertes pour trouver le délai le plus court compatible avec ce plafond.
+
+### Première utilisation
 
 [Vérifier un objectif de résolution](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=decision) · [Aide et exemples](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=help) · [Huit tutoriels vidéo](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=all)
 
@@ -168,7 +194,7 @@ Trace aide les équipes à vérifier leurs chiffres, à tester une décision et 
 
 Choisissez **Simuler** dans les exemples de l’accueil, puis **Analyser**. Sur 120 tickets en attente, avec 20 arrivées et 30 traitements par jour, il en resterait 70 après cinq jours. Passez à 45 traitements par jour sous la réponse pour tester la marge. Le calcul suppose des rythmes constants. **Reprendre ces chiffres** prépare une nouvelle question sans modifier le résultat initial.
 
-Le **Guide IA**, en bas à droite, accompagne 13 parcours. Essayez « Je veux optimiser un processus », puis choisissez **Ouvrir l’outil**. Vous pouvez aussi préciser que vous voulez réduire les erreurs ou revoir les délais. Le guide repère les étapes visibles dans Trace. Vous seul confirmez que le problème est résolu. L’onglet retient l’outil et le numéro d’étape. **Me guider** fonctionne en local. **Demander à l’IA** transmet la question du guide et l’étape à Gemma 4 sur Cloudflare, sans les autres champs, les fichiers ni l’historique.
+Le **Guide IA**, en bas à droite, accompagne 14 parcours. Essayez « Je veux optimiser un processus », puis choisissez **Ouvrir l’outil**. Vous pouvez aussi préciser que vous voulez réduire les erreurs ou revoir les délais. Le guide repère les étapes visibles dans Trace. Vous seul confirmez que le problème est résolu. L’onglet retient l’outil et le numéro d’étape. **Me guider** fonctionne en local. **Demander à l’IA** transmet la question du guide et l’étape à Gemma 4 sur Cloudflare, sans les autres champs, les fichiers ni l’historique.
 
 **Contre-analyse** demande à GPT-OSS 120B d’identifier les hypothèses, une objection et la preuve qui pourrait faire changer la décision. Quand Trace reconnaît les volumes et le délai, le calcul local distingue le seuil acceptable de la première cadence insuffisante. L’IA choisit un risque à examiner et peut proposer une question qualitative. Si ce choix est inutilisable, Trace signale le recours au conseil local. Vérifiez le contenu avant envoi. Sous la réponse, téléchargez directement le PDF, le classeur Excel, le document Word ou la présentation PowerPoint. **Exporter la réponse** donne accès aux réglages avancés.
 

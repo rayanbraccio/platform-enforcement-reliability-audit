@@ -71,6 +71,11 @@ export function observedStep(action,root=document){
  if(!main)return 0
  if(simulations.includes(action))return simulationStep(action,main)
  switch(action){
+  case 'impact':{
+   if(visible(main,'#impactResult'))return 3
+   const form=visible(main,'#impactForm')
+   return form?(started(form,'#rows14 input')?2:1):0
+  }
   case 'checks':
    if(visible(main,'.work #cases #bucket'))return 3
    return visible(main,'.setup11 .sheet')?2:0

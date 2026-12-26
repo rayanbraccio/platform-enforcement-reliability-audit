@@ -17,7 +17,7 @@ export function tools({document:editDocument,saveReport,t,lang,esc,ic,bt,opt,mod
  const select=(id,label,arr,v)=>`<label>${label}<select id="${id}">${arr.map(([k,a])=>opt(k,a,v)).join('')}</select></label>`
  const err=()=>'<div id="toolError" class="issue" role="alert"></div>'
  const error=s=>{const el=$('#toolError');if(el){el.textContent=s;el.scrollIntoView({block:'nearest'})}}
- const brand=()=>`<a href="${url(lang())}" rel="noopener noreferrer" target="_blank" style="color:var(--blue);font-weight:700">${t('Exporté avec Trace','Exported with Trace')} ↗</a>`
+ const brand=()=>`<a href="${url(lang())}" rel="noopener noreferrer" target="_blank" style="color:var(--blue);font-weight:700">${t('Exporté avec Trace','Exported with Trace')}</a>`
  async function reportFile(format,r,options){
   let blob
   switch(format){

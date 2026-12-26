@@ -1,13 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {observedStep} from '../dist/coach-progress.mjs'
 import {options,routeFor} from '../dist/coach-routes.mjs'
 import {catalogue} from '../dist/toolbox.mjs'
 
 const source=file=>readFileSync(new URL('../dist/'+file+'.mjs',import.meta.url),'utf8')
 const expected={
   process:'sim-tab:capacity',errors:'checks',policy:'sim-tab:policy',target:'sim-tab:target',mix:'sim-tab:mix',
-  compare:'compare-files',dashboard:'dashboard',documents:'documents',projects:'projects',
+  impact:'impact',compare:'compare-files',dashboard:'dashboard',documents:'documents',projects:'projects',
   connections:'connections',routines:'routines',menu:'menu',learn:'learn'
 }
 test('Both coaching languages use the same validated destinations, three concise steps and existing UI labels',()=>{
@@ -60,7 +61,8 @@ test('Recognises common professional requests in either language, including task
     process:['Je veux optimiser un processus','Améliorer mon workflow','Où est le goulot d’étranglement ?','Planifier la charge de travail','Nous sommes 5, il faut résorber 120 tickets en attente.','Improve a business process','How many people do we need to clear the backlog?'],
     policy:['Et si on passait le SLA de 48h à 24h ?','Voir l’impact d’un délai plus court','What if we change our SLA?','Reduce turnaround time'],
     errors:['Repérer les retards','Détecter des doublons sur Excel','Réduire les erreurs de saisie','Check data quality','Find missed deadlines','Incomplete refunds'],
-    mix:['Comparer un KPI','La qualité progresse-t-elle à répartition constante ?','Effet de Simpson','Compare rates between two periods','Has our case mix changed?'],
+    impact:['Mesurer les progrès','Suivre nos progrès','A-t-on vraiment progressé ?','Évaluer l’impact de notre action','Track progress','Have we actually improved?','Measure the impact of an intervention'],
+    mix:['Comparer un KPI','La qualité progresse-t-elle à répartition constante ?','Effet de Simpson','Compare rates between two periods','Has our case mix changed?','Impact of a case mix change','Mesurer les progrès à répartition constante'],
     target:['Peut-on atteindre 90 % avec des résultats inconnus ?','Vérifier mon objectif','Taux avec données manquantes','Can we still reach our target?','Unknown results'],
     compare:['Comparer deux suivis','Comparer 2 exports Excel','Que change le dernier relevé par rapport au précédent ?','Compare two spreadsheets','What changed between snapshots?'],
     dashboard:['Un graphique par équipe','Je veux une moyenne par service','Show totals by location','Build a dashboard'],
@@ -75,6 +77,24 @@ test('Recognises common professional requests in either language, including task
     assert.equal(routeFor(prompt,'fr'),id,prompt)
     assert.equal(routeFor(prompt,'en'),id,prompt)
   }
+})
+
+test('Progress guide only looks at visible form fields and a visible result',()=>{
+  const shell=(nodes={},hidden=false)=>({
+    closest:()=>hidden||null,
+    querySelector:key=>nodes[key]??null,
+    querySelectorAll:key=>nodes[key]??[]
+  })
+  const step=(fields,result,dialog)=>observedStep('impact',shell({
+    '#dialog[open]':dialog,
+    '#main':shell({'#impactForm':fields&&shell({'#rows14 input':fields}),'#impactResult':result})
+  }))
+  const field=(n,hidden)=>({...shell({},hidden),textLength:n,get value(){assert.fail('read a value')}})
+  assert.equal(step(),0)
+  assert.equal(step([field(0),field(3,true)],shell({},true)),1)
+  assert.equal(step([field(2)]),2)
+  assert.equal(step(undefined,shell()),3)
+  assert.equal(step(undefined,shell(),shell()),0)
 })
 
 test('Only explicit refinements and short continuations reuse prior intent',()=>{

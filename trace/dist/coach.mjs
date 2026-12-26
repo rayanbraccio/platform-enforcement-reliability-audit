@@ -2,7 +2,7 @@ import {options,routeFor} from './coach-routes.mjs'
 import {observedStep} from './coach-progress.mjs'
 import {guideRequest,guideResponse} from './coach-model.mjs'
 const endpoint='https://trace-analysis.rayanbraccio.workers.dev/analyse'
-const face=`<svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 22a9 9 0 0 1-2-6v-2a10 10 0 0 1 10-10h6a10 10 0 0 1 10 10v2a10 10 0 0 1-10 10h-6l-7 3z" stroke-linejoin="round"/><path d="M11 13v2m10-2v2m-8 4q3 3 6 0"/></svg>`
+import {vivid} from './vivid.mjs'
 
 export function mountCoach({t,lang,esc,ic,open}){
  const host=document.createElement('aside')
@@ -34,7 +34,7 @@ export function mountCoach({t,lang,esc,ic,open}){
    if(!path||prev?.isConnected)return
    const link=document.createElement('button')
    link.type='button';link.id='offer13';link.dataset.path=match
-   link.textContent=label()+' · '+path.title+' ↗'
+   link.textContent=label()+' · '+path.title
    link.onclick=()=>{
     if(pending||id&&!done)return
     link.remove()
@@ -45,6 +45,7 @@ export function mountCoach({t,lang,esc,ic,open}){
  const action=(key,name,cls='')=>`<button type="button" class="${cls}" data-guide="${key}">${name}</button>`
  function render(){
    const item=current()
+   const face=vivid('coach')
    try{
     if(item&&!done)sessionStorage.setItem(storageKey,JSON.stringify({id,stage}))
     else sessionStorage.removeItem(storageKey)

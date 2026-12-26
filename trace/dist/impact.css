@@ -1,0 +1,122 @@
+/* Paired periods, regular review and review notes */
+#main .measure14{max-width:980px;--g14:clamp(16px,2.4vw,32px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.heading14,.measureTop14>div,.op14,.foot14,.load14,.historyRow14{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.heading14,.foot14{justify-content:space-between}
+.measureTop14{margin:0 0 18px}
+.measureTop14>div{flex-wrap:nowrap}
+#main .measure14 h1,#main .measure14 h2,#main .measure14 h3{margin:0;line-height:1.13;text-wrap:pretty}
+#main .measure14 h1{font-size:clamp(1.6rem,3.2vw,2.55rem);letter-spacing:-.055em}
+#main .measure14 h2{font-size:clamp(1.35rem,2.6vw,1.9rem);letter-spacing:-.043em}
+#main .measure14 h3{font-size:1.18rem;letter-spacing:-.025em}
+#main .measure14 p{line-height:1.48;margin:12px 0;color:var(--muted)}
+#main .measure14 .meta14,#main .measure14 time,.load14>span,.rate14 small{font-size:.85rem;color:var(--muted);line-height:1.45}
+.measure14 .art14{width:75px;height:auto}
+.paper14,.history14{border-radius:24px;padding:var(--g14);background:var(--paper);border:1px solid var(--line);box-shadow:var(--shade14);margin:0 0 18px}
+#main #impactForm{display:block}
+.measure14 .choice14{display:flex;border-radius:15px;background:var(--frost14);padding:4px;gap:3px}
+#main .choice14 button{flex:auto;min-height:38px;border:0;border-radius:12px;background:none;color:var(--muted);padding:6px 16px;font-weight:600}
+#main .choice14 [aria-pressed=true]{color:var(--violet14);box-shadow:0 2px 6px #19114312;background:var(--paper)}
+#main .measure14 .light{background:var(--wash14);color:var(--violet14);border:none;border-radius:13px;font-weight:620}
+#main .measure14 .light:hover{filter:brightness(.94)}
+.load14{margin:15px 0 5px}
+#rows14{display:grid;gap:10px;margin:15px 0}
+.group14{position:relative;display:grid;grid-template-columns:1.14fr 1.4fr 1.4fr 42px;gap:18px;padding:17px;background:var(--frost14);border-radius:17px;align-items:end}
+.measure14 label,.measure14 legend{display:block;color:var(--ink);font-weight:550;font-size:.92rem;line-height:1.4;min-width:0;margin:0}
+.measure14 fieldset{margin:0;min-width:0;padding:0;border:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.measure14 fieldset label{font-size:.825rem;color:var(--muted)}
+.measure14 legend{font-weight:700;color:var(--violet14);margin:0 0 5px;padding:0}
+.measure14 fieldset+fieldset legend{color:var(--tone14)}
+#main .measure14 :is(input:not([hidden]),textarea){display:block;font:inherit;font-weight:450;font-size:1rem;margin:5px 0 0;width:100%;min-width:0;min-height:45px;padding:10px;border:1px solid color-mix(in srgb,var(--ink) 24%,var(--paper));border-radius:11px;background:var(--paper);color:var(--ink);box-shadow:none}
+#main .measure14 :is(input,textarea):focus{outline:2px solid var(--violet14);outline-offset:1px}
+#main .measure14 [hidden]{display:none}
+#main .measure14 .remove14{display:grid;place-items:center;width:42px;height:44px;background:transparent;color:var(--muted);padding:0;border-radius:13px}
+#main .remove14:hover{background:var(--peach14);color:var(--coral14)}
+#main .measure14 .text{color:var(--violet14);font-weight:600}
+#impactError:empty,#ai14:empty{display:none}
+#importBox14 textarea{margin-bottom:10px!important}
+#impactError{color:var(--coral14);background:var(--peach14);padding:13px;border-radius:14px;margin-top:12px}
+#impactResult{outline:none;scroll-margin:80px}
+#impactResult .heading14{margin-bottom:13px;gap:2px 12px}
+#main .measure14 .sample14,.stamp14{font-size:.9rem;font-weight:650;color:var(--violet14)}
+.bars14{display:grid;background:var(--frost14);border-radius:18px;padding:20px;margin-block:19px;gap:14px}
+.rate14{display:grid;grid-template-columns:minmax(125px,24%) 1fr 106px;gap:3px 14px;align-items:center}
+.rate14 span{grid-row:1/3;line-height:1.27;font-weight:630;letter-spacing:-.02em}
+.rate14 strong{grid-area:1/3/3;justify-self:end;font-size:1.59rem;letter-spacing:-.055em}
+.rate14>div{background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:12px}
+.rate14 i{display:block;height:14px;border-radius:12px;background:linear-gradient(90deg,#61d5d0,#289cbb)}
+.rate14.now i{background:linear-gradient(90deg,#ba91ff,#6948ff)}
+.rate14.fixed i{background:linear-gradient(90deg,#ffbf65,#ff785c)}
+.rate14 small{grid-column:2}
+.details14{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.details14>div{display:flex;flex-direction:column;justify-content:space-between;gap:5px;padding:15px;background:var(--frost14);border-radius:15px}
+.details14 span{font-size:.9rem;line-height:1.3}
+.details14 b{font-size:1.48rem;letter-spacing:-.042em}
+.positive14{color:var(--tone14)}
+.negative14{color:var(--coral14)}
+#main .ledger14{padding:0;list-style:none;margin:19px 0}
+.ledger14 li{display:grid;align-items:center;gap:5px 15px;grid-template-columns:1fr minmax(185px,auto) minmax(96px,auto);border-bottom:1px solid var(--line);padding:12px 2px;line-height:1.34}
+.ledger14 strong{text-align:right}
+.ledger14 span{color:var(--muted)}
+#main .measure14 .warning14{padding:14px;border-radius:14px;background:var(--peach14);color:var(--coral14)}
+.focus14 h3+strong{display:block;margin-top:8px;font-size:.95rem;color:var(--tone14)}
+.focus14{display:flex;gap:13px;align-items:flex-start;padding:20px;background:linear-gradient(120deg,var(--mint14),var(--frost14));border-radius:18px}
+#main .measure14 .focus14 p{color:var(--ink);margin:9px 0 0}
+.op14{gap:9px;margin-top:17px}
+#main .measure14 .op14 button{line-height:1.3;white-space:normal;height:auto;min-height:45px}
+#ai14:not(:empty){border-radius:18px;background:var(--wash14);margin-top:16px;padding:20px}
+#main #ai14 p{white-space:pre-line;color:var(--ink)}
+.record14 label,.record14 .foot14{margin-top:16px}
+.historyRow14{border-top:1px solid var(--line);padding:13px 0 0;margin-top:13px}
+.historyRow14>span{flex:1}
+.historyRow14 time{display:block}
+.end14{text-align:center}
+@media(max-width:1000px){
+ .group14{gap:12px;grid-template-columns:1fr 1fr;padding:14px}
+ .group14>label{grid-column:1/-1;padding-right:46px}
+ #main .group14 .remove14{position:absolute;top:39px;right:9px}
+}
+@media(max-width:660px){
+ #main .measure14{--g14:16px}
+ .paper14,.history14{border-radius:20px}
+ .heading14{gap:8px}
+ .measureTop14>div{gap:8px}
+ .measure14 .art14{width:50px}
+ #main .measure14 h1{font-size:1.44rem}
+ #main .measure14 .measureTop14 button{min-height:40px;padding:7px 12px}
+ .measure14 .choice14{width:100%}
+ .load14,.foot14,.op14,.historyRow14{gap:7px}
+ #main .measure14 button:is(.light,.text,.primary){padding-inline:10px;letter-spacing:-.018em;font-size:.91rem;white-space:normal;line-height:1.28}
+ .group14{margin:0 -6px;gap:12px;padding:10px}
+ .measure14 fieldset{gap:5px}
+ .measure14 fieldset label{font-size:clamp(.705rem,3.25vw,.8rem);letter-spacing:-.02em}
+ #main .measure14 .group14 input{padding:8px 5px}
+ #main .measure14 .group14>label input{padding-inline:9px}
+ #main .group14 .remove14{top:36px;right:9px}
+ .bars14{gap:12px;padding:15px;margin-block:16px}
+ .rate14{grid-template-columns:1fr auto;gap:4px 8px}
+ .rate14 span,.rate14 strong,.rate14 small{grid-area:auto}
+ .rate14 strong{font-size:1.26rem}
+ .rate14 span{font-size:.95rem}
+ .rate14>div,.rate14 small{grid-column:1/-1}
+ .rate14 i{height:10px}
+ .details14{display:flex;flex-direction:column;gap:6px}
+ .details14>div{flex-direction:row;align-items:center;padding:11px 12px;gap:9px}
+ .details14 b{font-size:1.1rem;white-space:nowrap}
+ .ledger14 li{grid-template-columns:1fr auto;font-size:.95rem}
+ .ledger14 strong{grid-area:1/2/3}
+ .ledger14 span{grid-column:1}
+ .focus14{display:block;padding:15px}
+ .focus14 .art14{float:right;margin-left:4px}
+ #ai14:not(:empty){padding:15px}
+ .op14 .light:first-child,.record14 .foot14 button{width:100%}
+ .historyRow14>span{flex-basis:100%}
+ .historyRow14 .remove14{margin-left:auto}
+ #impactResult{scroll-margin:16px}
+}
+@media(max-width:355px){
+ .measure14 .group14{column-gap:9px}
+ .measure14 fieldset label{font-size:.72rem}
+ #main .measure14 .group14 fieldset input{padding-inline:3px}
+ .group14 fieldset{display:flex;flex-direction:column}
+ #main .measure14 .foot14 button{width:100%}
+}
