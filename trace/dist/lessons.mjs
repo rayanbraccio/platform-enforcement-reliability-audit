@@ -6,7 +6,7 @@ export function lessons(t){
  home:lesson('Calculer un délai sans fichier','Estimate a timeline without a file','jump:home','Poser une question','Ask a question',
   step('Partir d’une question','Sur l’accueil, écrivez dans la zone de question.','Start with a question','Type in the question box on the home page.'),
   step('Préciser les volumes','120 tickets en attente. On en traite 30 et on en reçoit 20 par jour. Combien de jours faut-il ?','Add the numbers','120 tickets waiting. We resolve 30 and receive 20 a day. How many days will it take?'),
-  step('Choisir « En local »','Choisissez « En local » à côté du bouton « Analyser », puis lancez le calcul.','Choose Local','Choose On device next to Analyse, then run the calculation.'),
+  step('Choisir « En local »','Ouvrez « IA auto », choisissez « En local », puis « Analyser ».','Choose On device','Open Auto AI, choose On device, then select Analyse.'),
   step('Vérifier la réponse','La file baisse de 10 tickets par jour. Pour 120 tickets, comptez 12 jours.','Check the answer','The queue shrinks by 10 each day. Clearing 120 tickets takes 12 days.'),
   step('Exporter la réponse','Sous le résultat, choisissez « Exporter la réponse ».','Export the answer','Select Export answer below the result.'),
   step('Choisir un format','PDF pour partager, Excel pour les chiffres, Word pour réécrire ou PowerPoint pour présenter.','Choose a format','Use PDF to share, Excel for figures, Word to edit or PowerPoint to present.')),

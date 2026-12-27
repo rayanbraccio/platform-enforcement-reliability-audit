@@ -4,11 +4,11 @@
 
 Trace helps teams check their figures, test a decision and share an action plan. Bring a question, a screenshot or a table. The on-device tools work without an account.
 
-## Trace 15 · Review a decision
+## Trace 15.2 · Review a decision
 
 **Find an action.** Open **Explore** with the magnifying glass, Ctrl+K or ⌘K. Search for a task or connection such as “staffing”, “Excel” or “Notion”. Use the up and down keys to select a result, Enter to open it and Escape to close the search. On a phone, the bottom bar gives direct access to Home, Progress, Tools and the AI guide.
 
-**Try it without a file.** On Home, choose **Review quality**, select **On device**, then **Analyse**. You can also paste your own figures using this pattern.
+**Try it without a file.** On Home, choose **Review quality**, open **Auto AI**, select **On device**, then **Analyse**. You can also paste your own figures using this pattern.
 
 ```text
 Is quality improving?
@@ -20,7 +20,7 @@ Use 2–20 disjoint groups, one per line. Give each group a name, the count and 
 
 **Test the mix.** In this example, moving the slider shifts the share of simple cases from 40% to 75%. Their success rate stays at 90% and the rate for complex cases stays at 60%. The displayed overall result changes from 72% to 82.5%. The slider appears for two comparable groups with changing shares. Moving it sends nothing to either model and leaves the original report unchanged.
 
-**Get a second opinion.** In a new analysis, select **Double read** and choose **Analyse**. Review the text and calculation, then choose **Run both reads**. Gemma 4 writes a first answer. GPT-OSS 120B receives the same inputs, that answer and a review instruction. It checks unsupported claims and proposes a next step. Trace shows the second assessment above the first, or explains why only the first is available. The models can agree and still be wrong.
+**Get a second opinion.** In a new analysis, open **Auto AI**, select **Double read** and choose **Analyse**. Review the text and calculation, then choose **Run both reads**. Gemma 4 writes a first answer. GPT-OSS 120B receives the same inputs, that answer and a review instruction. It checks unsupported claims and proposes a next step. Trace shows the second assessment above the first, or explains why only the first is available. The models can agree and still be wrong.
 
 ### Track progress
 
@@ -39,13 +39,13 @@ Did quality improve, or did the work get easier? In this example, overall succes
 
 [Check a resolution target](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=decision) · [Search help](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=help) · [Watch the eight tutorials](https://trace.nurturingravioli64.chatgpt.site/?lang=en&guide=all)
 
-Choose **Plan workload** under the question box, select **On device**, then **Analyse**. With 120 pending tickets, 20 new tickets and 30 handled each day, 70 would remain after five days. Increase the pace to 45 in the answer and check the new daily buffer. The forecast assumes steady daily flows. **Use these figures** prepares a new question. It does not change the original report.
+Choose **Plan workload** under the question box, open **Auto AI**, select **On device**, then **Analyse**. With 120 pending tickets, 20 new tickets and 30 handled each day, 70 would remain after five days. Increase the pace to 45 in the answer and check the new daily buffer. The forecast assumes steady daily flows. **Use these figures** prepares a new question. It does not change the original report.
 
 The **AI guide** at the bottom right can help you choose from 14 paths. Try “I want to optimise a process”, then **Open tool**. You can refine the task to focus on errors or deadlines. The guide recognises when a supported screen, input or result is present. It only marks a problem solved when you say so. The tab remembers the tool and step. **Guide me** works locally. **Ask AI** sends the typed guide question and step instructions to Gemma 4 via Cloudflare, excluding other field values, files and chat history.
 
 **Decision review** asks GPT-OSS 120B to test assumptions, raise an objection and say what evidence would change a recommendation. For recognised workload deadlines, Trace computes the last feasible and first infeasible pace. The AI selects a risk to investigate and can supply a qualitative question. If the risk selection is unusable, Trace labels the fallback advice. Review the content before sending. Download an answer directly as PDF, Excel, Word or PowerPoint, or open **Export answer** to customise the report.
 
-For your own analysis, start with a question or attach a source. The default **Auto AI** mode chooses a model on your device. Check the preview before sending, or select a specific [analysis mode](#choose-an-analysis). Find the full catalogue in [All tools](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=toolbox).
+For your own analysis, start with a question or attach a source. Leave **Auto AI** on. Trace shows the selected model and the reason below the question. Tap **Auto AI** to see alternatives directly in the page. Check the preview before sending, or select a specific [analysis mode](#choose-an-analysis). Find the full catalogue in [All tools](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=toolbox).
 
 **Can we confirm 80% of cases were resolved?** The example starts with 100 open cases. A later report shows 78 resolutions among 95 records. Five cases are missing. The confirmed rate is 78%, and the upper bound is 83%. Try marking two of the missing cases as resolved and watch the verdict change. These assumptions stay separate from your work.
 
@@ -125,16 +125,14 @@ IDs retain leading zeroes when stored as text. Matching is case-sensitive and tr
 | Auto AI | A new chat with automatic model selection | Gemma 4 for included images or simple prompts. GPT-OSS 120B for detected calculations, constraints, longer texts or included conversation history |
 | Double read | A second assessment of the first reply | Up to two text requests on Cloudflare. Gemma 4 first, then GPT-OSS 120B |
 | On device | Supported calculations, deadlines, group comparisons and workload | Your browser |
-| Standard AI | Open questions, summaries, actions and visual interpretation | Gemma 4 on Cloudflare Workers AI |
-| In-depth AI | A closer review of text, figures or corrected transcripts | GPT-OSS 120B on the same Cloudflare account, text only, higher quota usage |
 | Decision review | Challenge assumptions and find evidence that would change the decision | GPT-OSS 120B, text only |
 
-**Try a calculation without a file.** Paste either example, choose **On device** and select **Analyse**.
+**Try a calculation without a file.** Paste either example, open **Auto AI**, choose **On device** and select **Analyse**.
 
 - “Team A had 2 errors out of 10. Team B had 3 errors out of 90. What is the overall error rate?” For distinct groups using the same definition, the [combined rate](dist/brief.mjs) is 5 errors in 100 cases, or **5%**.
 - “Our team of 5 must process 800 cases by Friday. We receive 100 new requests per day. 4 working days, including new requests.” The [required pace](dist/capacity.mjs) is **60 cases per person per day**. This assumes all five people are available each day. Specify working days and whether new arrivals count.
 
-**Read a screenshot.** Attach, drop or paste up to four PNG, JPEG or WebP images. [Tesseract.js](dist/ocr.mjs) reads French and English locally. Correct any errors, especially numbers and column boundaries. Select **Create a table** to inspect the proposed columns. For a chart, choose **Also send the visual to AI** to include one resized image with Gemma 4. Auto AI routes included images to Gemma 4. In-depth AI, Decision review and Double read accept text only. Check the transcript before sending it.
+**Read a screenshot.** Attach, drop or paste up to four PNG, JPEG or WebP images. [Tesseract.js](dist/ocr.mjs) reads French and English locally. Correct any errors, especially numbers and column boundaries. Select **Create a table** to inspect the proposed columns. For a chart, choose **Also send the visual to AI** to include one resized image with Gemma 4. Auto AI routes included images to Gemma 4. Decision review and Double read accept text only. Check the transcript before sending it.
 
 **Investigate an export.** Import an XLSX, CSV or TSV file or paste a table with headers. Choose the primary table and match related tables by ID. Ask “Which accounts are still blocked 48 hours after a successful appeal?” Confirm the rule, deadline and column mappings. Inspect the source rows, then export the filtered CSV or save the full report as HTML or PDF.
 
@@ -193,13 +191,13 @@ See [OCR credits](dist/vendor/ocr/NOTICE.txt). The [training notes](training/REA
 
 ## En français
 
-### Trace 15 · Préparer une décision
+### Trace 15.2 · Préparer une décision
 
 Trace aide les équipes à vérifier leurs chiffres, à tester une décision et à partager un plan d’action. Les outils locaux fonctionnent sans compte.
 
 **Trouver une action.** Ouvrez **Explorer** avec la loupe, Ctrl+K ou ⌘K. Recherchez une tâche ou une connexion, par exemple « effectif », « Excel » ou « Notion ». Au clavier, utilisez les flèches haut et bas pour choisir, Entrée pour ouvrir et Échap pour fermer. Sur téléphone, la barre du bas donne accès à Accueil, Progrès, Outils et Guide IA.
 
-**Essayer sans fichier.** Sur l’accueil, choisissez **Mesurer la qualité**, puis **En local** et **Analyser**. Vous pouvez aussi coller vos propres chiffres sur ce modèle.
+**Essayer sans fichier.** Sur l’accueil, choisissez **Mesurer la qualité**, ouvrez **IA auto**, puis choisissez **En local** et **Analyser**. Vous pouvez aussi coller vos propres chiffres sur ce modèle.
 
 ```text
 La qualité progresse-t-elle ?
@@ -211,7 +209,7 @@ Prévoyez 2 à 20 groupes distincts, un par ligne. Pour chaque groupe, indiquez 
 
 **Testez la répartition.** Dans cet exemple, déplacez le curseur pour faire passer la part des dossiers simples de 40 % à 75 %. Les taux de réussite restent à 90 % pour les dossiers simples et à 60 % pour les complexes. Le taux simulé passe de 72 % à 82,5 %. Le curseur apparaît pour deux groupes comparables dont les proportions ont changé. Il fonctionne sur l’appareil, sans envoi à l’IA, et le bilan initial reste intact.
 
-**Demander un second avis.** Dans une nouvelle analyse, choisissez **Double lecture**, puis **Analyser**. Vérifiez le texte et le calcul, puis cliquez sur **Lancer les deux lectures**. Gemma 4 rédige une première réponse. GPT-OSS 120B reçoit les mêmes éléments, cette réponse et une consigne de vérification. Il examine les affirmations sans preuve et propose une prochaine action. Trace affiche le second avis au-dessus du premier ou explique pourquoi il ne peut afficher que le premier. Même si les modèles s’accordent, ils peuvent se tromper.
+**Demander un second avis.** Dans une nouvelle analyse, ouvrez **IA auto**, choisissez **Double lecture**, puis **Analyser**. Vérifiez le texte et le calcul, puis cliquez sur **Lancer les deux lectures**. Gemma 4 rédige une première réponse. GPT-OSS 120B reçoit les mêmes éléments, cette réponse et une consigne de vérification. Il examine les affirmations sans preuve et propose une prochaine action. Trace affiche le second avis au-dessus du premier ou explique pourquoi il ne peut afficher que le premier. Même si les modèles s’accordent, ils peuvent se tromper.
 
 ### Mesurer les progrès
 
@@ -230,13 +228,13 @@ Dans **Simulations**, collez une phrase contenant un délai. Essayez l’exemple
 
 [Vérifier un objectif de résolution](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=decision) · [Aide et exemples](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=help) · [Huit tutoriels vidéo](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&guide=all)
 
-Sur l’accueil, choisissez **Planifier la charge**, puis **En local** et **Analyser**. Sur 120 tickets en attente, avec 20 arrivées et 30 traitements par jour, il en resterait 70 après cinq jours. Passez à 45 traitements par jour sous la réponse pour tester la marge. Le calcul suppose des rythmes constants. **Reprendre ces chiffres** prépare une nouvelle question sans modifier le résultat initial.
+Sur l’accueil, choisissez **Planifier la charge**, ouvrez **IA auto**, puis choisissez **En local** et **Analyser**. Sur 120 tickets en attente, avec 20 arrivées et 30 traitements par jour, il en resterait 70 après cinq jours. Passez à 45 traitements par jour sous la réponse pour tester la marge. Le calcul suppose des rythmes constants. **Reprendre ces chiffres** prépare une nouvelle question sans modifier le résultat initial.
 
 Le **Guide IA**, en bas à droite, accompagne 14 parcours. Essayez « Je veux optimiser un processus », puis choisissez **Ouvrir l’outil**. Vous pouvez aussi préciser que vous voulez réduire les erreurs ou revoir les délais. Le guide repère les étapes visibles dans Trace. Vous seul confirmez que le problème est résolu. L’onglet retient l’outil et le numéro d’étape. **Me guider** fonctionne en local. **Demander à l’IA** transmet la question du guide et l’étape à Gemma 4 sur Cloudflare, sans les autres champs, les fichiers ni l’historique.
 
 **Contre-analyse** demande à GPT-OSS 120B d’identifier les hypothèses, une objection et la preuve qui pourrait faire changer la décision. Quand Trace reconnaît les volumes et le délai, le calcul local distingue le seuil acceptable de la première cadence insuffisante. L’IA choisit un risque à examiner et peut proposer une question qualitative. Si ce choix est inutilisable, Trace signale le recours au conseil local. Vérifiez le contenu avant envoi. Sous la réponse, téléchargez directement le PDF, le classeur Excel, le document Word ou la présentation PowerPoint. **Exporter la réponse** donne accès aux réglages avancés.
 
-Pour votre propre analyse, posez une question ou joignez un fichier. Par défaut, **IA auto** choisit un modèle sur votre appareil. Vérifiez l’aperçu avant l’envoi ou choisissez vous-même le [mode d’analyse](#choisir-le-mode-danalyse). Retrouvez les autres fonctions dans [Tous les outils](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=toolbox).
+Pour votre propre analyse, posez une question ou joignez un fichier. Gardez **IA auto**. Trace affiche le modèle proposé et sa spécialité sous la question. Touchez ce bouton pour afficher les autres options directement dans la page. Vérifiez l’aperçu avant l’envoi ou choisissez vous-même le [mode d’analyse](#choisir-le-mode-danalyse). Retrouvez les autres fonctions dans [Tous les outils](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=toolbox).
 
 **Peut-on confirmer que 80 % des dossiers ont été résolus ?** Sur 100 dossiers ouverts au départ, 95 figurent dans le dernier relevé et 78 sont résolus. Il en manque cinq. Le taux de résolution est donc compris entre 78 % et 83 %. Dans l’exemple fictif, marquez deux des dossiers absents comme résolus pour voir le verdict changer. Vos propres données restent séparées.
 
@@ -280,7 +278,7 @@ Les boutons de connexion OAuth dépendent de l’enregistrement de Trace auprès
 - **Double lecture** sollicite Gemma 4, puis GPT-OSS 120B pour vérifier sa réponse. Ce mode accepte uniquement du texte et peut consommer deux requêtes sur le quota partagé.
 - **En local** effectue certains calculs dans le navigateur. Essayez « Équipe A, 2 erreurs sur 10. Équipe B, 3 erreurs sur 90. Quel est le taux global ? » Si les groupes sont distincts et les critères identiques, le taux pondéré est de **5 %**, soit 5 erreurs sur 100 dossiers.
 - Pour **planifier la charge**, indiquez le nombre de jours travaillés et précisez si les nouvelles demandes sont incluses. Avec 800 dossiers et 100 arrivées par jour pendant 4 jours ouvrés, 5 personnes doivent traiter en moyenne **60 dossiers chacune par jour**, nouvelles demandes incluses.
-- **IA standard** utilise Gemma 4 pour les questions ouvertes, les bilans et les images. **IA approfondie** utilise GPT-OSS 120B pour le texte et les transcriptions. **Contre-analyse** demande à GPT-OSS 120B de tester les hypothèses d’une décision. Les deux modèles passent par le même compte Cloudflare et partagent le quota quotidien. L’analyse approfondie en consomme davantage.
+- **Contre-analyse** demande à GPT-OSS 120B de tester les hypothèses d’une décision. Les deux modèles partagent un quota quotidien sur Cloudflare. GPT-OSS 120B en consomme davantage par requête.
 
 ### Organiser le suivi en équipe
 
@@ -310,7 +308,7 @@ Joignez un PDF de 12 Mo maximum. Sélectionnez de 1 à 8 pages par extrait. Reli
 
 ### Captures et tableaux
 
-Joignez ou collez une capture PNG, JPEG ou WebP. Vérifiez le texte reconnu sur votre appareil, puis choisissez **Créer un tableau** pour contrôler les colonnes. Pour interpréter un graphique, cochez **Joindre aussi le visuel à l’IA**. En mode **IA auto** ou **IA standard**, Gemma 4 recevra une copie redimensionnée d’une seule image après confirmation. Les autres modes utilisent le texte de la capture.
+Joignez ou collez une capture PNG, JPEG ou WebP. Vérifiez le texte reconnu sur votre appareil, puis choisissez **Créer un tableau** pour contrôler les colonnes. Pour interpréter un graphique, cochez **Joindre aussi le visuel à l’IA**. En mode **IA auto**, Gemma 4 recevra une copie redimensionnée d’une seule image après confirmation. Les autres modes utilisent le texte de la capture.
 
 Importez un classeur XLSX ou un tableau CSV ou TSV. Demandez « Quels comptes sont encore bloqués 48 heures après un recours accepté ? » Vérifiez les colonnes et ouvrez chaque alerte pour retrouver les lignes sources. Exportez la sélection en CSV ou le rapport complet en HTML ou en PDF.
 

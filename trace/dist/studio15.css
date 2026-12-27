@@ -232,3 +232,72 @@
  .weights15 b{display:block}
  .mixHeader15{flex-wrap:wrap;gap:6px}
 }
+
+/* Analysis preferences stay in the composer, including on touch screens. */
+#main #drop #mode11{
+ color:var(--ink);background:var(--frost14);border:1px solid transparent;
+ font-weight:550;letter-spacing:-.02em;justify-content:center;min-width:0;
+}
+#main #drop #mode11 .icon{width:18px;height:18px;color:var(--violet14);flex:none}
+#main #drop #mode11[aria-expanded=true],#main #drop #mode11:hover{
+ background:var(--wash14);color:var(--violet14)
+}
+#main #drop .submit11{flex-wrap:nowrap}
+#main #drop .submit11 .primary{flex-shrink:0}
+#modes16[hidden]{display:none}
+#modes16{margin:14px 0 0;padding:8px 0 2px;border-top:1px solid var(--line);scroll-margin-bottom:9px;container-type:inline-size}
+#modes16 .topMode16{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+#main #modes16 h3{margin:0;color:var(--ink);font-weight:620;font-size:1.04rem;letter-spacing:-.035em}
+#main #modes16 .exitMode16{min-width:42px;min-height:42px;padding:8px;border:0;background:none;color:var(--muted)}
+#main #modes16 .exitMode16 .icon{width:19px;height:19px}
+#main .choices16{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#main #modes16 .choice16{
+ display:grid;grid-template-columns:30px minmax(0,1fr) 20px;align-items:center;gap:6px 9px;
+ margin:0;padding:14px 16px;min-width:0;white-space:normal;
+ text-align:left;color:var(--ink);background:var(--paper);border:1px solid var(--line);
+ border-radius:15px;box-shadow:none;font-size:.94rem;line-height:1.33;font-weight:450;
+ letter-spacing:-.012em;transition:background .16s ease,border-color .16s ease;
+}
+#main #modes16 .choice16[aria-pressed=true]{border-color:var(--violet14);background:color-mix(in srgb,var(--wash14) 60%,var(--paper))}
+#main .choice16 .symbol16,#main .check16{display:grid;place-items:center}
+#main .choice16 .symbol16{color:var(--violet14)}
+#main .choice16 .symbol16 .icon{width:22px;height:22px}
+#main .choice16[data-act="mode16:dual"] .symbol16{color:var(--tone14)}
+#main .choice16[data-act="mode16:review"] .symbol16{color:#984b23}
+[data-theme=dark] #main .choice16[data-act="mode16:review"] .symbol16{color:#ffb194}
+#main .choice16[data-act="mode16:local"] .symbol16{color:var(--muted)}
+#main .choice16 .word16{min-width:0;display:flex;flex-wrap:wrap;gap:3px 11px;align-items:baseline}
+#main .word16 strong{font-size:1rem;font-weight:640;letter-spacing:-.03em}
+#main .word16 span{color:var(--muted);font-size:.84rem;font-weight:500;line-height:1.32}
+#main .choice16[aria-pressed=true] .word16 span{color:var(--violet14)}
+#main .choice16 .check16{width:18px;height:18px;border:1px solid var(--line);border-radius:50%}
+#main .choice16 .check16 .icon{visibility:hidden;width:14px;height:14px;stroke-width:2.5}
+#main .choice16[aria-pressed=true] .check16{color:var(--paper);background:var(--violet14);border-color:var(--violet14)}
+#main .choice16[aria-pressed=true] .check16 .icon{visibility:visible}
+#main .choice16 .why16{grid-column:2/-1;font-size:.91rem;line-height:1.4;color:var(--muted)}
+@media(hover:hover) and (pointer:fine){
+ #main #modes16 .choice16[aria-pressed=false]:hover{border-color:var(--muted);background:var(--frost14)}
+}
+@container(max-width:680px){
+ #main .choices16{grid-template-columns:1fr;gap:7px}
+ #main #modes16 .choice16{padding:12px 10px;grid-template-columns:22px minmax(0,1fr) 18px;gap:5px 8px}
+ #main .choice16 .symbol16 .icon{width:19px;height:19px}
+ #main .choice16 .why16{font-size:.89rem}
+}
+@container(max-width:340px){
+ #main .choice16 .why16{grid-column:1/-1}
+ #main .choice16 .word16{flex-direction:column;gap:2px}
+}
+@media screen and (max-width:440px){
+ #main #drop #mode11{padding:8px 10px;gap:7px;font-size:.91rem;max-width:57%}
+ #main #drop .submit11 .primary:enabled{padding:9px 14px;min-width:0}
+ #main #drop .submit11{justify-content:space-between}
+ #main #modeHint11{font-size:.86rem}
+}
+@media screen and (max-width:365px){
+ #main #drop #mode11{padding:8px 7px;gap:6px;font-size:.88rem}
+ #main #drop #mode11 .icon{width:16px;height:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #modes16:not([hidden]){animation:launchIn15 .17s ease-out both}
+}
