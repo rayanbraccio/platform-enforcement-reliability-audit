@@ -9,6 +9,15 @@ const routes = [
       'Enter Backlog and Daily arrivals.',
       'Fill in People and Workdays.',
       'Enter Daily capacity per person, then choose Run simulation.']],
+  ['pace','pace',
+    ['Suivi de charge','Comparez chaque journée au plan initial et vérifiez le rythme nécessaire pour finir à temps.',
+      'Indiquez le stock, les jours, les arrivées et le rythme habituel. Cliquez sur « Calculer le plan ».',
+      'En fin de journée, renseignez « Reçus » et « Traités », puis cliquez sur « Ajouter le relevé ».',
+      'Comparez le stock au plan initial. Vérifiez le nouveau minimum quotidien ou le bilan final.'],
+    ['Workload tracking','Compare each day with the original plan and check the pace needed to finish on time.',
+      'Enter open cases, workdays, expected arrivals and usual daily output. Choose Calculate plan.',
+      'At the end of the day, enter Received and Completed counts, then choose Add daily counts.',
+      'Compare open cases with the original plan. Check the updated daily minimum or the final review.']],
   ['errors','checks',
     ['Contrôler un fichier','Repérez les erreurs possibles et vérifiez les lignes concernées avant de les corriger à la source.',
       'Choisissez un contrôle, par exemple « Doublons » ou « Délais dépassés ».',
@@ -159,8 +168,11 @@ function classify(s,prior='',split=true){
   const found=new Set()
   const add=(id,yes)=>{if(yes)found.add(id)}
   const dataSource=has(/\b(?:notion|airtable|google sheets?|trello|connexions|connections|connecteurs?|connectors?)\b/)
+  const pace=has(/\b(?:suivi|suivre)(?: quotidien| journalier| chaque jour| au quotidien)? (?:de |de la |de ma |de notre |ma |la |notre |sa |les |des |mes |nos )?(?:charge|dossiers en attente|tickets en attente|file d attente)\b/)||
+    has(/\b(?:workload tracking|(?:track|tracking|monitor) (?:my |our |the )?(?:team s |team )?(?:daily )?(?:workload|backlog|pending tickets|open cases))\b/)
   const scheduled=has(/\b(?:rappels?|reminders?|automatisations?|automatiser|automate|automations?|programm\w* (?:un |le )?controle|schedule (?:a )?(?:review|check)|recurr\w* (?:checks?|reviews?)|controles? recurrents?|weekly review)\b/) ||
-    has(/\b(?:chaque (?:semaine|jour|mois)|every (?:week|day|month))\b/)&&has(/\b(?:revoir|verifier|control\w*|suivre|suivi|review|check|monitor)\b/)
+    (has(/\b(?:chaque (?:semaine|mois)|every (?:week|month))\b/)||!pace&&has(/\b(?:chaque jour|every day)\b/))&&
+      has(/\b(?:revoir|verifier|control\w*|suivre|suivi|review|check|monitor)\b/)
   const document=has(/\b(?:documents?|rapports?|synthese|comptes? rendus?|proces verbal|procedure[s]?|sop|meeting (?:notes|minutes)|reports?|briefing|rediger|draft|transcription|transcript|word)\b/)&&!has(/\bpar rapport\b/)
   const graph=has(/\b(?:tableau[x]? de bord|dashboards?|graphiques?|charts?|histogram\w*|diagrammes?|moyennes?|averages?|somme|calculer des sommes|group by|regrouper par|ventiler par|repartition par|volume par|count by|totals? by)\b/)
   const snapshot=has(/\b(?:compar\w*|difference\w*|rapproch\w*|reconcil\w*|changes?|evolu\w*|ecarts?|entre|between)\b/) &&
@@ -194,6 +206,7 @@ function classify(s,prior='',split=true){
   add('connections',dataSource&&!snapshot&&!graph)
   add('compare',snapshot)
   if(found.size)return found.size===1?[...found][0]:''
+  if(pace)return 'pace'
   if(tracking&&!project&&!fixedMix)return 'impact'
   add('mix',compareMetric)
   add('target',target)

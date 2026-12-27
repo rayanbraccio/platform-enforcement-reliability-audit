@@ -71,6 +71,10 @@ export function observedStep(action,root=document){
  if(!main)return 0
  if(simulations.includes(action))return simulationStep(action,main)
  switch(action){
+  case 'pace':
+   // Saved plans also use .log17, so only count entries in the daily log.
+   if(visible(main,'.outlook17'))return visible(main,'#journal17 .log17')?3:2
+   return visible(main,'#new17')?1:0
   case 'impact':{
    if(visible(main,'#impactResult'))return 3
    const form=visible(main,'#impactForm')

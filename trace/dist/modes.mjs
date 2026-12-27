@@ -13,7 +13,7 @@ export function modes(t){
     ['auto',t('IA auto','Auto AI'),'ai',t('Choix recommandé','Recommended'),
      t('Gemma 4 pour les résumés et images. GPT-OSS 120B pour les chiffres et décisions.','Gemma 4 for summaries or images. GPT-OSS 120B for figures and decisions.')],
     ['dual',t('Double lecture','Double read'),'simulation','Gemma 4 + GPT-OSS 120B',
-     t('Vérifier un bilan avant de le partager. Deux envois de texte.','Get a second opinion before sharing a report. Two text requests.')],
+     t('Vérifier une réponse ou relire une capture avant l’analyse.','Check a reply or review a screenshot before analysis.')],
     ['review',t('Contre-analyse','Decision review'),'shield','GPT-OSS 120B',
      t('Tester les risques d’une décision. Texte seul.','Find a weak assumption or an objection before committing. Text only.')],
     ['local',t('En local','On device'),'lock',t('Sans IA en ligne','No online AI'),
@@ -48,6 +48,7 @@ export function recommendation(t,{question='',transcript='',history='',proof=''}
 export function modeHint(mode,t,data,picture){
   if(mode==='local')return t('Calcul sur cet appareil. Rien n’est envoyé.','On-device calculation. Nothing is sent.')
   if(mode==='review')return t('GPT-OSS 120B examine les risques de votre décision.','GPT-OSS 120B reviews the risks behind your decision.')
+  if(mode==='dual'&&picture)return t('Gemma 4 lit l’image. Vous corrigez le texte avant l’envoi à GPT-OSS 120B.','Gemma 4 reads the image. Check the text before sending it to GPT-OSS 120B.')
   if(mode==='dual')return t('Gemma 4 répond, GPT-OSS 120B vérifie. Deux envois après accord.','Gemma 4 answers, GPT-OSS 120B checks. Two requests on approval.')
   if(!picture&&!data.question?.trim()&&!data.transcript?.trim()&&!data.history?.trim())
     return t('Trace choisit le modèle. Vous validez avant l’envoi.','Trace picks the model. You approve before sending.')

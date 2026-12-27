@@ -10,7 +10,7 @@ export function chatReport(turns,lang){
  const report=make(lang,'chat',t('Compte rendu','Analysis report'),t('Questions et réponses · pièces jointes exclues','Questions and answers · attachments excluded'))
  for(const x of turns){
   const at=new Date(x.at).toLocaleString(lang,{dateStyle:'medium',timeStyle:'short'})
-  const via=x.online?(x.deep?'GPT-OSS 120B':'Gemma 4'):t('Analyse locale','On-device analysis')
+  const via=x.online?(x.visualReview?t('Gemma 4 · transcription relue puis GPT-OSS 120B','Gemma 4 · reviewed transcript then GPT-OSS 120B'):x.dual?'Gemma 4 + GPT-OSS 120B':x.deep?'GPT-OSS 120B':'Gemma 4'):t('Analyse locale','On-device analysis')
   report.sections.push({heading:at+' · '+via,body:[x.q||t('Analyse de pièce jointe','Attachment analysis'),plain(x.proof),plain(x.answer),x.truncated?t('Réponse écourtée','Truncated answer'):''].filter(Boolean).join('\n\n')})
  }
  const last=plain(turns.at(-1)?.answer)

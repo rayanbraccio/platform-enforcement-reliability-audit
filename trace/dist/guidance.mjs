@@ -16,7 +16,7 @@ export function analyseTurn(q,src,lang,previous,online){
  return result
 }
 export function prepareReview({q,src,lang,history,deep,review,masked,previous}){
- const {proof,scenario,cohort}=analyseTurn(q,src,lang,previous,true)
+ const {b,proof,scenario,cohort}=analyseTurn(q,src,lang,previous,true)
  const guarded=!!estimate(scenario,scenario?.processed)
  const original={lang,deep:deep||review,question:q,transcript:src,history,
    proof:guarded?[proof,limits(scenario,lang)].join('\n\n'):proof}
@@ -28,9 +28,14 @@ export function prepareReview({q,src,lang,history,deep,review,masked,previous}){
  const modeInstruction=review&&guarded?riskInstruction(lang):review?(lang==='fr'
   ? 'Contre-analyse en 150 mots maximum. Distinguez les faits vérifiables des hypothèses. Donnez le meilleur argument contre la décision et dites quelle preuve changerait la conclusion. Terminez par une action mesurable ou une question précise si une donnée décisive manque. Une corrélation ne prouve pas une cause. N’inventez ni cause ni durée d’étude.'
   : 'Review the decision in up to 150 words. Separate verifiable facts from assumptions. State the strongest objection and the evidence that would change the conclusion. End with a measurable action or one precise question if a key input is missing. Correlation does not prove causation. Do not invent causes or study durations.'):''
- const instruction=[modeInstruction,conditions].filter(Boolean).join(' ')
+ const missing=!!proof&&['Objectif et données manquantes','Target and missing data'].includes(b.title)
+ const protection=cohort?'groups':missing?'missing':guarded
+ const checkMissing=missing?(lang==='fr'
+  ? 'Les bornes et le seuil sont calculés localement. Ne reprenez aucun chiffre. Proposez un moyen de retrouver les statuts inconnus et de vérifier la population sans attribuer de résultat aux absents.'
+  : 'The bounds and threshold are calculated locally. Do not repeat any numbers. Explain how to recover missing statuses and check the population without assigning outcomes to absent records.'):''
+ const instruction=[modeInstruction,conditions,checkMissing].filter(Boolean).join(' ')
  if(instruction)data.question=[question,instruction].filter(Boolean).join('\n\n')
- return {data,question,review,instruction,guarded,scenario:masked?undefined:scenario}
+ return {data,question,review,instruction,guarded:protection,scenario:masked?undefined:scenario}
 }
 
 // Preview is speculative, never attached to an existing turn, report or model request.

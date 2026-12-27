@@ -161,7 +161,7 @@ function guideList(){
  }).join('')
  main.innerHTML=`<div class="hub filmsHub"><h1>${t('Tutoriels','Tutorials')}</h1><p class="intro">${t('Choisissez une tâche. Regardez les gestes dans Trace ou avancez à votre rythme.','Choose a task. Watch the steps in Trace or follow along at your own pace.')}</p><div class="reelGrid">${catalog}</div><div class="prFoot">${bt('learn',t('Aide et exemples','Help and examples'),'info','text')}${bt('decision',t('Explorer le cas pratique','Explore the case study'),'table','light')}</div></div>`
 }
-const selectedPage=()=>['project','review'].includes(page)?'projects':page
+const selectedPage=()=>page==='pace'?'toolbox':['project','review'].includes(page)?'projects':page
 const launch=launcher({t,bt,ic,esc,run:act,current:selectedPage,theme:()=>theme,extras:()=>[
  ...(files.length?[['setup','sheet',t('Mes tableaux','My tables')+' · '+files.length]]:[]),
  ...(res?[['results','chart',t('Résultats','Results')]]:[])
@@ -185,8 +185,9 @@ function nav(){
  <nav id="portal15" aria-label="${t('Accès rapide','Quick access')}" hidden></nav>`
 }
 let filmKey='home'
-function show(to,top=true,autoplay=false){if(page==='impact')progressDesk.stop();assistant.clearReview();beforeTask=null;if(dia.open)dia.close();anim();anim=()=>{};page=to;nav();({home,impact:progressDesk.render,decision:()=>decision(ctx),toolbox:()=>toolbox(ctx,!!(files.length||assistant.has()||sim.has()||progressDesk.has())),learn:()=>openLearning(ctx),reels:guideList,film:()=>{anim=openGuide(filmKey,ctx,autoplay)||(()=>{})},setup,results,project:projectUI.render,projects:projectUI.list,review:projectUI.review,simulation:sim.render,vault:safe.render,connections:linksUI.render,routines:runs.render,documents:docs.render})[to]();if(top)scrollTo(0,0)}
+function show(to,top=true,autoplay=false){if(page==='pace')monitor.stop();if(page==='impact')progressDesk.stop();assistant.clearReview();beforeTask=null;if(dia.open)dia.close();anim();anim=()=>{};page=to;nav();({home,pace:monitor.render,impact:progressDesk.render,decision:()=>decision(ctx),toolbox:()=>toolbox(ctx,!!(files.length||assistant.has()||sim.has()||progressDesk.has()||monitor.has())),learn:()=>openLearning(ctx),reels:guideList,film:()=>{anim=openGuide(filmKey,ctx,autoplay)||(()=>{})},setup,results,project:projectUI.render,projects:projectUI.list,review:projectUI.review,simulation:sim.render,vault:safe.render,connections:linksUI.render,routines:runs.render,documents:docs.render})[to]();if(top)scrollTo(0,0)}
 const pasteBtn=()=>bt('paste',t('Coller un tableau','Paste a table'),'copy','link')
+import {paceDesk} from './pace-desk.mjs'
 import {createAssistant} from './assistant.mjs'
 import {overview} from './context.mjs'
 Object.assign(paths,{clip:'M21 11.5 12 20.5A6 6 0 0 1 3.5 12l10-10a4 4 0 0 1 5.7 5.7L9 17.9a2 2 0 0 1-2.8-2.8l9-9',photo:'M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6M16 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0'})
@@ -198,10 +199,12 @@ const reminders=pushControls(ctx)
 Object.assign(ctx,reminders)
 const sim=simulation(ctx),safe=vault(ctx),linksUI=connections(ctx),docs=documents(ctx),runs=routines(ctx)
 ctx.access=root=>safe.access(root)
-const assistant=createAssistant({studio,projectUI,t,lang:()=>lang,esc,bt,ic,sq,brow,modal,note,refresh:()=>show('home',false),visible:()=>page==='home'&&!dia.open,paste,loadTables,hasTables:()=>files.length>0,controls:()=>`<div class="wrap checks">${brow(t('Contrôles sur fichiers','Spreadsheet checks'))}<div class="grid">${intents.map(m=>bt('about:'+m,names()[m],m,'choice')).join('')}</div></div>`})
+const assistant=createAssistant({studio,projectUI,track:(s,rate)=>ctx.track(s,rate),t,lang:()=>lang,esc,bt,ic,sq,brow,modal,note,refresh:()=>show('home',false),visible:()=>page==='home'&&!dia.open,paste,loadTables,hasTables:()=>files.length>0,controls:()=>`<div class="wrap checks">${brow(t('Contrôles sur fichiers','Spreadsheet checks'))}<div class="grid">${intents.map(m=>bt('about:'+m,names()[m],m,'choice')).join('')}</div></div>`})
 const progressDesk=impactDesk({...ctx,saveReport:r=>projectUI.saveReport(r)})
+const monitor=paceDesk({...ctx,saveReport:r=>projectUI.saveReport(r)})
+ctx.track=(s,rate)=>monitor.enter(s,rate)
 function home(){
- main.innerHTML=assistant.home();assistant.lock();anim=animateSignal($('#signal15'));progressDesk.recent($('#saved14'))
+ main.innerHTML=assistant.home();assistant.lock();anim=animateSignal($('#signal15'));progressDesk.recent($('#saved14'));monitor.recent($('#saved14'))
  projectUI.recent($('#recentProjects'),true);recent();runs.scan()
 
 }
@@ -213,7 +216,7 @@ function information(a,m){
  if(a==='about')return modal(names()[m],`<p>${desc()[m]}</p><div class="end">${bt('use:'+m,files.length?t('Utiliser ce contrôle','Use check'):t('Importer mes données','Import my data'),'upload','primary')}</div>`)
  if(a==='privacy')return modal(t('Vos données','Your data'),`<div class="explain"><h3>${t('Sur cet appareil','On this device')}</h3><p>${t('Les contrôles sur tableaux, la reconnaissance du texte des images et l’analyse locale se font dans cet onglet. Si vous laissez la sauvegarde cochée, les questions, calculs et réponses sont enregistrés dans ce navigateur et accessibles aux personnes utilisant le même profil. Les images, fichiers et transcriptions brutes ne sont pas archivés. Les réponses peuvent reprendre des données sensibles. Utilisez Historique pour les supprimer ou les sauvegarder ailleurs.','Spreadsheet checks, image text recognition and on-device analysis run in this tab. When saving is enabled, questions, calculations and answers are stored in this browser and visible to anyone using this profile. Images, original files and raw transcripts are excluded. Answers may repeat sensitive data. Use History to delete or back them up.')}</p>
  <h3>${t('Projets et partage','Projects and sharing')}</h3><p>${t('Les projets et leurs relevés restent dans ce navigateur. Si vous activez le partage, le nom, l’objectif, les actions, la synthèse et les commentaires sont synchronisés sous forme chiffrée via Cloudflare. Toute personne détenant un lien peut exercer les droits correspondants. Le partage expire après 30 jours sans modification. Les copies locales déjà enregistrées ne sont pas effacées à distance.','Projects and snapshots stay in this browser. If you enable sharing, the title, goal, tasks, brief and comments sync in encrypted form via Cloudflare. Anyone with a link can use its permissions. Sharing expires after 30 days without changes. Saved local copies are not erased remotely.')}</p>
- <h3>${t('Sur demande uniquement','Only on request')}</h3><p>${t('Dans le fil d’analyse, Trace indique le modèle et les données avant confirmation. La double lecture autorise deux envois sur Cloudflare. GPT-OSS 120B reçoit aussi la réponse de Gemma 4. Vérifiez la question, les extraits, le calcul et les échanges récents. Le classeur reste local. Une version réduite de l’image est envoyée uniquement si vous cochez cette option.','In the main analysis, Trace shows the model and inputs before confirmation. Double read allows two requests on Cloudflare. GPT-OSS 120B also receives Gemma 4’s answer. Review your question, excerpts, calculations and recent conversation. Workbooks stay local. A resized image is sent only if you select that option.')}</p>
+ <h3>${t('Sur demande uniquement','Only on request')}</h3><p>${t('Dans le fil d’analyse, Trace indique le modèle et les données avant confirmation. La double lecture de texte autorise deux envois sur Cloudflare. Pour une image, vous validez d’abord l’envoi à Gemma 4, puis le texte destiné à GPT-OSS 120B. Vérifiez la question, les extraits, le calcul et les échanges récents. Le classeur reste local. Une version réduite de l’image est envoyée uniquement si vous cochez cette option.','In the main analysis, Trace shows the model and inputs before confirmation. Text-only Double read allows two requests on Cloudflare. For images, approve the screenshot for Gemma 4 and then the text for GPT-OSS 120B separately. Review your question, excerpts, calculations and recent conversation. Workbooks stay local. A resized image is sent only if you select that option.')}</p>
  <p>${t('Le guide conserve dans l’onglet le nom de l’outil et le numéro d’étape. « Me guider » fonctionne localement. Seul « Demander à l’IA » envoie la question du guide et l’étape à Gemma 4, sans fichier ni contenu des formulaires.','The guide stores the tool and step number in this tab. Guide me works locally. Only Ask AI sends the guide question and step to Gemma 4. Files and form entries are excluded.')}</p>
  <p>${t('Masquez les informations sensibles, y compris dans les captures. Les sauvegardes de compte sont facultatives et chiffrées avant envoi. Les sources sont lues via Cloudflare. Si vous mémorisez une source, son jeton manuel est chiffré sur cet appareil. Les autorisations OAuth sont chiffrées sur le serveur. Les notifications en arrière-plan nécessitent l’enregistrement d’une adresse de notification et de vos horaires. Un compteur limite les appels. Vérifiez les conclusions avant de les utiliser.','Remove sensitive information, including in screenshots. Optional account backups are encrypted before upload. Sources are read via Cloudflare. Choosing to remember a source encrypts its manual token on this device. OAuth grants are encrypted on the server. Background notifications require a notification endpoint and schedule. A counter limits requests. Check conclusions before relying on them.')}</p>
  <div class="infoLinks"><a href="/privacy.html?lang=${lang}" target="_blank" rel="noopener">${t('Politique de confidentialité','Privacy policy')}</a><a href="/terms.html?lang=${lang}" target="_blank" rel="noopener">${t('Conditions d’utilisation','Terms of use')}</a></div></div>`)
@@ -233,7 +236,7 @@ function information(a,m){
 const active=()=>files.filter(f=>f.enabled)
 function clearResults(){res=runInfo=meta=null;records=[];sources=[];review.clear();filter='all';group=search='';offset=0;$('#paper').innerHTML=''}
 function reset(){clearResults();rules=[];metrics=[];idea=null;let sel=active();sel.forEach((f,i)=>{f.map=guess(f.headers,i>0);if(sel.length===1&&f.map.id==null)f.map.id=-1})}
-function clear(){progressDesk.reset();coach?.reset();assistant.reset();sim.reset();files=[];reset();k=question=asof='';h=24;activeID=null;dia.innerHTML='';show('home');note(t('Données effacées de la session','Session data cleared'))}
+function clear(){monitor.reset();progressDesk.reset();coach?.reset();assistant.reset();sim.reset();files=[];reset();k=question=asof='';h=24;activeID=null;dia.innerHTML='';show('home');note(t('Données effacées de la session','Session data cleared'))}
 function paste(v=''){
  const inline=!dia.open&&page==='home'&&$('#drop')
  const body=`<form id="paste"><p>${t('Copiez les cellules avec les noms de colonnes en première ligne. Les tabulations, virgules et points-virgules sont acceptés.','Copy the cells including column names in the first row. Tabs, commas and semicolons are supported.')}</p><textarea required autofocus rows="9" aria-label="${t('Données du tableau','Table data')}" placeholder="${t('Collez vos cellules ici…','Paste your cells here…')}"></textarea><div class="end">${inline?bt('cancelPaste13',t('Annuler','Cancel'),'','light'):''}<button type="submit" class="primary">${t('Ajouter le tableau','Add table')}</button></div></form>`
@@ -527,6 +530,7 @@ function selectFilter(v,g=''){
  offset=0;filter=v;group=g;search='';$('#bucket').value=v;$('#group').value=g;$('#lookup').value='';rows();$('#cases').scrollIntoView()
 }
 function act(a,x,y){
+ if(a==='pace')return monitor.open(x)
  if(a==='impact'||a==='impact-sample'||a==='impact-recent')return progressDesk.enter(a,x)
  if(a==='film'&&films.includes(x)){filmKey=x;return show('film',true,true)}
  if(a==='reels'||a==='learn')return show(a)
@@ -611,7 +615,8 @@ await startBackupLogin()
 await Promise.race([reminders.refresh().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,750))])
 const firstPage=new URLSearchParams(location.search).get('view')
 const launchGuide=new URLSearchParams(location.search).get('guide')
-show(spaces().some(([k])=>k===firstPage)||['toolbox','decision','learn','reels'].includes(firstPage)?firstPage:'home')
+show(spaces().some(([k])=>k===firstPage)||['toolbox','decision','learn','reels','pace'].includes(firstPage)?firstPage:'home')
+if(firstPage==='pace'&&new URLSearchParams(location.search).get('example')==='1')monitor.open('sample')
 if(firstPage==='impact'&&new URLSearchParams(location.search).get('example')==='1')progressDesk.enter('impact-sample')
 projectUI.handleHash()
 if(new URLSearchParams(location.search).get('account')==='1'&&!dia.open)show('vault')

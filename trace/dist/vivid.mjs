@@ -95,6 +95,7 @@ const illustrations={
  decision:['mint',path('M13 21H36C57 21 41 74 64 74h19M13 74h23c13 0 13-15 14-21')+
    colour(heavier('M51 40c2-13 5-19 16-19h16')+dot(83,21,5))+
    ring(13,21,4.2)+ring(13,74,4.2)+ring(83,74,4.2)],
+ pace:['indigo',path('M12 12v68h72M20 24l21 14 33 32')+colour(heavier('M20 24l21 26 19-4 18 18')+dot(41,50,5)+dot(78,64,5))],
  'sim-tab:capacity':['mint',repeat(6,i=>{
    const d=`M11 ${75-i*7.7}h11l15-18 17 20 15-16h16`
    return i===5?colour(heavier(d)):path(d)

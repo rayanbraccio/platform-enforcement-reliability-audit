@@ -21,6 +21,19 @@ const field=textLength=>node({},{textLength})
 const view=(main={},dialog)=>node({'#main':node(main),'#dialog[open]':dialog&&node(dialog)})
 const task=children=>view({},children)
 
+test('Workload tracking requires a visible plan then a daily entry, not a saved plan or an empty form',()=>{
+ const saved={'.log17':present}
+ const plan={...saved,'.outlook17':present,'#day17':present}
+ const recorded={...plan,'#journal17 .log17':present}
+ assert.equal(observedStep('pace',view(saved)),0)
+ assert.equal(observedStep('pace',view({...saved,'#new17':present})),1)
+ assert.equal(observedStep('pace',view(plan)),2)
+ assert.equal(observedStep('pace',view({...plan,'#journal17 .log17':hidden})),2)
+ assert.equal(observedStep('pace',view(recorded)),3)
+ assert.equal(observedStep('pace',view({...recorded,'#day17':null})),3)
+ assert.equal(observedStep('pace',view(recorded,{})),0)
+})
+
 test('Simulation progress is scoped to the pressed tab and an actual result with no active error',()=>{
  for(const action of ['sim-tab:capacity','sim-tab:mix','sim-tab:target','sim-tab:policy']){
   const screen=(form={},result=false)=>view({

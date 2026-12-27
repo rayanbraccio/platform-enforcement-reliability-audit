@@ -4,7 +4,17 @@
 
 Trace helps teams check their figures, test a decision and share an action plan. Bring a question, a screenshot or a table. The on-device tools work without an account.
 
-## Trace 15.2 · Review a decision
+## Trace 16.1 · Review a decision
+
+[Try the workload example](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=pace&example=1) · [Start your own plan](https://trace.nurturingravioli64.chatgpt.site/?lang=en&view=pace)
+
+**When does waiting become expensive?** A team starts with 120 tickets. It gets 26 more and closes 35 on day one, leaving 111. If daily intake returns to 20, the team needs capacity for 48 a day over the four remaining days. Choose **Try 48 / day**, then **Compare timelines**. Spend one more day at 30 and the minimum rises to 54 per day. Switching to 48 after that delay leaves 17 open. Move the slider again and check the new result.
+
+The tracker recalculates from confirmed daily counts. The original commitment stays visible. Future intake is constant in the base case and extra working days assume continuing intake. The last observed intake is a separate sensitivity check. Saving on this device keeps the plan and the selected wait. The report and optional team check-in use the same delay. The AI preview shows aggregates only. Changing the delay clears a pending or previous suggestion. Trace calculates the action locally. The model supplies only a question to ask the team.
+
+**Check an image in two stages.** Select **Double read** and **Also send the visual to AI**. Approve a resized screenshot for Gemma 4. Compare the on-device reading and Gemma’s transcription. Check the original even when the digits agree. Edit the text to keep, then analyse on device or preview the text for GPT-OSS 120B. The second model never receives the image. Each request requires a separate confirmation.
+
+**Keep the calculation.** For a recognised text calculation you can keep the local result in the chat before transmission or when online inference fails. A local guard can reject numerical AI comments for recognised workload, group and missing-status calculations. It cannot verify every statement.
 
 **Find an action.** Open **Explore** with the magnifying glass, Ctrl+K or ⌘K. Search for a task or connection such as “staffing”, “Excel” or “Notion”. Use the up and down keys to select a result, Enter to open it and Escape to close the search. On a phone, the bottom bar gives direct access to Home, Progress, Tools and the AI guide.
 
@@ -41,7 +51,7 @@ Did quality improve, or did the work get easier? In this example, overall succes
 
 Choose **Plan workload** under the question box, open **Auto AI**, select **On device**, then **Analyse**. With 120 pending tickets, 20 new tickets and 30 handled each day, 70 would remain after five days. Increase the pace to 45 in the answer and check the new daily buffer. The forecast assumes steady daily flows. **Use these figures** prepares a new question. It does not change the original report.
 
-The **AI guide** at the bottom right can help you choose from 14 paths. Try “I want to optimise a process”, then **Open tool**. You can refine the task to focus on errors or deadlines. The guide recognises when a supported screen, input or result is present. It only marks a problem solved when you say so. The tab remembers the tool and step. **Guide me** works locally. **Ask AI** sends the typed guide question and step instructions to Gemma 4 via Cloudflare, excluding other field values, files and chat history.
+The **AI guide** at the bottom right can help you choose from 15 paths. Try “I want to optimise a process”, then **Open tool**. You can refine the task to focus on errors or deadlines. The guide recognises when a supported screen, input or result is present. It only marks a problem solved when you say so. The tab remembers the tool and step. **Guide me** works locally. **Ask AI** sends the typed guide question and step instructions to Gemma 4 via Cloudflare, excluding other field values, files and chat history.
 
 **Decision review** asks GPT-OSS 120B to test assumptions, raise an objection and say what evidence would change a recommendation. For recognised workload deadlines, Trace computes the last feasible and first infeasible pace. The AI selects a risk to investigate and can supply a qualitative question. If the risk selection is unusable, Trace labels the fallback advice. Review the content before sending. Download an answer directly as PDF, Excel, Word or PowerPoint, or open **Export answer** to customise the report.
 
@@ -123,7 +133,7 @@ IDs retain leading zeroes when stored as text. Matching is case-sensitive and tr
 | Mode | Best for | Processing |
 | --- | --- | --- |
 | Auto AI | A new chat with automatic model selection | Gemma 4 for included images or simple prompts. GPT-OSS 120B for detected calculations, constraints, longer texts or included conversation history |
-| Double read | A second assessment of the first reply | Up to two text requests on Cloudflare. Gemma 4 first, then GPT-OSS 120B |
+| Double read | A second assessment of the first reply | Gemma 4 then GPT-OSS 120B. With an image, review the transcript before the second request |
 | On device | Supported calculations, deadlines, group comparisons and workload | Your browser |
 | Decision review | Challenge assumptions and find evidence that would change the decision | GPT-OSS 120B, text only |
 
@@ -132,7 +142,7 @@ IDs retain leading zeroes when stored as text. Matching is case-sensitive and tr
 - “Team A had 2 errors out of 10. Team B had 3 errors out of 90. What is the overall error rate?” For distinct groups using the same definition, the [combined rate](dist/brief.mjs) is 5 errors in 100 cases, or **5%**.
 - “Our team of 5 must process 800 cases by Friday. We receive 100 new requests per day. 4 working days, including new requests.” The [required pace](dist/capacity.mjs) is **60 cases per person per day**. This assumes all five people are available each day. Specify working days and whether new arrivals count.
 
-**Read a screenshot.** Attach, drop or paste up to four PNG, JPEG or WebP images. [Tesseract.js](dist/ocr.mjs) reads French and English locally. Correct any errors, especially numbers and column boundaries. Select **Create a table** to inspect the proposed columns. For a chart, choose **Also send the visual to AI** to include one resized image with Gemma 4. Auto AI routes included images to Gemma 4. Decision review and Double read accept text only. Check the transcript before sending it.
+**Read a screenshot.** Attach, drop or paste up to four PNG, JPEG or WebP images. [Tesseract.js](dist/ocr.mjs) reads French and English locally. Correct any errors, especially numbers and column boundaries. Select **Create a table** to inspect the proposed columns. For a chart, choose **Also send the visual to AI** to include one resized image with Gemma 4. Auto AI routes included images to Gemma 4. Decision review accepts text only. Double read can first transcribe a screenshot. Check the transcript before sending it.
 
 **Investigate an export.** Import an XLSX, CSV or TSV file or paste a table with headers. Choose the primary table and match related tables by ID. Ask “Which accounts are still blocked 48 hours after a successful appeal?” Confirm the rule, deadline and column mappings. Inspect the source rows, then export the filtered CSV or save the full report as HTML or PDF.
 
@@ -156,11 +166,11 @@ The [rule engine](dist/engine.mjs) runs locally. A [bilingual classifier](traini
 
 - **Saved on this device.** By default, Trace saves questions, calculations and replies in this browser’s IndexedDB. Uncheck **Keep this chat on this device** before starting a temporary conversation. The archive excludes original files, raw OCR transcripts and drafts. Saved answers may still include sensitive details.
 - **History** lets you search, reopen, rename or delete conversations. Export one conversation as PDF, Word, XLSX, PPTX or TXT or choose **Back up all** to save a JSON archive. **Restore** skips existing IDs. Chat history stays in the current browser. Back up before clearing browser data or moving to a different address.
-- **Online chat** asks for confirmation before sending. In Double read, one confirmation authorises both text requests. Review the question, excerpts, calculations and optional recent context. You can turn off context, which includes parts of up to two previous online exchanges. The local group calculation uses G1, G2 and so on. Group names in the original question or excerpts can still be sent. Workbooks stay local. The AI Worker maintains a usage counter and does not store conversations. Both models share request limits and a daily budget. Masking is partial. Protect backups and check for sensitive content before sending.
+- **Online chat** asks for confirmation before sending. With text alone, one confirmation authorises both Double read requests. With a visual, confirm each step separately. Review the question, excerpts, calculations and optional recent context. You can turn off context, which includes parts of up to two previous online exchanges. The local group calculation uses G1, G2 and so on. Group names in the original question or excerpts can still be sent. Workbooks stay local. The AI Worker maintains a usage counter and does not store conversations. Both models share request limits and a daily budget. Masking is partial. Protect backups and check for sensitive content before sending.
 
 ## Reproduce the checks
 
-The [20 bilingual synthetic cases](tests/analyst-eval.mjs) cover local arithmetic and clarification behaviour. Additional tests cover [grouped comparisons](tests/cohort-proof.test.mjs), [model selection](tests/second-read.test.mjs) and [second-read fallbacks](tests/reading.test.mjs). These checks do not measure language model quality, live performance or competitors.
+The [screenshot workflow tests](tests/image-review.test.mjs) use synthetic inference adapters. The [delay tests](tests/pace-options.test.mjs) compare the closed-form calculation to daily simulation for 9,408 plans. The [20 bilingual synthetic cases](tests/analyst-eval.mjs) cover local arithmetic and clarification behaviour. Additional tests cover [grouped comparisons](tests/cohort-proof.test.mjs), [model selection](tests/second-read.test.mjs) and [second-read fallbacks](tests/reading.test.mjs). These checks do not measure language model quality, live performance or competitors.
 
 From the `trace/` directory, use Node.js 20+, curl and Python 3. Run the four fetch commands once to retrieve verified dependencies. The hosted app already includes them. Use a virtual environment for the font and document validation tools.
 
@@ -191,7 +201,17 @@ See [OCR credits](dist/vendor/ocr/NOTICE.txt). The [training notes](training/REA
 
 ## En français
 
-### Trace 15.2 · Préparer une décision
+### Trace 16.1 · Préparer une décision
+
+[Essayer le suivi de charge](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=pace&example=1) · [Créer un plan](https://trace.nurturingravioli64.chatgpt.site/?lang=fr&view=pace)
+
+**Combien coûte une journée d’attente ?** Sur 120 tickets au départ, avec 26 arrivées et 35 clôtures le premier jour, il reste 111 tickets. Si les arrivées reviennent à 20 par jour, il faut en traiter 48 par jour pendant les quatre jours restants. Choisissez **Tester 48 / jour**, puis **Comparer les délais**. Une journée de plus à 30 impose ensuite une cadence de 54 par jour. Passer à 48 après cette attente laisserait 17 tickets ouverts.
+
+Le suivi recalcule les projections après chaque relevé et conserve le plan initial. Les jours de retard supposent que les arrivées se poursuivent au même rythme. Trace teste séparément une répétition du dernier volume reçu. Le curseur détermine le report repris dans la sauvegarde locale, le bilan et la demande facultative de point d’équipe. Vérifiez les chiffres agrégés avant l’envoi. Modifier le report efface l’avis précédent. Trace calcule l’action sur l’appareil. Le modèle propose uniquement une question à poser à l’équipe.
+
+**Vérifier une capture en deux temps.** Choisissez **Double lecture**, cochez **Joindre aussi le visuel à l’IA**, puis autorisez la lecture de la capture réduite par Gemma 4. Comparez les chiffres avec la lecture locale. Relisez les unités et les libellés, même si les chiffres concordent. Corrigez le texte et analysez-le sur cet appareil ou vérifiez l’aperçu avant un second envoi à GPT-OSS 120B. Ce dernier reçoit uniquement du texte.
+
+**Conserver le calcul.** Pour un calcul reconnu dans le texte, gardez le résultat local avant tout envoi ou en cas d’indisponibilité de l’IA. Trace peut écarter un commentaire chiffré sur une charge, une comparaison par groupe ou des statuts manquants. Cette protection ne garantit pas la justesse de chaque phrase.
 
 Trace aide les équipes à vérifier leurs chiffres, à tester une décision et à partager un plan d’action. Les outils locaux fonctionnent sans compte.
 
@@ -230,7 +250,7 @@ Dans **Simulations**, collez une phrase contenant un délai. Essayez l’exemple
 
 Sur l’accueil, choisissez **Planifier la charge**, ouvrez **IA auto**, puis choisissez **En local** et **Analyser**. Sur 120 tickets en attente, avec 20 arrivées et 30 traitements par jour, il en resterait 70 après cinq jours. Passez à 45 traitements par jour sous la réponse pour tester la marge. Le calcul suppose des rythmes constants. **Reprendre ces chiffres** prépare une nouvelle question sans modifier le résultat initial.
 
-Le **Guide IA**, en bas à droite, accompagne 14 parcours. Essayez « Je veux optimiser un processus », puis choisissez **Ouvrir l’outil**. Vous pouvez aussi préciser que vous voulez réduire les erreurs ou revoir les délais. Le guide repère les étapes visibles dans Trace. Vous seul confirmez que le problème est résolu. L’onglet retient l’outil et le numéro d’étape. **Me guider** fonctionne en local. **Demander à l’IA** transmet la question du guide et l’étape à Gemma 4 sur Cloudflare, sans les autres champs, les fichiers ni l’historique.
+Le **Guide IA**, en bas à droite, accompagne 15 parcours. Essayez « Je veux optimiser un processus », puis choisissez **Ouvrir l’outil**. Vous pouvez aussi préciser que vous voulez réduire les erreurs ou revoir les délais. Le guide repère les étapes visibles dans Trace. Vous seul confirmez que le problème est résolu. L’onglet retient l’outil et le numéro d’étape. **Me guider** fonctionne en local. **Demander à l’IA** transmet la question du guide et l’étape à Gemma 4 sur Cloudflare, sans les autres champs, les fichiers ni l’historique.
 
 **Contre-analyse** demande à GPT-OSS 120B d’identifier les hypothèses, une objection et la preuve qui pourrait faire changer la décision. Quand Trace reconnaît les volumes et le délai, le calcul local distingue le seuil acceptable de la première cadence insuffisante. L’IA choisit un risque à examiner et peut proposer une question qualitative. Si ce choix est inutilisable, Trace signale le recours au conseil local. Vérifiez le contenu avant envoi. Sous la réponse, téléchargez directement le PDF, le classeur Excel, le document Word ou la présentation PowerPoint. **Exporter la réponse** donne accès aux réglages avancés.
 
@@ -275,7 +295,7 @@ Les boutons de connexion OAuth dépendent de l’enregistrement de Trace auprès
 ### Choisir le mode d’analyse
 
 - Le mode **IA auto** sélectionne Gemma 4 pour une image explicitement incluse ou une demande simple. Il privilégie GPT-OSS 120B pour les calculs et contraintes détectés, les textes longs ou les échanges précédents inclus.
-- **Double lecture** sollicite Gemma 4, puis GPT-OSS 120B pour vérifier sa réponse. Ce mode accepte uniquement du texte et peut consommer deux requêtes sur le quota partagé.
+- **Double lecture** sollicite Gemma 4, puis GPT-OSS 120B pour vérifier sa réponse. Avec une capture, corrigez la transcription avant la seconde requête. Chaque modèle consomme une part du quota partagé.
 - **En local** effectue certains calculs dans le navigateur. Essayez « Équipe A, 2 erreurs sur 10. Équipe B, 3 erreurs sur 90. Quel est le taux global ? » Si les groupes sont distincts et les critères identiques, le taux pondéré est de **5 %**, soit 5 erreurs sur 100 dossiers.
 - Pour **planifier la charge**, indiquez le nombre de jours travaillés et précisez si les nouvelles demandes sont incluses. Avec 800 dossiers et 100 arrivées par jour pendant 4 jours ouvrés, 5 personnes doivent traiter en moyenne **60 dossiers chacune par jour**, nouvelles demandes incluses.
 - **Contre-analyse** demande à GPT-OSS 120B de tester les hypothèses d’une décision. Les deux modèles partagent un quota quotidien sur Cloudflare. GPT-OSS 120B en consomme davantage par requête.
@@ -308,7 +328,7 @@ Joignez un PDF de 12 Mo maximum. Sélectionnez de 1 à 8 pages par extrait. Reli
 
 ### Captures et tableaux
 
-Joignez ou collez une capture PNG, JPEG ou WebP. Vérifiez le texte reconnu sur votre appareil, puis choisissez **Créer un tableau** pour contrôler les colonnes. Pour interpréter un graphique, cochez **Joindre aussi le visuel à l’IA**. En mode **IA auto**, Gemma 4 recevra une copie redimensionnée d’une seule image après confirmation. Les autres modes utilisent le texte de la capture.
+Joignez ou collez une capture PNG, JPEG ou WebP. Vérifiez le texte reconnu sur votre appareil, puis choisissez **Créer un tableau** pour contrôler les colonnes. Pour interpréter un graphique, cochez **Joindre aussi le visuel à l’IA**. En mode **IA auto**, Gemma 4 recevra une copie redimensionnée d’une seule image après confirmation. La double lecture permet une transcription par Gemma 4 avant analyse du texte validé. La contre-analyse et le mode local exploitent le texte de la capture.
 
 Importez un classeur XLSX ou un tableau CSV ou TSV. Demandez « Quels comptes sont encore bloqués 48 heures après un recours accepté ? » Vérifiez les colonnes et ouvrez chaque alerte pour retrouver les lignes sources. Exportez la sélection en CSV ou le rapport complet en HTML ou en PDF.
 
@@ -318,4 +338,4 @@ Par défaut, ce navigateur conserve les questions, les calculs et les réponses.
 
 Dans **Historique**, recherchez, reprenez, renommez ou supprimez un échange. Exportez une conversation en PDF, Word, Excel, PowerPoint ou TXT ou choisissez **Sauvegarder tout** pour conserver une copie JSON avant de changer d’appareil ou d’adresse du site. **Restaurer** ignore les conversations déjà présentes. Effacer les données du navigateur supprime l’historique local.
 
-Dans le chat, une seule confirmation autorise les deux envois de la double lecture. Dans les données envoyées pour la comparaison, le calcul local numérote les groupes G1, G2, etc. Les noms figurant dans la question ou les extraits peuvent toutefois être transmis. Relisez ces éléments et désactivez au besoin le contexte des deux derniers échanges en ligne. Le classeur reste local. Le masquage automatique est partiel. Retirez les informations sensibles et protégez vos sauvegardes. Pour une installation locale, suivez les commandes ci-dessus depuis `trace/`. Le service d’IA en ligne est déployé séparément.
+Avec du texte seul, une confirmation autorise les deux envois de la double lecture. Avec un visuel, chaque envoi demande une confirmation distincte. Dans les données envoyées pour la comparaison, le calcul local numérote les groupes G1, G2, etc. Les noms figurant dans la question ou les extraits peuvent toutefois être transmis. Relisez ces éléments et désactivez au besoin le contexte des deux derniers échanges en ligne. Le classeur reste local. Le masquage automatique est partiel. Retirez les informations sensibles et protégez vos sauvegardes. Pour une installation locale, suivez les commandes ci-dessus depuis `trace/`. Le service d’IA en ligne est déployé séparément.

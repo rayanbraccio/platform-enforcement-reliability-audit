@@ -13,6 +13,7 @@ export function catalogue(t){
   ]],
   [t('Simuler','Simulate'),[
    ['sim-tab:capacity','paths9',t('Planifier une charge','Plan workload'),t('Effectif, arrivées, capacité de traitement','Staff, arrivals and daily capacity')],
+   ['pace','trend',t('Suivi de charge','Workload tracking'),t('Comparer le plan aux résultats du jour','Compare actuals with the daily plan')],
    ['sim-tab:policy','clock',t('Changer un délai','Change a deadline'),t('Tester un autre seuil en heures','Test a different time limit')],
    ['sim-tab:target','target',t('Tester un objectif','Check a target'),t('Tenir compte des données manquantes','Allow for missing data')],
    ['sim-tab:mix','trend',t('Comparer un indicateur','Compare a KPI'),t('Isoler l’effet de la répartition des dossiers','Adjust for changes in case mix')]

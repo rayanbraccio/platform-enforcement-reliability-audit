@@ -1,6 +1,7 @@
 import {catalogue,matches} from './toolbox.mjs'
 
 const synonyms={
+ pace:'quotidien suivi journal objectif cadence écarts throughput projection rythme tickets daily progress',
  impact:'effet progres avant apres performance qualité quality amélioration semaine KPI mix progression',upload:'joindre fichier fichiers files image photo screenshot capture excel',dashboard:'kpi indicateurs reporting graphique pivot',checks:'délai doublon retard remboursement SLA retards audit ticket',
  'sim-tab:capacity':'charge équipe effectif tickets planning postes backlog staffing staff dimensionnement file', 'sim-tab:policy':'sla délai limite règle procédure',
  'sim-tab:target':'objectif taux succès manquant cible target', 'sim-tab:mix':'mix répartition pondérée',

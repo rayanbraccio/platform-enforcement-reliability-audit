@@ -35,6 +35,14 @@ export function checkedReply(raw,{guarded,review,lang}){
  if(!guarded)return raw
  const fr=lang==='fr',t=(a,b)=>fr?a:b
  const notice=t('Trace a écarté le commentaire de l’IA. Seuls le calcul et le conseil local sont affichés.','Trace discarded the AI comment. Only the calculation and on-device guidance are shown.')
+ if(guarded==='groups'||guarded==='missing'){
+  const text=raw.normalize('NFKC').replace(/^\s*\d{1,2}[.)]\s+/gm,'')
+  if(!/[\p{N}%=<>±]/u.test(text))return raw
+  const reason=t('Trace a écarté un commentaire chiffré de l’IA pour conserver le calcul local.','Trace withheld a numerical AI comment to keep the local calculation separate.')
+  return reason+'\n'+(guarded==='groups'
+   ?t('Vérifiez que les critères sont stables et que les groupes ne se chevauchent pas.','Check for consistent criteria and overlapping groups.')
+   :t('Rapprochez les statuts manquants de la liste de départ avant de décider.','Match missing statuses to the original list before deciding.'))
+ }
  if(!review)return /[\p{N}%=<>±]/u.test(raw.replace(/^\s*\d+[.)]\s+/gm,''))?notice+'\n'+choices.staff[fr?0:1][1]:raw
  // Accept a single unambiguous risk even if the model adds a heading or
  // explanation. Only the risk class survives, never the numerical commentary.

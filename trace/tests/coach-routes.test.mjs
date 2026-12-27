@@ -8,7 +8,7 @@ import {catalogue} from '../dist/toolbox.mjs'
 const source=file=>readFileSync(new URL('../dist/'+file+'.mjs',import.meta.url),'utf8')
 const expected={
   process:'sim-tab:capacity',errors:'checks',policy:'sim-tab:policy',target:'sim-tab:target',mix:'sim-tab:mix',
-  impact:'impact',compare:'compare-files',dashboard:'dashboard',documents:'documents',projects:'projects',
+  impact:'impact',pace:'pace',compare:'compare-files',dashboard:'dashboard',documents:'documents',projects:'projects',
   connections:'connections',routines:'routines',menu:'menu',learn:'learn'
 }
 test('Both coaching languages use the same validated destinations, three concise steps and existing UI labels',()=>{
@@ -56,9 +56,29 @@ test('Process improvement starts with the real capacity fields and simulation co
   }
 })
 
+test('Daily workload guidance uses real controls and keeps simulations and reminders distinct',()=>{
+  const desk=source('pace-desk')
+  for(const [lang,plan,counts] of [['fr','Calculer le plan','Ajouter le relevé'],['en','Calculate plan','Add daily counts']]){
+    const path=options(lang).find(o=>o.id==='pace')
+    for(const [index,button] of [plan,counts].entries()){
+      assert.ok(path.steps[index].includes(button))
+      assert.ok(desk.includes(button))
+    }
+    assert.equal(routeFor('Et ensuite ?',lang,'pace'),'pace')
+    assert.equal(routeFor('Plan my daily workload',lang),'process')
+    assert.equal(routeFor('Rappel pour suivre ma charge chaque jour',lang),'routines')
+    assert.equal(routeFor('Suivre ma charge chaque semaine',lang),'routines')
+    assert.equal(routeFor('Suivre chaque jour ma charge',lang),'pace')
+    assert.equal(routeFor('Suivre mon projet chaque jour',lang),'routines')
+    assert.equal(routeFor('Create a report on workload tracking',lang),'documents')
+    assert.equal(routeFor('Suivi de charge ou mesurer les progrès ?',lang),'')
+  }
+})
+
 test('Recognises common professional requests in either language, including task and topic in the same question',()=>{
   const cases={
     process:['Je veux optimiser un processus','Améliorer mon workflow','Où est le goulot d’étranglement ?','Planifier la charge de travail','Nous sommes 5, il faut résorber 120 tickets en attente.','Improve a business process','How many people do we need to clear the backlog?'],
+    pace:['Suivi de charge','Je veux suivre ma charge jour après jour','Suivre notre charge de travail chaque jour','Suivi quotidien de la charge','Suivre les dossiers en attente','Workload tracking','Track my workload daily','Monitor our backlog every day','Track my team’s workload'],
     policy:['Et si on passait le SLA de 48h à 24h ?','Voir l’impact d’un délai plus court','What if we change our SLA?','Reduce turnaround time'],
     errors:['Repérer les retards','Détecter des doublons sur Excel','Réduire les erreurs de saisie','Check data quality','Find missed deadlines','Incomplete refunds'],
     impact:['Mesurer les progrès','Suivre nos progrès','A-t-on vraiment progressé ?','Évaluer l’impact de notre action','Track progress','Have we actually improved?','Measure the impact of an intervention'],

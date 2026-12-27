@@ -2,6 +2,7 @@ import {toolArt} from './vivid.mjs'
 import {policyFigure,targetFigure,mixFigure,workloadFigure} from './insights.mjs'
 import {bounds,mix} from './assurance.mjs'
 import {capacity} from './capacity.mjs'
+import {fromScenario} from './pace-data.mjs'
 import {threshold} from './nlp.mjs'
 import {guess} from './data.mjs'
 import {parseFile} from './parse.mjs'
@@ -253,10 +254,13 @@ export function simulation(ctx){
    chart=mixFigure(groups,l)
    report=make(l,'simulation',b.title);report.table={name:t('Groupes','Groups'),headers:mixLabels(),rows:groups}
   }else{
-   b=staffing(num('q'),num('r'),num('people'),num('days'),value(v.per)?num('per'):null,l)
+   const backlog=num('q'),arrivals=num('r'),people=num('people'),days=num('days'),per=value(v.per)?num('per'):null
+   b=staffing(backlog,arrivals,people,days,per,l)
    if(!b)return fail(t('Indiquez les effectifs et les jours en nombres entiers positifs. Les arrivées peuvent être nulles.','Enter positive whole counts and workdays. Arrivals may be zero.'))
+   chart=workloadFigure(backlog,arrivals,people,days,per,l)
+   const scenario=per==null?null:{kind:'workload',backlog,arrivals,processed:people*per,days}
+   p.scenario=scenario&&fromScenario(scenario,scenario.processed)?scenario:null
   }
-  if(tab==='capacity')chart=workloadFigure(num('q'),num('r'),num('people'),num('days'),value(v.per)?num('per'):null,l)
   report??=make(l,'simulation',b.title)
   report.subtitle=!table&&p.example?t('Simulation sur données fictives','Simulation using sample data'):table?t('Simulation locale sur ','Local simulation on ')+(table.source||table.name):t('Simulation sur valeurs saisies','Simulation using entered values')
   report.sections=[{heading:t('Résultat','Result'),body:b.summary},{heading:t('Détail du calcul','Calculation details'),body:b.facts.join('\n')}]
@@ -273,10 +277,13 @@ export function simulation(ctx){
   const warning=tab==='mix'&&/^(Paradoxe de Simpson|Simpson’s paradox)\./.test(facts[0])?detail(facts.shift()):''
   // Per-group counts in a mix are shown in the table immediately below.
   const summaryFacts=tab==='mix'&&facts.length>5?facts.slice(-1):facts
+  const tracking=tab==='capacity'&&ctx.track
+  const track=tracking&&p.scenario?bt('sim-track',t('Suivre cette charge','Track this workload'),'chart','primary'):''
   el.innerHTML=`<div class="simPanel">${p.chart}<div class="simSummary"><span>${t('Résultat','Result')}</span><h2>${esc(r.sections[0].body)}</h2>
   ${warning}${summaryFacts.map(detail).join('')}<p class="simTakeaway">${ic('lamp')}${esc(r.actions[0].task)}</p></div></div>
   ${tab==='policy'?limitControl(p):''}
-  ${row(bt('sim-export',t('Exporter','Export'),'download','primary')+(ctx.document?bt('sim-document',t('Créer un document','Create document'),'notes','light'):'')+bt('sim-discuss',t('Préparer une question','Prepare a question'),'ai','small'))}
+  ${tracking&&!value(p.v.per)?hint(t('Pour suivre la charge jour après jour, indiquez la capacité par personne et par jour, puis relancez la simulation.','To track this workload day by day, enter the daily capacity per person and run the simulation again.')):''}
+  ${row(track+bt('sim-export',t('Exporter','Export'),'download',track?'light':'primary')+(ctx.document?bt('sim-document',t('Créer un document','Create document'),'notes','light'):'')+bt('sim-discuss',t('Préparer une question','Prepare a question'),'ai','small'))}
   ${table?`<div class="simOverflow" tabindex="0" role="region" aria-label="${esc(table.name)}"><table><thead><tr>${table.headers.map(h=>'<th>'+esc(h)+'</th>').join('')}</tr></thead><tbody>${table.rows.slice(start,end).map(cells=>'<tr>'+cells.map((c,i)=>'<td data-label="'+esc(table.headers[i])+'">'+esc(String(c))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
   ${row((start?bt('sim-prev',t('Précédent','Previous'),'','light'):'')+(start+1)+'–'+end+' / '+table.rows.length+(end<table.rows.length?bt('sim-next',t('Suivant','Next'),'','light'):''))}`:''}`
   if(tab==='policy')showLimit(p)
@@ -363,6 +370,7 @@ export function simulation(ctx){
     break
    }
    case 'sim-prev':case 'sim-next':if(r?.table){p.offset=Math.max(0,Math.min(Math.floor((r.table.rows.length-1)/20)*20,p.offset+(a==='sim-next'?20:-20)));update(true)}break
+   case 'sim-track':if(tab==='capacity'&&r&&p.scenario)ctx.track?.(p.scenario,p.scenario.processed);break
    case 'sim-export':if(r)output(r);break
    case 'sim-document':if(r)ctx.document(r);break
    case 'sim-discuss':if(r)attach([],r.sections.map(s=>s.body).join('\n'),t('Quelles décisions peut-on prendre et que faut-il encore vérifier ?','What can we decide and what still needs checking?'),r.title);break
